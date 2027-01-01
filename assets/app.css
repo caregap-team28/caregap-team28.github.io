@@ -1,0 +1,11 @@
+*{box-sizing:border-box}body{margin:0;background:#f4f3ef;color:#1d232b;font:16px/1.6 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:760px;margin:auto;padding:16px}h1{font-size:25px;margin:.3em 0}h2{font-size:19px;margin:0 0 8px}
+.card{background:#fff;border:1px solid #d8d5cc;border-radius:12px;padding:16px;margin:14px 0}
+label{display:block;font-weight:600;margin:8px 0 2px}input,select{width:100%;min-width:0;font:inherit;padding:7px;border:1px solid #8d8a82;border-radius:8px;background:#fff;color:inherit}
+input[type=checkbox]{width:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px;align-items:end}
+button,.btn{font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;border:0;background:#174a7c;color:#fff;cursor:pointer;text-decoration:none;display:inline-block;margin:6px 6px 0 0}
+button.sub{background:#fff;color:#174a7c;border:2px solid #174a7c}.note{font-size:14px;color:#55606d}a{color:#0b5cad}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border:1px solid #bbb;padding:4px 6px;text-align:left}.scroll{overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.stat{border:1px solid #d8d5cc;border-radius:10px;padding:10px}.stat b{display:block;font-size:22px}
+.warn{border-left:6px solid #b3261e;background:#fdecea;padding:8px 12px;border-radius:6px}
+@media print{body{background:#fff}.noprint,button{display:none!important}.card{border:0;padding:4px 0}}

@@ -1,0 +1,41 @@
+/* 手繪賽璐珞動畫風主題 */
+:root{--ink:#3b2a22;--paper:#fbf0dc;--card:#fffdf8;--brick:#a8282c;--green:#3d2c63;--mustard:#f29a2e;--indigo:#2e4a6b}
+html body{background:var(--paper) url(art/pattern-tile.svg) top left/60px repeat;color:var(--ink)}
+html body main,html body footer{position:relative}
+html body main{background:var(--paper);border-inline:3px solid var(--ink);min-height:100vh}
+html body h1,html body h2,html body h3,html body h4{font-family:"Songti TC","Noto Serif TC",serif;color:var(--ink);text-shadow:none}
+html body h1{color:var(--brick)}
+html body .card,html body section,html body #sheet,html body .letter{background:var(--card);color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 rgba(59,42,34,.18)}
+html body button:not(.sub):not(.mini):not(.choice):not([data-call]),html body a.btn{background:var(--green);color:#fff;border:2.5px solid var(--ink);border-radius:999px;box-shadow:2px 3px 0 var(--ink)}
+html body button.sub,html body button.mini{background:var(--card);color:var(--green);border:2px solid var(--green)}
+html body button:focus-visible,html body a:focus-visible,html body input:focus-visible,html body select:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+html body input:not([type=checkbox]),html body select{border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+html body a{color:var(--indigo)}
+html body .cg-nav{background:var(--green);border-bottom:3px solid var(--ink)}
+html body .cg-nav a{color:#fff}
+html body .cg-nav a[aria-current]{background:var(--mustard);color:var(--ink);font-weight:700}
+html body #steps{background:var(--paper)}
+html body #steps button{border:2px solid var(--ink);border-radius:12px;box-shadow:none;background:var(--card);color:var(--ink)}
+html body #steps button[aria-current]{background:var(--mustard);color:var(--ink)}
+html body #steps [aria-current] i{color:#8a1f14}
+html body .chk label:has(:checked){background:var(--green);border-color:var(--ink);color:#fff}
+.cg-banner{display:block;width:100%;max-width:760px;margin:12px auto 0;border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 rgba(59,42,34,.18);background:var(--card)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{display:flex;gap:12px;align-items:center;text-decoration:none;margin:0!important}
+.tile img{width:58px;height:58px;flex:none}.tile b{display:block;font-family:"Songti TC","Noto Serif TC",serif;font-size:19px}.tile span{font-size:14px;color:#6a564c}
+.cast{display:flex;justify-content:space-around;align-items:flex-end}.cast figure{margin:0;text-align:center;width:16%}.cast img{width:100%}.cast figcaption{font-size:13px}
+.story-art{display:block;width:100%;border:3px solid var(--ink);border-radius:16px;margin:10px 0}
+.story-art.shake{animation:cgshake .4s 2}@keyframes cgshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mood{text-align:center;font-size:14px;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){.story-art.shake{animation:none}}
+@media print{html body{background:#fff}html body main{border:0;background:#fff;min-height:0}.cg-banner{display:none!important}html body #sheet{box-shadow:none;border:0}html body .card,html body section{box-shadow:none}}
+html body .mood{color:var(--ink);font-weight:700}
+html body .hud{background:transparent}
+html body .track span{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+html body .track span.done{background:var(--green);color:#fff}
+html body .track span.now{background:var(--mustard)}
+html body #events .grid{border-bottom:1px dashed #b9ad9f;padding-bottom:8px}
+html body #events .grid>label{grid-column:1/-1}
+html body main>.tile{margin-bottom:12px!important}
+/* 沒有 main 的頁面（審查清單）不鋪花磚，避免干擾閱讀 */
+html body:not(:has(main)){background:var(--paper)}
