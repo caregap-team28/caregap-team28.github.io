@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>出院決定單｜CareGap</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ef;color:#1d232b;font:17px/1.6 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:680px;margin:auto;padding:16px}h1{font-size:26px;margin:.3em 0}h2{font-size:20px;margin:0 0 8px}
+section,#sheet{background:#fff;border:1px solid #d8d5cc;border-radius:12px;padding:16px;margin:14px 0}
+label{display:block;margin:10px 0 2px;font-weight:600}select,input{width:100%;font:inherit;padding:8px;border:1px solid #8d8a82;border-radius:8px;background:#fff;color:inherit;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.two label{align-self:end}.note{font-size:14px;color:#55606d}a{color:#0b5cad}
+button{font:inherit;font-weight:700;width:100%;padding:12px;border-radius:10px;border:0;background:#174a7c;color:#fff;cursor:pointer;margin-top:8px}button.sub{background:#fff;color:#174a7c;border:2px solid #174a7c}
+.flag{border-left:6px solid;padding:8px 12px;margin:8px 0;border-radius:6px}.red{border-color:#b3261e;background:#fdecea}.amber{border-color:#a66a00;background:#fff5dd}.ok{border-color:#2e7d46;background:#e9f5ec}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#f0eee8;width:28%}
+#sheet h3{font-size:16px;margin:12px 0 4px}#links li{font-size:14px;margin:4px 0}
+@media print{@page{size:A4;margin:9mm}body{background:#fff;font-size:10.5px;line-height:1.3}#sheet p{margin:3px 0}#sheet h2{margin:0}#sheet ul{margin:2px 0;padding-left:16px;columns:2}main{max-width:none;padding:0}main>*:not(#sheet){display:none}#sheet{border:0;padding:0;margin:0}#sheet h2{font-size:18px}#sheet h3{font-size:13px;margin:8px 0 3px}table{font-size:10px}td,th{padding:1px 5px}.flag{padding:1px 8px;margin:2px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}#links li{font-size:8.5px;margin:0;break-inside:avoid;overflow-wrap:anywhere}.sign{display:block!important;margin-top:8px}#sheet .flag b{font-weight:700}#sheet .note{font-size:9.5px}}
+.sign{display:none;margin-top:14px}
+fieldset{border:0;padding:0;margin:10px 0}legend{font-weight:600;padding:0}.chk{display:flex;flex-wrap:wrap;gap:6px}.chk label{margin:0;font-weight:400;border:1px solid #8d8a82;border-radius:20px;padding:4px 12px;display:flex;gap:5px;align-items:center;cursor:pointer}.chk input{width:auto}.chk label:has(:checked){background:#174a7c;color:#fff;border-color:#174a7c}.other{margin-top:4px}h4{margin:14px 0 0;font-size:16px}
+#steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;position:sticky;top:0;background:#f4f3ef;padding:8px 0;z-index:5}#steps button{margin:0;padding:6px 2px;font-size:13px;line-height:1.3;background:#fff;color:#55606d;border:1px solid #bbb}#steps button[aria-current]{background:#174a7c;color:#fff;border-color:#174a7c}
+#nav{display:flex;gap:10px}#nav button{margin:0}[hidden]{display:none!important}
+@media print{#sheet[hidden]{display:block!important}#steps,#nav{display:none!important}}
+.mini{width:auto;margin:6px 0 0;padding:5px 12px;font-size:14px;font-weight:600;background:#fff;color:#174a7c;border:1px solid #174a7c}.do{display:block;font-size:14px}#steps i{display:block;font-style:normal;color:#b3261e;font-size:11px;min-height:1em}#steps [aria-current] i{color:#ffd9d6}
+@media print{.fix{display:none!important}.do{display:inline;font-size:9.5px}}
+</style></head><body><main>
+<h1>出院決定單</h1>
+<p>出院前，和家人、個管師一起決定五件事。</p>
+<p class="note">原型，尚未經個管師審定。不上傳、不儲存，關掉頁面就清空。請用稱謂（例：二姊），不要填姓名或病歷資料。</p>
+<form id="f" autocomplete="off">
+<label for="date">預計出院日</label><input type="date" id="date">
+<section><h2>1　誰顧</h2>
+<label for="sick">被照顧的是</label><select id="sick" data-list="sick"></select>
+<h4>病人現在的狀況</h4>
+<label for="move">起身、走路</label><select id="move" data-list="move"></select>
+<label for="toilet">如廁</label><select id="toilet" data-list="toilet"></select>
+<label for="swallow">吃東西、喝水</label><select id="swallow" data-list="swallow"></select>
+<fieldset><legend>出院後家裡要做的照護（可複選）</legend><div class="chk" data-group="care" data-list="care"></div></fieldset>
+<div id="learnBox"><label for="learned">照顧者學會這些了嗎？</label><select id="learned" data-list="learned"></select></div>
+<h4>誰在顧</h4>
+<label for="main">主要照顧者（出事時第一個扛的人）</label><select id="main" data-list="main"></select>
+<div class="two"><div><label for="age">照顧者年齡</label><select id="age" data-list="age"></select></div><div><label for="live">和病人同住</label><select id="live" data-list="yn"></select></div></div>
+<label for="job">照顧者的工作</label><select id="job" data-list="job"></select>
+<fieldset><legend>白天有誰在（可複選）</legend><div class="chk" data-group="day" data-list="people"></div></fieldset>
+<button type="button" class="mini" id="same">夜間和白天一樣</button>
+<fieldset><legend>夜間有誰在（可複選）</legend><div class="chk" data-group="night" data-list="people"></div></fieldset>
+<div id="liftBox"><label for="lift">主要照顧者扶得動病人嗎？</label><select id="lift" data-list="yn"></select></div>
+<label for="frail">照顧者自己的狀況</label><select id="frail" data-list="frail"></select>
+<p class="note" id="hint"></p></section>
+<section><h2>2　家裡先改哪裡</h2><div id="areas"></div>
+<fieldset><legend>需要的輔具（可複選）</legend><div class="chk" data-group="aids" data-list="aids"></div></fieldset>
+<label for="lifts">住家出入</label><select id="lifts" data-list="lifts"></select>
+<p class="note">輔具與無障礙改善：想申請補助，先評估、核定，再購買。</p></section>
+<section><h2>3　錢從哪裡來（元）</h2>
+<p class="note">沒有這項支出填 0，不知道就留空。返家第一個月常有一次性支出，金額因家庭而異。</p>
+<h4>第一個月一次性支出</h4><div class="two" id="once"></div>
+<h4>每月照顧支出</h4><div class="two" id="cost"></div>
+<h4>可動用存款</h4><div class="two" id="save"></div>
+<h4>每月能拿出的錢</h4><div class="two" id="own"></div>
+<h4>還沒入帳（不列入計算）</h4><div class="two" id="claim"></div></section>
+<section><h2>4　服務怎麼接上</h2>
+<label for="apply">長照申請</label><select id="apply" data-list="apply"></select>
+<label for="who">誰負責送件、追蹤</label><select id="who" data-list="contact"></select>
+<label for="visit">照專到府日</label><input type="date" id="visit">
+<label for="gapwho">服務開始前的空窗，誰顧？</label><select id="gapwho" data-list="gap"></select>
+<h4>回診和用藥</h4>
+<label for="follow">回診</label><select id="follow" data-list="follow"></select>
+<label for="meds">出院後誰管藥</label><select id="meds" data-list="contact"></select></section>
+<section><h2>5　出事找誰</h2><div id="sos"></div>
+<label for="er">請醫護交代：什麼情況要回急診</label><input id="er" placeholder="照醫師或護理師說的寫"></section>
+</form>
+<div id="sheet" aria-live="polite"></div>
+<button id="tostress" class="sub" hidden>用這些金額做 12 個月壓力測試 →</button><button id="print">🖨 列印或存成 PDF</button><button id="demo" class="sub">帶入示範情境（虛構）</button><button id="clear" class="sub">清空</button>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],v=id=>$('#'+id).value.trim(),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const OTHER='其他（自己填）';
+const KIN=['配偶','女兒','兒子','媳婦','女婿','孫子女','手足','其他親屬'];
+const LIST={
+ sick:['請選擇','阿公','阿嬤','爸爸','媽媽','公公／婆婆','岳父／岳母','配偶','手足',OTHER],
+ main:['還沒決定',...KIN,'朋友或鄰居','外籍看護','沒有人',OTHER],
+ age:['請選擇','未滿 50 歲','50–64 歲','65–74 歲','75 歲以上'],
+ job:['請選擇','全職上班','兼職或排班','自營／務農','家管','退休','待業'],
+ yn:['不確定','是','否'],
+ frail:['不確定','健康，可以照顧','有慢性病或腰背傷','記憶力變差','情緒或睡眠很差','年紀大、體力不足'],
+ toilet:['不確定','可以自己去','需要人扶','包尿布／在床上'],
+ people:[...KIN,'朋友或鄰居','居家服務員','日間照顧中心','外籍看護','本國看護','住宿式機構','沒有人',OTHER],
+ aids:['單拐／四腳拐','助行器','輪椅','洗澡椅','便盆椅','照護床','氣墊床','移位輔具',OTHER],
+ lifts:['不確定','一樓或有電梯','公寓需爬樓梯','透天、房間在樓上'],
+ apply:['不確定','住院中已送件','已打 1966，等評估','已評估，等服務','已有服務','還沒送','決定不申請'],
+ contact:['請選擇',...KIN,'朋友或鄰居','出院準備小組／個管師','照顧管理專員','居服督導',OTHER],
+ gap:['還沒決定',...KIN,'朋友或鄰居','短期自費看護','喘息服務（需先評估）','短期住宿機構',OTHER],
+ move:['不確定','自己走','拿輔具可以自己走','要人扶','臥床，需抱或用移位機'],
+ swallow:['不確定','沒有嗆咳','會嗆咳，已請專業評估','會嗆咳，還沒評估'],
+ care:['鼻胃管餵食','尿管','氣切／抽痰','傷口或壓瘡','打胰島素','翻身拍背','服藥要人協助','沒有這些'],
+ learned:['不確定','學會了，自己做過給護理師看','教過但沒把握','還沒教'],
+ follow:['不確定','已約好，有人陪','已約好，還沒人陪','還沒約'],
+ status:['還沒確認','不需要改','已完成','需要改、未完成']
+};
+const AREAS=[['door','出入口',['門檻／斜坡板','扶手','照明','樓梯']],['living','客廳',['收電線、移地毯','穩固座椅','照明']],['route','客廳到廚房',['走道淨空','扶手','地面止滑','夜燈']],['bath','廁所浴室',['扶手','止滑地面','浴缸改淋浴','拆門檻','夜燈']]];
+const MONEY={once:[['m_home','居家改造'],['m_aid','輔具購買／租借'],['m_gapcare','返家空窗看護'],['m_med','醫療與回診交通'],['m_agency','看護申請、仲介費'],['m_once','其他一次性']],
+ cost:[['c_care','看護薪資與費用'],['c_home','居服、日照自付'],['c_inst','住宿機構費'],['c_supply','尿布、營養品耗材'],['c_trip','回診、復健交通'],['c_other','其他每月']],
+ save:[['s_elder','長輩的存款'],['s_family','家人願意動用']],
+ own:[['o_pension','長輩年金、收入'],['o_me','主要照顧者分擔'],['o_kin','其他家人分擔']],
+ claim:[['p_ins','保險理賠'],['p_sub','補助款']]};
+const SOS=[['s1','跌倒或突然不舒服'],['s2','看護或服務員請假'],['s3','照顧者病倒'],['s4','錢不夠時先找誰商量']];
+const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
+const otherBox=(id,label)=>`<input class="other" id="${id}_o" placeholder="請填稱謂或項目" aria-label="${label}：其他" hidden>`;
+$('#areas').innerHTML=AREAS.map(([i,n,items])=>`<label for="${i}">${n}</label><select id="${i}" data-list="status"></select><fieldset id="${i}_f" hidden><legend class="note">要改什麼（可複選）</legend><div class="chk" data-group="${i}_i">${[...items,OTHER].map(x=>`<label><input type="checkbox" value="${x}">${x}</label>`).join('')}</div></fieldset>`).join('');
+for(const [g,items] of Object.entries(MONEY))$('#'+g).innerHTML=items.map(([i,n])=>`<div><label for="${i}">${n}</label><input id="${i}" inputmode="numeric"></div>`).join('');
+for(const g of Object.keys(MONEY))if(g!=='claim')$('#'+g).insertAdjacentHTML('afterend',`<button type="button" class="mini" data-zero="${g}">這區沒填的都是 0</button>`);
+$('#sos').innerHTML=SOS.map(([i,n])=>`<h4>${n}</h4><div class="two"><div><label for="${i}">找誰</label><select id="${i}" data-list="contact"></select></div><div><label for="${i}t">電話</label><input id="${i}t" inputmode="tel"></div></div>`).join('');
+$$('select[data-list]').forEach(e=>{e.innerHTML=opts(LIST[e.dataset.list]);if(LIST[e.dataset.list].includes(OTHER))e.insertAdjacentHTML('afterend',otherBox(e.id,e.labels[0].textContent))});
+$$('.chk[data-list]').forEach(d=>d.innerHTML=LIST[d.dataset.list].map(x=>`<label><input type="checkbox" value="${x}">${x}</label>`).join(''));
+$$('.chk').forEach(d=>{if(d.querySelector(`[value="${OTHER}"]`))d.insertAdjacentHTML('afterend',otherBox(d.dataset.group,d.closest('fieldset').querySelector('legend').textContent))});
+// 取值：其他 → 使用者填的文字
+const pick=id=>{const x=v(id);return x===OTHER?(v(id+'_o')||'其他（未填）'):x};
+const boxes=g=>$$(`[data-group="${g}"] input:checked`).map(c=>c.value);
+const names=g=>boxes(g).map(x=>x===OTHER?(v(g+'_o')||'其他（未填）'):x);
+const filled=id=>!['','請選擇','還沒決定'].includes(v(id));
+const num=id=>{const t=v(id).replace(/[,，\s元]/g,'');if(t==='')return null;const m=t.match(/^(\d+(?:\.\d+)?)(萬?)$/);return m?Math.round(+m[1]*(m[2]?10000:1)):NaN};
+const f=n=>Math.round(n).toLocaleString('en-US');
+const L={apply:['申請長照（衛福部 1966 專區）','https://1966.gov.tw/LTC/cp-6533-70777-207.html'],rule:['長照給付辦法與附表（全國法規資料庫）','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0070059'],
+exempt:['80 歲以上等聘看護免評（勞動部 114-07-28）','https://www.mol.gov.tw/1607/1632/1633/81743/post'],migrant:['聘看護家庭可用的長照服務（衛福部 111-04-19）','https://www.mohw.gov.tw/cp-5267-68159-1.html'],
+stay:['住宿機構補助（衛福部 115-09-10）','https://www.mohw.gov.tw/cp-16-87895-1.html'],fall:['長者防跌（國健署 115-04-27）','https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=807&pid=20033'],
+relief:['急難紓困與 1957（衛福部 115-07-14）','https://www.mohw.gov.tw/cp-190-226-1.html'],care:['家庭照顧者關懷總會 0800-507-272','https://www.familycare.org.tw/']};
+
+function money(){
+ const x={},blank=[];
+ for(const [g,items] of Object.entries(MONEY)){let sum=null;for(const [i,n] of items){const t=num(i);if(Number.isNaN(t))return {bad:`「${n}」請填數字，例如 26000 或 2.6萬。`,x:{},blank:[]};if(t===null){if(g!=='claim')blank.push(n)}else sum=(sum||0)+t}x[g]=sum}
+ if(['once','cost','save','own'].some(g=>x[g]===null))return {miss:true,x,blank};
+ const month=x.own-x.cost,first=x.save+x.own-x.once-x.cost;
+ const more=month<0&&first>=0?Math.floor(first/-month):null;
+ return {x,month,first,more,blank};
+}
+function judge(){
+ const red=[],amber=[],day=boxes('day'),night=boxes('night'),main=v('main');
+ if(main==='沒有人')red.push('沒有主要照顧者。出院前要先找到負責的人或安排機構。');
+ if(main==='還沒決定')amber.push('主要照顧者還沒決定。');
+ const helpMove=!['自己走','拿輔具可以自己走'].includes(v('move'));
+ if(v('move')==='不確定')amber.push('病人起身、走路需要多少幫忙，還沒確認。');
+ if(v('swallow')==='會嗆咳，還沒評估')red.push('病人會嗆咳，還沒做吞嚥評估。');
+ if(v('swallow')==='不確定')amber.push('吃東西、喝水會不會嗆，還沒確認。');
+ const need=boxes('care').filter(x=>x!=='沒有這些');
+ if(!boxes('care').length)amber.push('出院後要做哪些照護，還沒勾。');
+ if(need.length){if(v('learned')==='還沒教')red.push(`${need.join('、')}：照顧者還沒學。`);else if(v('learned')!=='學會了，自己做過給護理師看')amber.push(`${need.join('、')}：照顧者還沒確認做得來。`)}
+ if(helpMove&&v('lift')==='否')red.push('照顧者扶不動病人。出院前請重排人力。');
+ if(!['不確定','健康，可以照顧'].includes(v('frail')))red.push(`照顧者${v('frail')}。不能只排這一個人。`);
+ if(night.includes('沒有人')&&v('toilet')!=='可以自己去'&&v('toilet')!=='不確定')red.push('夜間沒有人，但病人如廁需要協助。');
+ for(const [list,n] of [[day,'白天'],[night,'夜間']]){if(!list.length)amber.push(`${n}誰在還沒決定。`);else if(list.includes('沒有人')&&list.length>1)amber.push(`${n}同時勾了「沒有人」和其他人，請確認。`);else if(list.includes('沒有人')&&!(n==='夜間'&&['需要人扶','包尿布／在床上'].includes(v('toilet'))))amber.push(`${n}沒有人顧，請和個管師確認是否安全。`)}
+ if(v('job')==='全職上班'&&day.includes(main))amber.push(`${main}全職上班，卻排了白天照顧。請確認怎麼排得開。`);
+ if(v('age')==='75 歲以上')amber.push('主要照顧者 75 歲以上，請評估體力和夜間負擔。');
+ if(v('live')==='否'&&night.includes(main))amber.push('照顧者沒有同住，卻排了夜間，請確認過夜安排。');
+ if(helpMove&&v('lift')==='不確定')amber.push('請治療師看一次：照顧者實際扶得動嗎？');
+ if(v('frail')==='不確定')amber.push('照顧者的健康和記憶狀況還沒確認。');
+ if(v('toilet')==='不確定')amber.push('病人如廁要不要扶，還沒確認。');
+ const todo=AREAS.filter(([i])=>v(i)==='需要改、未完成').map(a=>a[1]);
+ if(todo.length){v('date')?red.push(`出院日已定，${todo.join('、')}還沒改好。`):amber.push(`${todo.join('、')}還沒改好。定出院日前要完成或有替代做法。`)}
+ const un=AREAS.filter(([i])=>v(i)==='還沒確認').map(a=>a[1]);if(un.length)amber.push(`${un.join('、')}還沒檢查。`);
+ if(['公寓需爬樓梯','透天、房間在樓上'].includes(v('lifts')))amber.push('進出或回房間要爬樓梯，請治療師評估回診與上下樓方式。');
+ const today=new Date().toLocaleDateString('sv');
+ if(v('date')&&v('date')<today)amber.push('預計出院日已經過了，請更新。');
+ if(v('date')&&v('visit')&&v('visit')>v('date'))amber.push('照專到府在出院之後，中間幾天誰顧要先排好。');
+ if(v('follow')!=='已約好，有人陪')amber.push('回診時間和陪同的人還沒排定。');
+ if(!filled('meds'))amber.push('出院後誰管藥還沒決定。');
+ if(!v('er'))amber.push('還沒問清楚什麼情況要回急診。');
+ const all=[...day,...night],m=money();
+ if(all.includes('外籍看護')&&!(num('c_care')>0))amber.push('排了外籍看護，但看護費用還沒填。');
+ if(all.includes('住宿式機構')&&!(num('c_inst')>0))amber.push('排了住宿式機構，但機構費用還沒填。');
+ if(m.bad)amber.push(m.bad);else if(m.miss)amber.push('錢還沒填完：一次性支出、每月支出、存款、每月能拿出的錢，各至少填一項。');
+ else{if(m.first<0)red.push(`第一個月就不夠，差 ${f(-m.first)} 元。`);
+  else if(m.more!==null&&m.more<11)red.push(`第一個月之後每月差 ${f(-m.month)} 元，大約再撐 ${m.more} 個月。`);
+  else if(m.month<0)amber.push(`每月差 ${f(-m.month)} 元，靠存款可撐過一年，之後要再安排。`);
+  if(m.blank.length)amber.push(`有 ${m.blank.length} 個金額欄留空，暫以 0 計，結果可能偏樂觀。`)}
+ if(['不確定','還沒送'].includes(v('apply')))amber.push('長照還沒確認送件。可找出院準備小組或打 1966。');
+ if(v('apply')!=='決定不申請'&&!filled('who'))amber.push('還沒指定誰追蹤申請。');
+ if(v('apply')!=='已有服務'&&!filled('gapwho'))amber.push('服務開始前的空窗沒有人選。');
+ if(SOS.some(([i])=>!filled(i)||!v(i+'t')))amber.push('出事聯絡人或電話還沒填完。');
+ return {red,amber,m};
+}
+const NEXT=[[/還沒勾/,0,'請護理師確認出院後要做哪些照護，再回來勾選。'],[/如廁要不要扶/,0,'請護理師評估如廁需要多少協助。'],[/吞嚥|嗆/,0,'請護理師轉介語言治療師評估，評估前照醫療團隊指示進食。'],[/照護|還沒學|做得來/,0,'請病房護理師教，照顧者做一次給護理師看。'],[/爬樓梯/,1,'請治療師評估上下樓與回診交通。'],[/回急診/,4,'出院前問主治醫師或護理師，寫下來。'],[/回診/,3,'請護理站協助約診，並指定陪同的人。'],[/管藥/,3,'指定一人，請藥師或護理師核對藥袋。'],
+[/扶不動|扶得動|走路/,0,'請物理治療師教移位，評估輔具或增加人手。'],[/照顧者記憶|照顧者有|照顧者情緒|照顧者年紀|只排這一個人|健康和記憶|75 歲/,0,'告訴個管師，排第二位照顧者或服務。'],[/主要照顧者|誰在|沒有人(?!選)|全職|同住|如廁/,0,'開家庭會議，把白天、夜間逐一排人。'],
+[/改好|檢查/,1,'問照管專員哪些可補助；出院前做不完要有替代做法。'],[/外籍看護，|住宿式機構，|金額|請填數字|第一個月|每月差|錢還沒/,2,'攤開帳目給家人看；可問個管師、社工或打 1957。'],
+[/送件|追蹤申請|空窗|照專|出院日/,3,'找出院準備小組，或打 1966。'],[/聯絡人/,4,'每種情況指定一個人和電話。']];
+const nextOf=t=>NEXT.find(n=>n[0].test(t))||[null,0,'出院前和個管師確認。'];
+const flag=(c,icon,t)=>{const [,i,a]=nextOf(t);return `<div class="flag ${c}">${icon} ${esc(t)}<span class="do">下一步：${a}</span><button type="button" class="mini fix" data-go="${i}">去修改</button></div>`};
+function render(){
+ $('#learnBox').hidden=!boxes('care').some(x=>x!=='沒有這些');
+ $('#liftBox').hidden=['自己走','拿輔具可以自己走'].includes(v('move'));
+ $$('select[data-list]').forEach(e=>{const o=$('#'+e.id+'_o');if(o)o.hidden=e.value!==OTHER});
+ $$('.chk').forEach(d=>{const o=$('#'+d.dataset.group+'_o');if(o)o.hidden=!boxes(d.dataset.group).includes(OTHER)});
+ AREAS.forEach(([i])=>$('#'+i+'_f').hidden=v(i)!=='需要改、未完成');
+ const {red,amber,m}=judge(),care=[...boxes('day'),...boxes('night')],or=(s,d='未填')=>s?esc(s):d,sel=id=>filled(id)?esc(pick(id)):'未填';
+ const who=g=>names(g).map(esc).join('、')||'未決定';
+ const hint=[];if(care.includes('外籍看護'))hint.push('外籍看護要先確認聘僱資格與等待期。');if(care.includes('住宿式機構'))hint.push('機構費用依地區與內容不同；補助有資格條件。');$('#hint').textContent=hint.join(' ');
+ $('#tostress').hidden=step!==5||!!(m.bad||m.miss);
+ $('#tostress').onclick=()=>{dirty=false;location.href='stress.html#'+new URLSearchParams({save:x0.save,income:x0.own,once:x0.once,cost:x0.cost})};
+ const x0=m.x;
+ $$('#steps i').forEach((e,i)=>{const n=red.filter(t=>nextOf(t)[1]===i).length;e.textContent=n?'●'+n:''});
+ const status=red.length?['red',`🔴 先不要定案：${red.length} 個紅燈要處理`]:amber.length?['amber',`🟡 還有 ${amber.length} 件事待確認`]:['ok','🟢 填寫的項目沒有觸發紅燈。仍要由醫療團隊確認能否出院。'];
+ const x=m.x,yuan=n=>n==null?'未填':f(n)+' 元';
+ const calc=m.bad||m.miss?'資料不足，尚未計算':`第一個月結餘 ${f(m.first)} 元；之後每月${m.month<0?'短缺 '+f(-m.month):'結餘 '+f(m.month)} 元`;
+ const detail=g=>MONEY[g].filter(([i])=>num(i)>0).map(([i,n])=>`${n} ${f(num(i))}`).join('、')||'—';
+ const keys=new Set(['apply','rule','care']);if(care.includes('外籍看護'))keys.add('exempt').add('migrant');if(care.includes('住宿式機構'))keys.add('stay');if(v('toilet')!=='可以自己去'||AREAS.some(([i])=>v(i)==='需要改、未完成'))keys.add('fall');if(!m.miss&&!m.bad&&(m.first<0||m.month<0))keys.add('relief');
+ $('#sheet').innerHTML=`<h2>出院決定單</h2><p>被照顧者：<b>${sel('sick')}</b>　預計出院日：<b>${or(v('date'),'未定')}</b></p><div class="flag ${status[0]}"><b>${status[1]}</b></div>
+ ${red.map(t=>flag('red','🔴',t)).join('')}${amber.map(t=>flag('amber','🟡',t)).join('')}
+ <h3>1　誰顧</h3><table><tr><th>病人狀況</th><td>走動：${v('move')}｜如廁：${v('toilet')}｜飲食：${v('swallow')}</td></tr><tr><th>要做的照護</th><td>${names('care').map(esc).join('、')||'未勾選'}${$('#learnBox').hidden?'':'（'+v('learned')+'）'}</td></tr><tr><th>主要照顧者</th><td>${esc(pick('main'))}｜${sel('age')}｜${sel('job')}｜同住：${v('live')}</td></tr><tr><th>白天</th><td>${who('day')}</td></tr><tr><th>夜間</th><td>${who('night')}</td></tr><tr><th>照顧條件</th><td>扶得動：${$('#liftBox').hidden?'不需扶':v('lift')}｜照顧者：${v('frail')}</td></tr></table>
+ <h3>2　家裡</h3><table>${AREAS.map(([i,n])=>`<tr><th>${n}</th><td>${v(i)}${v(i)==='需要改、未完成'&&names(i+'_i').length?'：'+names(i+'_i').map(esc).join('、'):''}</td></tr>`).join('')}<tr><th>輔具／出入</th><td>${names('aids').map(esc).join('、')||'未勾選'}｜${v('lifts')}</td></tr></table>
+ <h3>3　錢</h3><table>${[['once','一次性支出'],['cost','每月支出'],['save','存款'],['own','每月能拿出'],['claim','未入帳（不計）']].map(([g,n])=>`<tr><th>${n}</th><td><b>${yuan(x[g])}</b>　${detail(g)}</td></tr>`).join('')}<tr><th>試算</th><td><b>${calc}</b></td></tr></table>
+ <h3>4　服務</h3><table><tr><th>長照申請</th><td>${v('apply')}</td></tr><tr><th>追蹤人／到府日</th><td>${sel('who')}／${or(v('visit'),'未定')}</td></tr><tr><th>空窗誰顧</th><td>${sel('gapwho')}</td></tr><tr><th>回診／管藥</th><td>${v('follow')}／${sel('meds')}</td></tr></table>
+ <h3>5　出事找誰</h3><table>${SOS.map(([i,n])=>`<tr><th>${n}</th><td>${sel(i)}　${or(v(i+'t'),'')}</td></tr>`).join('')}<tr><th>回急診的情況</th><td>${or(v('er'))}</td></tr><tr><th>公務專線</th><td>緊急 119｜長照 1966｜照顧者 0800-507-272｜福利 1957｜防詐 165</td></tr></table>
+ <h3>相關資源（查閱日 2027-01-01）</h3><ul id="links">${[...keys].map(k=>`<li><a href="${L[k][1]}" target="_blank" rel="noopener noreferrer">${L[k][0]}</a><span class="sign">${L[k][1]}</span></li>`).join('')}</ul>
+ <p class="note">紅燈是本團隊建議的提醒規則，不是官方標準，也不代表可否出院或補助資格。金額依自行填寫的數字試算。</p>
+ <div class="sign">家屬：＿＿＿＿＿＿　個管師：＿＿＿＿＿＿　下次檢視日：＿＿＿＿＿＿</div>`;
+}
+const DEMO={sick:'阿公',main:'配偶',age:'75 歲以上',live:'是',job:'家管',lift:'否',frail:'記憶力變差',toilet:'需要人扶',door:'已完成',living:'不需要改',route:'還沒確認',bath:'需要改、未完成',lifts:'一樓或有電梯',
+ m_home:'60000',m_aid:'30000',m_gapcare:'20000',m_med:'0',m_agency:'0',m_once:'0',c_care:'26000',c_home:'0',c_inst:'0',c_supply:'4000',c_trip:'2000',c_other:'0',s_elder:'100000',s_family:'80000',o_pension:'8000',o_me:'0',o_kin:'17000',apply:'還沒送',who:'女兒',move:'要人扶',swallow:'會嗆咳，還沒評估',learned:'教過但沒把握',follow:'還沒約',meds:'配偶'};
+function demo(){
+ $('#f').reset();for(const [k,val] of Object.entries(DEMO))$('#'+k).value=val;
+ for(const [g,list] of Object.entries({day:['配偶'],night:['配偶'],aids:['助行器','洗澡椅'],care:['服藥要人協助','翻身拍背'],bath_i:['扶手','止滑地面']}))$$(`[data-group="${g}"] input`).forEach(c=>c.checked=list.includes(c.value));
+ const d=new Date(Date.now()+12096e5);$('#date').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;render();
+}
+$('#demo').onclick=()=>{demo();go(0)};
+// ── 分步填寫 ──
+const STEP=['誰顧','家裡','錢','服務','出事','決定單'],secs=$$('#f section');let step=0;
+secs[0].querySelector('h2').after($('label[for=date]'),$('#date'));
+$('#f').insertAdjacentHTML('beforebegin',`<nav id="steps" aria-label="填寫步驟">${STEP.map((n,i)=>`<button type="button">${i<5?i+1:'✓'}<br>${n}<i></i></button>`).join('')}</nav>`);
+$('#sheet').insertAdjacentHTML('afterend','<div id="nav"><button type="button" id="prev" class="sub">← 上一步</button><button type="button" id="next"></button></div>');
+function go(n,scroll=true){
+ step=Math.max(0,Math.min(5,n));
+ secs.forEach((e,i)=>e.hidden=i!==step);{const m=money();$('#tostress').hidden=step!==5||!!(m.bad||m.miss)}$('#f').hidden=step===5;$('#sheet').hidden=$('#print').hidden=step!==5;
+ $$('#steps button').forEach((b,i)=>i===step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+ $('#prev').hidden=step===0;$('#next').hidden=step===5;$('#next').textContent=step===4?'看決定單 →':'下一步 →';
+ if(scroll)scrollTo(0,$('#steps').offsetTop);
+}
+$$('#steps button').forEach((b,i)=>b.onclick=()=>go(i));$('#prev').onclick=()=>go(step-1);$('#next').onclick=()=>go(step+1);
+$('#clear').onclick=()=>{if(dirty&&!confirm('清空後無法復原，確定嗎？'))return;$('#f').reset();dirty=false;render();go(0)};$('#print').onclick=()=>print();
+let dirty=false;
+$('#f').addEventListener('change',e=>{const g=e.target.closest('.chk');if(!g||!e.target.checked)return;const only=['沒有人','沒有這些'];g.querySelectorAll('input').forEach(c=>{if(c!==e.target&&(only.includes(e.target.value)||only.includes(c.value)))c.checked=false})});
+$('#f').addEventListener('input',()=>dirty=true);
+$('#same').onclick=()=>{const d=boxes('day');$$('[data-group="night"] input').forEach(c=>c.checked=d.includes(c.value));$('#night_o').value=v('day_o');dirty=true;render()};
+$$('[data-zero]').forEach(b=>b.onclick=()=>{MONEY[b.dataset.zero].forEach(([i])=>{if(!v(i))$('#'+i).value='0'});dirty=true;render()});
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+$('#f').addEventListener('input',render);$('#f').addEventListener('change',render);$('#f').onsubmit=e=>e.preventDefault();
+render();go(0,false);
+</script><script src="assets/core.js"></script><script>CG.nav()</script>
+</body></html>

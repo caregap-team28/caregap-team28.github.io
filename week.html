@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一週照顧排班｜CareGap</title><link rel="stylesheet" href="assets/app.css"></head>
+<body><main>
+<h1>一週照顧排班</h1><p class="note">每格選一位主要負責的人或服務。紅框代表沒人。</p>
+<div class="card scroll"><table id="grid"></table></div>
+<div class="card" aria-live="polite"><div id="sum"></div>
+<label for="start">行事曆從哪一天開始（建議選星期一）</label><input type="date" id="start">
+<button id="fill">同週一套用到平日</button><button id="ics">匯出行事曆</button><button class="sub" onclick="print()">列印</button> <span id="msg" class="note" role="status"></span></div>
+</main>
+<script src="assets/core.js"></script>
+<script>
+CG.nav();
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+const DAYS = ['一','二','三','四','五','六','日'], SLOTS = [['白天','08:00–16:00','080000','160000',0],['傍晚','16:00–22:00','160000','220000',0],['夜間','22:00–08:00','220000','080000',1]];
+const WHO = ['沒有人','配偶','女兒','兒子','媳婦','女婿','孫子女','手足','居家服務員','日照中心','外籍看護','本國看護','鄰居或朋友'];
+$('#grid').innerHTML = `<tr><th>時段</th>${DAYS.map(d => `<th>週${d}</th>`).join('')}</tr>` + SLOTS.map(([n, t], s) => `<tr><th>${n}<br><span class="note">${t}</span></th>${DAYS.map((d, i) => `<td><select data-s="${s}" data-d="${i}" aria-label="週${d}${n}" style="min-width:86px">${WHO.map(w => `<option>${w}</option>`).join('')}</select></td>`).join('')}</tr>`).join('');
+function run() {
+  const count = {}; let empty = 0;
+  $$('#grid select').forEach(e => { e.style.outline = e.value === '沒有人' ? '2px solid #b3261e' : ''; e.value === '沒有人' ? empty++ : count[e.value] = (count[e.value] || 0) + 1; });
+  const heavy = Object.entries(count).filter(([w, n]) => n >= 14 && !['外籍看護','日照中心'].includes(w));
+  $('#sum').innerHTML = `${empty ? `<p class="warn">還有 ${empty} 個時段沒有人。</p>` : '<p><b>每個時段都有人。</b></p>'}<p>${Object.entries(count).map(([w, n]) => `${w} ${n} 班`).join('、') || '尚未排班'}</p>${heavy.map(([w, n]) => `<p class="warn">${w}一週 ${n} 班（共 21 班），請安排替手。</p>`).join('')}`;
+}
+$('#grid').addEventListener('change', run);
+$('#fill').onclick = () => { for (let s = 0; s < 3; s++) { const v = $(`[data-s="${s}"][data-d="0"]`).value; for (let d = 1; d < 5; d++) $(`[data-s="${s}"][data-d="${d}"]`).value = v; } run(); };
+const ymd = d => d.toLocaleDateString('sv').replaceAll('-', '');
+const next = new Date(); next.setDate(next.getDate() + ((8 - next.getDay()) % 7 || 7)); $('#start').value = next.toLocaleDateString('sv');
+$('#ics').onclick = () => {
+  if (!$('#start').value) { $('#msg').textContent = '請先選開始日期'; return; }
+  const start = new Date($('#start').value + 'T12:00'), stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', ev = [];
+  for (let i = 0; i < 7; i++) {
+    const day = new Date(start); day.setDate(day.getDate() + i); const dow = (day.getDay() + 6) % 7;
+    SLOTS.forEach(([n, , from, to, over], s) => {
+      const who = $(`[data-s="${s}"][data-d="${dow}"]`).value, end = new Date(day); end.setDate(end.getDate() + over);
+      ev.push('BEGIN:VEVENT', `UID:cg-${ymd(day)}-${s}@caregap.local`, `DTSTAMP:${stamp}`, `DTSTART:${ymd(day)}T${from}`, `DTEND:${ymd(end)}T${to}`, 'RRULE:FREQ=WEEKLY;COUNT=4', `SUMMARY:照顧${n}：${who}`, 'END:VEVENT');
+    });
+  }
+  CG.download('caregap-排班.ics', ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CareGap//week//ZH', ...ev, 'END:VCALENDAR'].join('\r\n'), 'text/calendar');
+  $('#msg').textContent = '已產生 4 週的行事曆檔';
+};
+run();
+</script></body></html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>拍照動線檢核｜CareGap</title><link rel="stylesheet" href="assets/app.css">
+<style>#report table{min-width:520px}canvas{width:100%;height:auto;border:2px solid #24140f;border-radius:10px;touch-action:manipulation;cursor:crosshair}.chips button{padding:6px 12px;font-size:15px}.chips button[aria-pressed=true]{outline:3px solid #f29a2e}.area h2{display:flex;justify-content:space-between}
+@media print{input[type=file],.chips,.tools,.hint{display:none!important}.area{break-inside:avoid}canvas{max-width:360px}input{border:0!important}}</style></head>
+<body><main>
+<h1>拍照動線檢核</h1>
+<p>出院前把四個地方拍下來：<b>哪裡會跌倒、輪椅過不過得去、要花多少錢</b>。</p>
+<p class="note">照片只在這個頁面裡處理，不上傳、不儲存，關掉就消失。請勿拍到人臉或證件。這不是專業居家評估，也不會自動辨識危險，由你自己標記。</p>
+<div class="card"><h2>病人用的輔具</h2><div class="grid">
+<div><label for="device">輔具最寬處（公分，請用捲尺量）</label><input id="device" inputmode="decimal" placeholder="例：62"></div>
+<div><label for="margin">兩側合計要留（公分，自行設定）</label><input id="margin" inputmode="decimal" value="10"></div></div></div>
+<div id="areas"></div>
+<div class="card" aria-live="polite"><h2>給照管專員／職能治療師看的清單</h2><div id="report"></div></div>
+</main>
+<script src="assets/core.js"></script>
+<script src="assets/home.js"></script>
+</body></html>

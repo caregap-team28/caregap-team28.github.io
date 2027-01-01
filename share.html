@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>家人分擔試算｜CareGap</title><link rel="stylesheet" href="assets/app.css"></head>
+<body><main>
+<h1>家人分擔試算</h1><p class="note">請用稱謂。出力折算的時薪由你們自己決定，沒有標準答案。</p>
+<div class="card"><div class="grid"><div><label for="gap">每月缺口</label><input id="gap" value="1.5萬"></div><div><label for="mode">分法</label><select id="mode"><option value="equal">平均分</option><option value="capacity">依能力（上限）比例</option><option value="hours">出力折算成錢</option></select></div><div><label for="rate">出力每小時折算</label><input id="rate" value="200"></div></div></div>
+<div class="card"><h2>家人</h2><div id="members"></div><button class="sub" id="add">＋ 加一位</button></div>
+<div class="card" aria-live="polite"><div id="result"></div></div>
+</main>
+<script src="assets/core.js"></script>
+<script>
+CG.nav();
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+let rows = [['大女兒','8000','60'],['兒子','12000','8'],['小女兒','6000','20']];
+function table() {
+  $('#members').innerHTML = rows.map((r, i) => `<div class="grid">${['稱謂','每月最多出','每月出力時數'].map((n, j) => `<div><label for="m${i}_${j}">${n}</label><input id="m${i}_${j}" data-i="${i}" data-j="${j}" value="${CG.esc(r[j])}"></div>`).join('')}<div><button class="sub" data-del="${i}" aria-label="移除這位">移除</button></div></div>`).join('');
+}
+function run() {
+  const gap = CG.parseMoney($('#gap').value), rate = CG.parseMoney($('#rate').value) || 0;
+  const members = rows.map(r => ({name: r[0] || '未命名', cap: CG.parseMoney(r[1]) || 0, hours: +r[2] || 0}));
+  if (gap === null || Number.isNaN(gap) || !members.length) { $('#result').innerHTML = '<p class="warn">請填每月缺口，並至少加一位家人。</p>'; return; }
+  const out = CG.split(gap, members, $('#mode').value, rate);
+  const text = `照顧費每月缺口 ${CG.fmt(gap)}（${$('#mode').selectedOptions[0].text}）\n` + members.map((m, i) => `・${m.name}：${CG.fmt(out.pay[i])} 元，出力 ${m.hours} 小時`).join('\n') + (out.short ? `\n還差 ${CG.fmt(out.short)} 元沒有人出` : '') + '\n這是試算，大家可以再討論。';
+  $('#result').innerHTML = `<div class="scroll"><table><tr><th>誰</th><th>出錢</th><th>出力（時）</th></tr>${members.map((m, i) => `<tr><td>${CG.esc(m.name)}</td><td><b>${CG.fmt(out.pay[i])}</b></td><td>${m.hours}</td></tr>`).join('')}</table></div>${out.short ? `<p class="warn">照每個人的上限，還差 ${CG.fmt(out.short)} 元。</p>` : ''}<button id="copy">複製給家庭群組</button> <span id="msg" role="status" class="note"></span>`;
+  $('#copy').onclick = () => CG.copy(text).then(() => $('#msg').textContent = '已複製', () => $('#msg').textContent = '無法自動複製，請手動選取表格');
+}
+$('#members').addEventListener('input', e => { const {i, j} = e.target.dataset; rows[i][j] = e.target.value; run(); });
+$('#members').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { rows.splice(+b.dataset.del, 1); table(); run(); } });
+$('#add').onclick = () => { rows.push(['','0','0']); table(); run(); };
+['gap','mode','rate'].forEach(id => $('#' + id).addEventListener('input', run));
+table(); run();
+</script></body></html>

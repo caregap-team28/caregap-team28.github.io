@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><title>CareGap tests</title><pre id="out"></pre><script src="assets/core.js"></script><script src="assets/combo.js"></script><script>
+const T=[],eq=(n,a,b)=>T.push([n,JSON.stringify(a)===JSON.stringify(b),JSON.stringify(a)]);
+eq('parse 萬',CG.parseMoney('2.6萬'),26000);eq('parse 逗號',CG.parseMoney('50,000元'),50000);eq('parse 空白',CG.parseMoney(''),null);eq('parse 亂碼',Number.isNaN(CG.parseMoney('abc')),true);
+const s=CG.simulate({save:180000,income:25000,cost:32000,once:110000});eq('month1',s.series[0],63000);eq('first short',s.firstShort,11);eq('end',s.end,-14000);
+eq('once event',CG.simulate({save:100},[{month:2,once:500}]).firstShort,2);eq('one-off over savings',CG.simulate({save:10,income:100,once:50}).firstShort,1);
+eq('monthly event',CG.simulate({save:100},[{month:11,months:6,monthly:10}]).end,80);
+eq('equal',CG.split(9000,[{cap:9000},{cap:9000},{cap:9000}]).pay,[3000,3000,3000]);
+eq('redistribute',CG.split(9000,[{cap:1000},{cap:9000}]),{pay:[1000,8000],short:0});eq('cap short',CG.split(9000,[{cap:1000},{cap:2000}]),{pay:[1000,2000],short:6000});
+eq('capacity',CG.split(9000,[{cap:10000},{cap:20000}],'capacity').pay,[3000,6000]);
+eq('hours',CG.split(10000,[{cap:99999,hours:50},{cap:99999,hours:0}],'hours',200).pay,[0,10000]);
+eq('no gap',CG.split(-5,[{cap:1}]).pay,[0]);
+eq('width',CG.widthCm(29.7,100,300),89);eq('width card',CG.widthCm(8.56,50,400),68);eq('width bad ref',CG.widthCm(29.7,0,300),null);
+eq('runway',CG.runway(180000,130000,25000,31384).months,7);eq('runway matches stress',CG.simulate({save:180000,income:25000,cost:32000,once:110000}).firstShort,CG.runway(180000,110000,25000,32000).months+1);eq('runway even',CG.runway(100,0,50,50).text,'收支打得平');eq('runway short',CG.runway(10,50,0,0).months,0);eq('need12',CG.runway(120,0,0,20).need12,10);
+const B=(o)=>({once:0,monthly:0,hours:{},...o}),env={save:100000,income:10000,homeOnce:0,supply:0,rate:100,fallCost:5000,need:{day:1,eve:1,night:1,wkd:1},fam:{cap:50,slots:{eve:1,night:1,wkd:1}}};
+const dc=B({name:'d',hours:{day:40}}),fc=B({name:'f',person:true,monthly:20000,hours:{day:40,eve:30,night:70,wkd:28}}),inst=B({name:'i',solo:true,hours:{day:40,eve:30,night:70,wkd:28}});
+eq('cover gap',CGCombo.cover([],env.fam,env.need).gaps,[{slot:'平日白天',hours:40}]);eq('fam hours',CGCombo.cover([dc],env.fam,env.need).famHours,128);
+eq('over cap infeasible',CGCombo.evaluate([dc],env).ok,false);eq('full cover ok',CGCombo.evaluate([fc],env).ok,true);
+eq('leave cost',CGCombo.evaluate([fc],env).events[0].cost,23600);eq('inst only fall and late',CGCombo.evaluate([inst],env).events.map(e=>e.cost>0),[false,false,true,true]);
+eq('combos',CGCombo.all([dc,fc,inst],env).length,5);eq('picks feasible',CGCombo.pick(CGCombo.all([dc,fc,inst],env)).picks.every(p=>p.r.ok),true);
+const f=T.filter(t=>!t[1]);document.getElementById('out').textContent=`RESULT ${T.length-f.length}/${T.length} pass\n`+T.map(t=>(t[1]?'✓ ':'✗ ')+t[0]+(t[1]?'':' got '+t[2])).join('\n');
+</script>

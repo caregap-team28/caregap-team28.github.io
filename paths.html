@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三條路比較｜CareGap</title><link rel="stylesheet" href="assets/app.css">
+<style>#summary table{table-layout:fixed;font-size:14px}#summary td,#summary th{vertical-align:top;word-break:break-word}#summary b{font-size:17px;display:block}
+.tag{display:inline-block;font-size:12px;font-weight:400;border:1px solid currentColor;border-radius:10px;padding:0 7px;margin-left:4px}.tag.src{color:#1d6b45}.tag.guess{color:#8a5a00}.tag.unv{color:#b3261e}
+summary{font-weight:700;font-size:18px;cursor:pointer}.slot{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:4px 0}
+@media print{details>summary~*{display:block}.tag a{color:inherit}}</style></head>
+<body><main>
+<h1>三條路比較</h1>
+<p>看護、居家服務加日照、住宿機構：<b>每月付多少、存款撐多久、哪個時段沒人</b>。</p>
+<div class="card" aria-live="polite"><div id="summary"></div></div>
+<div class="card"><h2>你家的底</h2><div class="grid">
+<div><label for="save">可動用存款</label><input id="save" value="18萬"></div>
+<div><label for="income">每月能拿出</label><input id="income" value="2.5萬"></div></div>
+<p class="note">金額可寫「2.6萬」。下面三條路的數字都可以改。</p></div>
+<div id="paths"></div>
+<div class="card"><h2>標籤怎麼看</h2>
+<p><span class="tag src">來源</span> 有官方或新聞出處。<span class="tag unv">未核實</span> 只看到二手摘要或舊年度數字。<span class="tag guess">假設</span> 團隊示範值，請換成你家的。</p>
+<p class="note">這是試算，不是建議你選哪一條，也不判定任何資格。查閱日 2027-01-02。衛福部曾表示研議放寬聘看護家庭的長照給付（<a href="https://www.cna.com.tw/news/aipl/202612240320.aspx" target="_blank" rel="noopener noreferrer">中央社 2026-12-24</a>），尚未生效，本頁未計入。打 1966 確認。</p>
+<button onclick="print()">列印</button></div>
+</main>
+<script src="assets/core.js"></script>
+<script src="assets/paths.js"></script>
+</body></html>

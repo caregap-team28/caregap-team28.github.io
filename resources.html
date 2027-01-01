@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>資源｜CareGap</title><link rel="stylesheet" href="assets/app.css"></head>
+<body><main>
+<h1>官方與公益資源</h1><p class="note">緊急 119｜長照 1966｜照顧者 0800-507-272｜福利 1957｜防詐 165。查閱日 2027-01-01，規定以主管機關公告為準。</p>
+<label for="q">搜尋</label><input id="q" placeholder="例：看護、請假、跌倒"><div id="list" aria-live="polite"></div>
+</main>
+<script src="assets/resources.js"></script>
+<script src="assets/core.js"></script>
+<script>
+CG.nav();
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+const all = Object.values(window.CG_RESOURCES);
+function run() {
+  const q = $('#q').value.trim(), hit = all.filter(r => (r[0] + r[2] + r[3]).includes(q));
+  $('#list').innerHTML = hit.map(r => `<div class="card"><h2><a href="${r[1]}" target="_blank" rel="noopener noreferrer">${CG.esc(r[0])}</a></h2><p>${CG.esc(r[3])}</p><p class="note">出處：${CG.esc(r[2])}</p></div>`).join('') || '<p>沒有符合的資源，可打 1966 詢問。</p>';
+}
+$('#q').addEventListener('input', run); run();
+</script></body></html>
