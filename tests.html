@@ -14,6 +14,8 @@ eq('hours',CG.split(10000,[{cap:99999,hours:50},{cap:99999,hours:0}],'hours',200
 eq('no gap',CG.split(-5,[{cap:1}]).pay,[0]);
 eq('width',CG.widthCm(29.7,100,300),89);eq('width card',CG.widthCm(8.56,50,400),68);eq('width bad ref',CG.widthCm(29.7,0,300),null);
 eq('runway',CG.runway(180000,130000,25000,31384).months,7);eq('runway matches stress',CG.simulate({save:180000,income:25000,cost:32000,once:110000}).firstShort,CG.runway(180000,110000,25000,32000).months+1);eq('runway even',CG.runway(100,0,50,50).text,'收支打得平');eq('runway short',CG.runway(10,50,0,0).months,0);eq('need12',CG.runway(120,0,0,20).need12,10);
+eq('money forms',['18萬5千','NT$180,000元整','１８万','5千','2.6萬','18萬5000'].map(CG.parseMoney),[185000,180000,180000,5000,26000,185000]);eq('money unclear',['18萬5','abc','-5','萬'].map(x=>Number.isNaN(CG.parseMoney(x))),[true,true,true,true]);
+eq('service cost',CG.serviceCost({service:12,rate:200},[0,3],[{serviceOff:true,month:3,months:1}]).slice(0,3).map(e=>e.once),[10400,13000,0]);
 eq('pac six',CG.PAC.map(p=>p.id),['stroke','burn','nerve','fracture','heart','frail']);eq('pac fields',CG.PAC.filter(p=>!p.name||!p.who.length||!p.days).length,0);
 const f=T.filter(t=>!t[1]);document.getElementById('out').textContent=`RESULT ${T.length-f.length}/${T.length} pass\n`+T.map(t=>(t[1]?'✓ ':'✗ ')+t[0]+(t[1]?'':' got '+t[2])).join('\n');
 </script>
