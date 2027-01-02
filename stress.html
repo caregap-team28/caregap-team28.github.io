@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>撐得過這一年嗎？壓力測試｜CareGap</title><link rel="stylesheet" href="assets/app.css"></head>
 <body><main>
-<h1>撐得過這一年嗎？</h1><p class="note">看兩件事：錢撐到第幾個月、人手從第幾個月不夠。下面是示範數字，請改成你家的。金額可寫「2.6萬」。</p>
+<h1>撐得過這一年嗎？</h1><p class="note">看兩件事：錢撐到第幾個月、人手從第幾個月不夠。下面是示範數字，請改成你家的。金額可寫「2.6萬」。</p><p class="note">給急性後期照護（PAC）家庭：腦中風、燒燙傷、創傷性神經損傷、脆弱性骨折、心臟衰竭、衰弱高齡。<a href="index.html#pac">看收案條件</a></p>
 <p class="warn" id="fromGame" hidden>剛才的遊戲是虛構家庭。這一步換成你家的數字。</p>
 <div class="card"><h2>你家的底</h2><div class="grid">
 <div><label for="save">可動用存款</label><input id="save" value="18萬"></div><div><label for="income">每月能拿出</label><input id="income" value="2.5萬"></div>
@@ -72,7 +72,7 @@ function draw(a, b, ha, hb) {
   ${line(a.series, '#257de0')}${line(b.series, '#f47230')}
   ${a.series.map((v, i) => `<rect x="${x(i) - 26}" y="${T}" width="52" height="${H - T - B}" fill="transparent"><title>第 ${i + 1} 個月\n原計畫 ${CG.fmt(v)}\n加上事件 ${CG.fmt(b.series[i])}</title></rect>`).join('')}</svg>
   <details><summary>表格</summary><div class="scroll"><table><tr><th>月</th><th>存款（原計畫）</th><th>存款（加事件）</th><th>每週缺時數（加事件）</th></tr>${a.series.map((v, i) => `<tr><td>${i + 1}</td><td>${CG.fmt(v)}</td><td>${CG.fmt(b.series[i])}</td><td>${hb.series[i]}</td></tr>`).join('')}</table></div></details>
-  ${b.firstShort ? `<p class="warn">缺口最深 ${CG.fmt(-b.min)} 元。下一步：看<a href="share.html">家人分擔</a>，或查<a href="resources.html">補助與急難資源</a>。</p>` : ''}
+  ${b.firstShort ? `<p class="warn">缺口最深 ${CG.fmt(-b.min)} 元。下一步：帶著這頁問出院準備小組或社工；長照服務撥 1966。</p>` : ''}
   ${b.firstShort || hb.firstGap ? `<h3>帶去問個管師</h3><ul>${hb.firstGap ? `<li>每週少 ${hb.maxGap} 小時，可以用哪些長照服務或喘息服務補？</li>` : ''}${b.firstShort ? `<li>第 ${b.firstShort} 個月起錢不夠，有哪些補助可以先申請？</li>` : ''}<li>哪些事要在出院前先辦好？</li></ul>` : ''}
   <button class="primary" onclick="print()">列印，帶去和家人討論</button>`;
 }
