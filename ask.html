@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>問照顧問題｜CareGap</title><link rel="stylesheet" href="assets/app.css">
+<style>.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{margin:0}#list button{display:block;width:100%;text-align:left;margin:6px 0}.ans li{margin:4px 0}</style></head>
+<body><main>
+<h1>問照顧問題</h1>
+<p>只回答查得到出處的事。查不到會直接告訴您該問誰。</p>
+<form class="card" id="f">
+  <label for="q">用自己的話問（不要打姓名、身分證、電話）</label>
+  <input id="q" autocomplete="off" placeholder="例如：中風可以復健多久？">
+  <button>查答案</button>
+</form>
+<div id="out" aria-live="polite"></div>
+<div class="card"><h2>或直接點問題</h2><div class="chips" id="cats"></div><div id="list"></div></div>
+<div class="card"><h2>想用 AI 追問？</h2>
+<p>複製「知識包」（規則＋本頁所有資料＋您的問題），貼到您使用的 AI 聊天工具。本網站沒有內建 AI，也不會把您打的字傳出去；貼出去之後依該工具的隱私條款。AI 仍可能答錯，請對照出處。</p>
+<button type="button" class="sub" id="copy">複製知識包</button> <span id="msg" class="note" role="status"></span></div>
+<p class="note">整理自政府與醫院公開資料，尚未經臨床人員審定。不是醫療建議或資格判定。緊急狀況請打 119。</p>
+</main>
+<script src="assets/core.js"></script>
+<script src="assets/knowledge.js"></script>
+<script>
+CG.nav();
+const $ = s => document.querySelector(s), K = CG_KB, e = CG.esc;
+const card = i => { const s = K.SRC[i.src]; return `<div class="card ans"><h2>${e(i.q)}</h2><ul>${i.a.map(x => `<li>${e(x)}</li>`).join('')}</ul>
+<p><b>找誰：</b>${e(i.who)}<br><b>可以這樣問：</b>「${e(i.ask[0])}」</p>
+<p class="note">出處：<a href="${e(s[1])}" target="_blank" rel="noopener">${e(s[0])}</a>（查閱 ${s[2]}）</p></div>`; };
+const urgent = '<p class="warn"><b>這聽起來可能是緊急狀況：先打 119。</b><br>不要等網站回答。</p>';
+$('#f').onsubmit = ev => {
+  ev.preventDefault();
+  const q = $('#q').value, hits = K.search(q);
+  $('#out').innerHTML = (K.EMERGENCY.test(q) ? urgent : '') + (hits.length ? hits.map(card).join('') :
+    '<div class="card"><h2>這裡沒有查證過的答案</h2><p>請問病房護理師或出院準備小組；長照問題打 1966。也可以換個詞再查，例如「骨折」「費用」「輔具」。</p></div>');
+  $('#out').scrollIntoView({block:'nearest'});
+};
+const cats = [...new Set(K.ITEMS.map(i => i.cat))];
+function show(c) {
+  $('#cats').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.textContent === c); b.className = b.textContent === c ? '' : 'sub'; });
+  $('#list').innerHTML = K.ITEMS.filter(i => i.cat === c).map(i => `<button type="button" class="sub" data-id="${i.id}">${e(i.q)}</button>`).join('');
+}
+$('#cats').innerHTML = cats.map(c => `<button type="button" class="sub">${e(c)}</button>`).join('');
+$('#cats').onclick = ev => { if (ev.target.tagName === 'BUTTON') show(ev.target.textContent); };
+$('#list').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; $('#out').innerHTML = card(K.ITEMS.find(i => i.id === b.dataset.id)); $('#out').scrollIntoView(); };
+$('#copy').onclick = () => {
+  const q = $('#q').value;
+  if (K.PERSONAL.test(q)) { $('#msg').textContent = '問題裡像是有身分證字號或手機號碼，請先刪掉。'; return; }
+  CG.copy(K.prompt(q)).then(() => $('#msg').textContent = '已複製。到 AI 工具貼上即可。').catch(() => $('#msg').textContent = '這個瀏覽器無法自動複製。');
+};
+show(cats[0]);
+</script></body></html>

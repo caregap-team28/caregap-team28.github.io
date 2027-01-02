@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>出院準備教材包｜CareGap</title><link rel="stylesheet" href="assets/app.css">
+<style>.kit{display:grid;grid-template-columns:40px 1fr 130px;gap:14px;align-items:center;break-inside:avoid}.kit .no{font-size:30px;font-weight:800;color:var(--water);margin:0;align-self:start}.kit p{margin:4px 0}.kit .ask{background:#eef6f7;border-radius:12px;padding:6px 10px}
+.fill td{height:34px}.fill td:first-child{width:52%}.tank{height:150px;border:2px solid var(--ink);border-radius:0 0 22px 22px;border-top:0;display:flex;flex-direction:column-reverse;max-width:220px;margin:auto}.tank i{flex:1;border-top:1px dashed #8b93a3;font-style:normal;font-size:12px;padding:0 6px;color:#4a5468}
+@media (max-width:520px){.kit{grid-template-columns:34px 1fr}.kit img{grid-column:1/-1;justify-self:center}}
+@media print{.cg-nav,.cg-banner,.noprint{display:none!important}main{padding:0}html body .kit{margin:8px 0;padding:8px 10px;font-size:13px;grid-template-columns:34px 1fr 100px}.kit img{width:100px;height:100px}.sheet{break-before:page}}</style></head>
+<body><main>
+<h1>出院準備教材包</h1><p class="note">四張情境卡＋一張家庭填寫單。掃碼會連到官方網站。查證日期 2027-01-01，規定以主管機關公告為準。緊急請打 119。</p>
+<p class="noprint"><button class="primary" id="print">列印教材包</button></p>
+<section class="card kit"><p class="no">1</p><div><h2>出院前</h2><p><b>要做的事：</b>找出院準備小組，問長照什麼時候能開始。</p><p class="ask">開口問：「出院後哪一天可以開始用長照服務？」</p><p class="note">掃碼：申請長照（1966）｜1966.gov.tw</p></div><img src="assets/qr/discharge.png" alt="QR code：申請長照（1966）" width="130" height="130"></section><section class="card kit"><p class="no">2</p><div><h2>錢</h2><p><b>要做的事：</b>先算存款能撐幾個月；有困難就早點問。</p><p class="ask">開口問：「我們家有急難紓困或其他補助可以評估嗎？」</p><p class="note">掃碼：急難紓困（衛福部）；諮詢 1957｜mohw.gov.tw</p></div><img src="assets/qr/money.png" alt="QR code：急難紓困（衛福部）；諮詢 1957" width="130" height="130"></section><section class="card kit"><p class="no">3</p><div><h2>照顧者</h2><p><b>要做的事：</b>排出替手和休息時間，不要一個人撐。</p><p class="ask">開口問：「喘息服務我們可以用嗎？怎麼預約？」</p><p class="note">掃碼：照顧者專線 0800-507-272｜mohw.gov.tw</p></div><img src="assets/qr/carer.png" alt="QR code：照顧者專線 0800-507-272" width="130" height="130"></section><section class="card kit"><p class="no">4</p><div><h2>查法規</h2><p><b>要做的事：</b>不確定的額度和資格，回到原文確認。</p><p class="ask">開口問：「這項服務我們自付多少？依據是哪一條？」</p><p class="note">掃碼：長照服務申請及給付辦法｜law.moj.gov.tw</p></div><img src="assets/qr/law.png" alt="QR code：長照服務申請及給付辦法" width="130" height="130"></section>
+<section class="card sheet"><h2>家庭填寫單（用鉛筆填，不用交給我們）</h2>
+<table class="fill"><tr><td>長照需要等級</td><td></td></tr><tr><td>服務預計哪一天開始</td><td></td></tr><tr><td>現在可以動用的存款</td><td></td></tr><tr><td>每個月大約會少多少錢</td><td></td></tr><tr><td>白天誰顧／晚上誰顧</td><td></td></tr><tr><td>下一次家人討論的日期</td><td></td></tr></table>
+<h2>水位卡：存款大約能撐幾個月？</h2><p class="note">存款 ÷ 每月少掉的錢＝月數。算出幾個月，就塗到第幾格（示意，不是財務判定）。</p>
+<div class="tank"><i>2 個月</i><i>4 個月</i><i>6 個月</i><i>8 個月</i><i>10 個月</i><i>12 個月</i></div></section>
+<section class="card" style="text-align:center"><h2>想在手機上試算</h2><img src="assets/qr/site.png" alt="QR code：CareGap 網站" width="130" height="130"><p class="note">caregap-team28.github.io｜學生團隊原型，尚未經臨床人員審定</p></section>
+</main>
+<script src="assets/core.js"></script>
+<script>CG.nav();document.getElementById('print').onclick=()=>print();</script></body></html>

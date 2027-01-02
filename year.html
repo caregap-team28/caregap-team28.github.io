@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>撐住這一年｜CareGap 遊戲版</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-size:18px;line-height:1.6;background:#f3f5f8;color:#14212e}
+main{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:28px;margin:6px 0}h2{font-size:21px;margin:4px 0 8px}
+.card{background:#fff;border:1px solid #d5dce5;border-radius:14px;padding:16px;margin:10px 0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid #163e63;padding:11px 16px;background:#fff;color:#14212e;margin:4px 0}
+button.primary{background:#163e63;color:#fff;font-weight:700}
+.choice{display:block;width:100%;text-align:left}
+.choice small{display:block;color:#47586a}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;background:#163e63;color:#fff;border-radius:10px;padding:10px 14px;position:sticky;top:0}
+.note{font-size:15px;color:#47586a}.warn{border-left:6px solid #a8430f;background:#fff4ec}
+a{color:#0b5394}
+select,input{font:inherit;width:100%;padding:9px;border:2px solid #7d8b9b;border-radius:8px}
+label{display:block;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:16px}td button{padding:4px 8px;white-space:nowrap}
+td,th{border:1px solid #c3ccd7;padding:6px;text-align:left;vertical-align:top}
+svg{width:100%;height:auto}
+footer{text-align:center;padding:14px;font-size:16px}
+@media print{.noprint{display:none!important}body{background:#fff}}
+
+/* 遊戲化外觀 */
+body{background:#1d2a44;background-image:radial-gradient(circle at 20% 0,#34497a 0,#1d2a44 60%);min-height:100vh;color:#23202b}
+main>h1,main>p,main>p.note{color:#fdf6e9}main>p a{color:#ffd27a}
+footer{color:#cdd6ee}
+.card{border:3px solid #23202b;box-shadow:0 5px 0 #0f1728;background:#fffaf0}
+button{border:3px solid #23202b;box-shadow:0 4px 0 #23202b;transition:transform .08s,box-shadow .08s;font-weight:700}
+button:hover{transform:translateY(-1px)}button:active{transform:translateY(4px);box-shadow:none}
+button:focus-visible{outline:4px solid #ffd27a;outline-offset:3px}
+button.primary{background:#ff8a4c;color:#23202b}
+.scene{border:3px solid #23202b;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #0f1728;margin:10px 0;background:#fff}
+.scene svg{display:block;width:100%}
+.hud{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px 0;background:#1d2a44}
+.stat{background:#fffaf0;border:3px solid #23202b;border-radius:12px;padding:6px 9px;font-size:14px;line-height:1.35}
+.stat b{display:block;font-size:20px}
+.gauge{height:10px;background:#e4dccb;border:2px solid #23202b;border-radius:9px;overflow:hidden;margin-top:3px}
+.gauge i{display:block;height:100%}
+.track{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:4px 0}
+.track span{height:22px;border-radius:5px;background:#42557f;color:#fff;font-size:12px;display:grid;place-items:center}
+.track span.done{background:#ffd27a;color:#23202b}.track span.now{outline:3px solid #ff8a4c}
+.tag{display:inline-block;background:#23202b;color:#fffaf0;border-radius:99px;padding:2px 12px;font-size:14px}
+.pick{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;width:100%;text-align:left;background:#fff;margin:10px 0}
+.pick .k{width:40px;height:40px;border-radius:10px;border:3px solid #23202b;display:grid;place-items:center;background:#ffd27a}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.chip{font-size:14px;font-weight:600;border:2px solid #23202b;border-radius:99px;padding:0 9px;background:#eef1f7}
+.chip.bad{background:#ffe1d3}.chip.good{background:#d8f0dc}
+.delta{display:flex;justify-content:space-between;border-bottom:2px dashed #c9bfa8;padding:5px 0;animation:in .35s ease both}
+.delta b.neg{color:#a8330f}.delta b.pos{color:#1c6b35}
+.stamp{display:inline-block;border:4px solid currentColor;border-radius:10px;padding:2px 16px;transform:rotate(-4deg);font-size:26px;font-weight:800}
+.title{font-size:46px;letter-spacing:4px;color:#ffd27a;text-shadow:0 4px 0 #0f1728;text-align:center;margin:10px 0 0}
+.scene+.card{margin-top:14px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff}main>h1,main>p{color:#000}}
+
+.bob{animation:bob 2.4s ease-in-out infinite}.bob2{animation:bob 3s ease-in-out .6s infinite}
+.blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+.float{animation:float 2s ease-in-out infinite}
+.coin{animation:drop .45s ease-out both}
+.lost{animation:fly 1.1s ease-in .3s forwards;opacity:.95}
+.shake{animation:shake .5s ease .15s 2}
+.talk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;animation:in .3s ease both}
+.talk .who{flex:none;border:3px solid #23202b;border-radius:99px;background:#ffd27a;font-size:14px;font-weight:700;padding:3px 10px}
+.talk .say{background:#fff;border:3px solid #23202b;border-radius:4px 16px 16px 16px;padding:7px 13px}
+.talk.you .who{background:#ff8a4c}.talk:nth-of-type(2){animation-delay:.5s}
+.pick{animation:in .3s ease both}.pick:nth-of-type(2){animation-delay:.08s}.pick:nth-of-type(3){animation-delay:.16s}
+@keyframes bob{50%{translate:0 -4px}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes float{50%{translate:0 -9px;opacity:.5}}
+@keyframes drop{from{translate:0 -60px;opacity:0}}
+@keyframes fly{to{translate:60px -120px;opacity:0}}
+@keyframes shake{25%{translate:-7px 0}75%{translate:7px 0}}
+
+details.more{margin:-4px 0 14px;border:2px dashed #7c8a99;border-radius:10px;padding:6px 12px;background:#f3f6fb;font-size:15px}
+details.more summary{cursor:pointer;font-weight:700;min-height:32px}
+details.more ul{margin:6px 0;padding-left:20px}
+.letter{background:#fff4d9;border:3px solid #23202b;border-radius:14px;padding:14px 18px;margin:10px 0}
+</style>
+<link rel="stylesheet" href="assets/motion.css">
+</head>
+<body>
+<p class="noprint" style="text-align:center;margin:8px"><a href="index.html" style="color:inherit;background:#fffaf0;padding:4px 14px;border-radius:99px">← 回 CareGap 首頁</a></p>
+<main id="app" aria-live="polite"></main>
+<footer class="noprint">長照服務專線 <b>1966</b>｜反詐騙專線 <b>165</b></footer>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const f=n=>Math.round(n).toLocaleString('en-US').replace('-','−');
+const ext=(t,u)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+const QUOTA={2:10020,3:15460,4:18580,5:24100,6:28070,7:32090,8:36180};
+const RATE={一般戶:16,'中低收老人津貼（第二款）或身障生活補助':5,'低收、中低收等':0};
+const SRC={
+ law:['長照服務申請及給付辦法','https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0070059'],
+ dis:['1966 出院準備銜接長照','https://1966.gov.tw/LTC/cp-6458-69942-207.html'],
+ aid:['1966 輔具及無障礙','https://1966.gov.tw/LTC/np-6453-207.html'],
+ rest:['1966 喘息服務','https://1966.gov.tw/LTC/np-6454-207.html'],
+ car:['1966 交通接送','https://1966.gov.tw/LTC/np-6452-207.html'],
+ pac:['健保署 PAC 計畫（106年版）','https://www.nhi.gov.tw/ch/dl-44097-0e4152da5acf46b5ae01e93d5390a839-1.pdf'],
+ leave:['性別平等工作法第20條','https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030014&flno=20'],
+ map:['CareMap 試算（民間網站）','https://caremap.com.tw/tools/ltc-subsidy'],
+ tax:['長照扣除額說明（民間整理）','https://taxmeow.com.tw/articles/longterm-care-deduction/']
+};
+const src=k=>ext(SRC[k][0],SRC[k][1]);
+let P={level:4,who:'一般戶',use:25000,work:true,home:'lift',stage:'PAC住院中'};
+const CHECKED='2027-01-01';
+const stale=()=>Date.now()-new Date(CHECKED)>180*864e5?'<p class="card warn">資料查看已超過半年，額度和規定可能已變更，請先向 1966 確認。</p>':'';
+const copay=()=>{const q=QUOTA[P.level];return Math.floor(Math.min(P.use,q)*RATE[P.who]/100)+Math.max(0,P.use-q)};
+
+function home(){
+ app.innerHTML=`<h1 class="title">撐住這一年</h1>${scene('home',80,START)}<p><b>CareGap</b> 讓剛結束 PAC 的家庭，在花錢之前，先看見每個照顧選擇對存款、收入和體力的影響。</p><p class="note">適用：髖部骨折，急性後期照護（PAC）中或剛結束的家庭。</p>${stale()}
+ <div class="card"><h2>看看哪個月錢可能不夠</h2><p>把照顧事件和金額排進 12 個月，畫出你家的存款曲線。</p>
+ <button class="primary" id="play" style="width:100%;font-size:22px">▶ 開始遊戲</button>
+ <button id="mine" style="width:100%">填我家的事件</button>
+ <button id="cmp" style="width:100%">花錢前先比較：錢先花哪裡</button>
+ <button id="list" style="width:100%">查我家能用的資源</button></div>
+ <p class="noprint"><button id="facts">資料來源</button></p>
+ <p class="note">本工具不判定資格，不蒐集或儲存資料；資格以醫院和主管機關認定為準。資料查看日期 ${CHECKED}。</p>`;
+ $('#list').onclick=setup;$('#play').onclick=()=>setup(true);$('#mine').onclick=calc;$('#facts').onclick=facts;$('#cmp').onclick=compare;
+}
+function facts(){
+ const rows=[['PAC 收案對象可申請長照','已讀法規原文','law'],['家庭照顧假 7 日併事假','已讀法規原文','leave'],['PAC 期間與部分負擔','官方文件，但為 106 年版','pac'],['喘息、交通、輔具','已讀 1966 頁面','rest'],['各級每月額度與自付比率','非官方轉載，附表原文未讀','map'],['長照扣除額 18 萬','民間整理，未讀官方原文','tax']];
+ app.innerHTML=`<h1>資料來源與查證狀態</h1><p class="note">查看日期 ${CHECKED}</p><div class="card"><table><tr><th>內容</th><th>狀態</th><th>連結</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${src(r[2])}</td></tr>`).join('')}</table><p>情境中的存款、支出、看護費、理賠金額都是假設值。</p></div><button id="back">返回首頁</button>`;
+ $('#back').onclick=home;scrollTo(0,0);
+}
+
+function setup(toGame){
+ const game=toGame===true;
+ const opt=(arr,cur)=>arr.map(([v,t])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${t}</option>`).join('');
+ app.innerHTML=`<h1>${game?'角色設定（虛構家庭）':'我家的情況'}</h1><div class="card">
+ ${game?'':`<label>目前階段<select id="stage">${opt([['PAC住院中','PAC 住院中'],['PAC日間或居家','PAC 日間／居家模式'],['已返家','已結束 PAC、返家']],P.stage)}</select></label>`}
+ <label>長照需要等級（由照管專員評估，還沒評估可先假設）<select id="level">${opt(Object.keys(QUOTA).map(k=>[k,'第 '+k+' 級']),P.level)}</select></label>
+ <label>身分別<select id="who">${opt(Object.keys(RATE).map(k=>[k,k+'（自付 '+RATE[k]+'%）']),P.who)}</select></label>
+ ${game?'':`<label>照顧者是受僱上班中<select id="work">${opt([['1','是'],['0','否']],P.work?'1':'0')}</select></label>`}
+ ${game?'<details><summary>調整假設數字（可略過）</summary>':''}
+ <label>每月想用的長照服務金額<input id="use" type="number" min="0" value="${P.use}"></label>
+ ${game?`<label>主要照顧者<select id="work">${opt([['1','受僱上班中'],['0','沒有受僱（例如年長配偶）']],P.work?'1':'0')}</select></label>
+ <label>住家<select id="house">${opt([['lift','有電梯或住一樓'],['stairs','沒電梯的公寓']],P.home)}</select></label>
+ <label>上班時每月生活結餘（假設）<input id="live" type="number" min="0" value="${LIVE_WORK}"></label>
+ <label>起始存款（假設）<input id="start" type="number" min="0" value="${START}"></label>
+ <label>每月其他照顧支出（假設）<input id="other" type="number" min="0" value="${OTHER}"></label>
+ <label>每月家人投入（假設）<input id="family" type="number" min="0" value="${FAMILY}"></label></details>`:''}
+ <button class="primary" id="ok">${game?'出發':'看資源清單'}</button> <button id="back">返回</button></div>`;
+ $('#back').onclick=home;
+ $('#ok').onclick=()=>{P.level=+$('#level').value;P.who=$('#who').value;const num=id=>Math.max(0,Number($(id).value)||0);P.use=num('#use');
+  if(game){P.work=$('#work').value==='1';P.home=$('#house').value;START=num('#start');OTHER=num('#other');FAMILY=num('#family');LIVE_WORK=num('#live');startGame()}else{P.stage=$('#stage').value;P.work=$('#work').value==='1';resources()}};
+}
+
+function resources(){
+ const q=QUOTA[P.level];
+ const rows=[
+ [P.stage==='已返家'?'現在就打 1966 申請長照':'現在就向出院準備小組申請長照','PAC 收案對象可申請長照服務，不限 65 歲以上。不要等到出院。',src('law')+'、'+src('dis')],
+ ['PAC 住院期間的看護','住院模式要先問：誰陪、每天多少錢、有沒有一對多或住院整合照護。日間或居家模式則看返家後誰顧。','向醫院出院準備小組或護理站確認；金額依醫院而定'],
+ ['照顧及專業服務',`第 ${P.level} 級每月額度 ${f(q)} 元，自付 ${RATE[P.who]}%，超過額度全額自付。`,src('map')+'；請向 1966 確認'],
+ ['輔具、居家無障礙','向特約單位購置或租賃，只付部分負擔。施作前先問照管專員。',src('aid')],
+ ['喘息服務','長照 2–8 級經評估可用。例：居家喘息每 2 小時支付價格 770 元（非你的自付額）。',src('rest')],
+ ['就醫交通接送','每月額度 1,680–2,400 元，依地區分類。',src('car')],
+ ['PAC 本身的費用與期間','106 年版：髖部骨折以 1–2 週為原則，展延後最多 3 週；住院 30 日內部分負擔 5%，居家模式 5%。新制可能不同，請問醫院。',src('pac')]];
+ if(P.work)rows.push(['家庭照顧假','全年最多 7 日，併入事假計算，薪資依事假規定。',src('leave')]);
+ rows.push(['報稅：長期照顧特別扣除額','每人每年 18 萬元，有排富條件；屬扣除額，不是領現金。',src('tax')+'；請向國稅局確認']);
+ rows.push(['私人保險','找出醫療險、意外險、長照險，問清楚條件、文件和申請期限。','向保險公司確認']);
+ app.innerHTML=`<h1>我家的資源清單</h1><p class="note">階段：${P.stage}。勾一項做一項。</p>${stale()}
+ <div class="card"><h2>晚開始服務的差額（估算）</h2><label>假設晚幾個月<select id="late">${[1,2,3].map(n=>`<option value="${n}">${n} 個月</option>`).join('')}</select></label><p id="lateOut"></p><p class="note">只在「這段期間仍自費買滿同樣服務」時成立，是上限。1966 公布出院銜接平均天數已由 51 天降到 4 天，實際多半不會晚這麼久。</p></div>
+ ${rows.map(r=>`<div class="card"><label><input type="checkbox" style="width:auto"> <b>${r[0]}</b></label><p>${r[1]}</p><p class="note">來源：${r[2]}</p></div>`).join('')}
+ <p class="noprint"><button class="primary" id="mine">畫我家的 12 個月曲線</button> <button id="print">列印</button> <button id="back">返回首頁</button></p>`;
+ const late=()=>$('#lateOut').innerHTML=`每月想用 ${f(P.use)} 元服務，有長照約自付 ${f(copay())} 元；晚開始最多多付 <b>${f(+$('#late').value*Math.max(0,P.use-copay()))} 元</b>。`;
+ $('#late').onchange=late;late();
+ $('#mine').onclick=calc;$('#print').onclick=()=>print();$('#back').onclick=home;scrollTo(0,0);
+}
+
+// 花錢前比較：金額是假設值（3 個月內），可改；不設定發生機率
+const CMP=[
+ {id:'bath',title:'浴室容易滑倒',a:'改造浴室',b:'先鋪止滑墊',av:30000,bv:1500,rv:40000,risk:'跌倒，增加醫療與照顧支出',sa:'較安心',sb:'要一直留意、扶持'},
+ {id:'day',title:'白天沒人照顧（3 個月）',a:'使用日照或請看護',b:'自己請假',av:24000,bv:45000,rv:0,risk:'收入減少、體力下降',sa:'可維持工作和休息',sb:'體力下降'},
+ {id:'ride',title:'復健需要接送（3 個月）',a:'付交通費',b:'自己接送',av:6000,bv:9000,rv:15000,risk:'工時減少，或中斷復健後需要更多照顧',sa:'工時不受影響',sb:'奔波、工時減少'}
+];
+function verdict(a,b,r){
+ if(a<=b)return {p:0,t:`不管有沒有出事，花這筆錢都不比較貴（省 ${f(b-a)} 元以上）。`};
+ if(a>=b+r)return {p:2,t:r?'只看錢，即使出事，先不花仍不比較貴。安全和健康要另外考慮。':`只看錢，先不花少 ${f(a-b)} 元。體力要另外考慮。`};
+ const p=(a-b)/r;return {p,t:`出事機率高於 <b>${Math.ceil(p*100)}%</b> 時，現在花比較划算。低於這個數字，只看錢是先不花划算。`};
+}
+function compare(){
+ const F=[['av','現在花：要付的錢'],['bv','先不花：一定會付或少賺的錢'],['rv','先不花：出事時再多付的錢']];
+ app.innerHTML=`<h1>花錢之前先比較</h1><p class="note">下列金額是假設值，請改成你家的估價。有補助就填自付額。出事機率目前沒有可靠數字，所以不代你假設。</p>
+ ${CMP.map(c=>`<div class="card"><h2>${c.title}</h2>${F.map(([k,t])=>`<label>${t}<input id="${c.id}_${k}" type="number" min="0" inputmode="numeric" value="${c[k]}"></label>`).join('')}<div id="${c.id}_out"></div></div>`).join('')}
+ <div class="card" id="order"></div><p><button id="back">返回首頁</button> <button class="primary" id="mine">放進我家的曲線</button></p>`;
+ const show=()=>{
+  const list=CMP.map(c=>{
+   const [a,b,r]=F.map(([k])=>Math.max(0,Number($('#'+c.id+'_'+k).value)||0));
+   c.av=a;c.bv=b;c.rv=r;const v=verdict(a,b,r);
+   $('#'+c.id+'_out').innerHTML=`<table><tr><th></th><th>${c.a}</th><th>${c.b}</th></tr><tr><td>存款／收入：沒出事</td><td>−${f(a)}</td><td>−${f(b)}</td></tr><tr><td>出事時</td><td>假設可避免</td><td>−${f(b+r)}</td></tr><tr><td>體力</td><td>${c.sa}</td><td>${c.sb}</td></tr><tr><td>可能後果</td><td>—</td><td>${c.risk}</td></tr></table><p>${v.t}</p>`;
+   return {c,v};
+  }).sort((x,y)=>x.v.p-y.v.p);
+  $('#order').innerHTML=`<h2>只看錢，可以先考慮的順序</h2><ol>${list.map(x=>`<li>${x.c.title}</li>`).join('')}</ol><p class="note">越前面，代表越不需要出事就值得花。安全、意願和醫療建議要一起考慮。</p>`;
+ };
+ app.querySelectorAll('input').forEach(i=>i.oninput=show);show();
+ $('#back').onclick=home;$('#mine').onclick=calc;scrollTo(0,0);
+}
+
+// 情境（金額除長照自付外皆為虛構）
+let START=120000, OTHER=8000, FAMILY=10000;
+const STAGES=[
+{when:'PAC 第 1 週',m:0,title:'出院後的照顧，現在要不要先安排？',options:[
+ {t:'住院中就向出院準備小組申請長照',say:'返家當月就能用長照服務。',run:()=>G.ltcFrom=2},
+ {t:'出院後再打 1966',say:'情境假設晚 1 個月才開始服務，這段自費。',run:()=>G.ltcFrom=3},
+ {t:'先自費請人，以後再說',say:'情境假設晚 3 個月才開始服務，這段自費。',run:()=>G.ltcFrom=5}]},
+{when:'PAC 住院 3 週',m:0,title:'住院期間誰陪？看護費要自己出',options:[
+ {t:'請自費全日看護（每天 2,800 × 21 天）',say:'這是健保部分負擔以外的另一筆錢。',run:()=>G.s-=58800},
+ {t:'問醫院有沒有一對多或住院整合照護（假設每天 1,200）',say:'不是每家醫院、每個病房都有，要先問。',run:()=>G.s-=25200},
+ {t:'家人輪流陪',say:'少付看護費，但情境假設家人收入減少 15,000，照顧者很累。',run:()=>{G.s-=15000;G.st-=30}}]},
+{when:'PAC 第 2–3 週',m:1,title:'返家前，浴室和走道要處理',options:[
+ {t:'先問照管專員，再用輔具／無障礙補助',say:'有申請長照的人只付部分負擔；還沒申請就得全額付。',run:()=>G.s-=G.ltcFrom===2?9000:30000},
+ {t:'自己先找人全部做好',say:'快，但全額自付。',run:()=>G.s-=30000},
+ {t:'先鋪止滑墊',say:'現在花得少，之後可能有風險。',run:()=>{G.s-=1500;G.risk=true}}]},
+{when:'返家第 1–2 個月',m:2,title:'白天沒人顧',options:[
+ {t:'家人排班，搭配照顧服務',say:'現金支出少，但照顧者很累。',run:()=>G.st-=25},
+ {t:'請一個月自費全日看護',say:'花錢換時間。',run:()=>G.s-=60000},
+ {get t(){return P.work?'自己請假照顧':'自己一個人照顧'},get say(){return P.work?'家庭照顧假併入事假，收入會減少。':'不花錢，但體力消耗很大。'},run:()=>{if(P.work)G.s-=15000;G.st-=P.work?30:45}}]},
+{when:'第 4–6 個月',m:3,title:'主要照顧者快撐不住',options:[
+ {t:'使用喘息服務',say:'有長照資格時自付少很多。',run:()=>{G.s-=G.month+1>=G.ltcFrom?3000:15000;G.st+=30}},
+ {t:'硬撐',say:'不花錢，但體力有代價。',run:()=>G.st-=35},
+ {get t(){return P.work?'減班照顧':'每週請幾天照顧服務員'},get say(){return P.work?'每月收入少 8,000，缺口變大。':'假設每月多付 8,000。'},run:()=>{G.extra+=8000;G.st+=20}}]},
+{when:'第 7–9 個月',m:3,title:'臨時自費 50,000 元',options:[
+ {t:'先查保單申請理賠，差額自己付',say:'情境假設理賠 30,000；實際依保單而定。',run:()=>G.s-=20000},
+ {t:'分期 12 期，每月 4,600',say:'總共付 55,200，缺口變大。',run:()=>{G.extra+=4600;G.debt+=55200}},
+ {t:'直接用存款付',say:'沒查保單，可能少拿理賠。',run:()=>G.s-=50000}]},
+{when:'第 10–12 個月',m:3,title:'手上現金變少',options:[
+ {t:'召開家庭會議，請其他家人分擔',say:'情境假設每月多 5,000，但協調很耗力氣。',run:()=>{G.extra-=5000;G.st-=15}},
+ {t:'解約儲蓄險拿回 60,000',say:'現金增加，但保障消失。',run:()=>G.s+=60000},
+ {t:'保單借款 60,000',say:'保單還在，但要還本金和利息（假設共 63,000）。',run:()=>{G.s+=60000;G.loan+=63000}}]}
+];
+let G;
+// 選項按鈕上先顯示代價（遊戲假設）
+const HINT=()=>({
+ '住院中就向出院準備小組申請長照':'不花錢・返家即可用服務','出院後再打 1966':'不花錢・服務晚 1 個月','先自費請人，以後再說':'服務晚 3 個月，期間自費',
+ '請自費全日看護（每天 2,800 × 21 天）':'存款 −58,800','問醫院有沒有一對多或住院整合照護（假設每天 1,200）':'存款 −25,200','家人輪流陪':'收入 −15,000・體力 −30',
+ '先問照管專員，再用輔具／無障礙補助':'有申請長照 −9,000，否則 −30,000','自己先找人全部做好':'存款 −30,000','先鋪止滑墊':'存款 −1,500・可能跌倒，再付 40,000',
+ '家人排班，搭配照顧服務':'體力 −25','請一個月自費全日看護':'存款 −60,000','自己請假照顧':'收入 −15,000・體力 −30','自己一個人照顧':'體力 −45',
+ '使用喘息服務':'存款 −3,000（無長照資格 −15,000）・體力 +30','硬撐':'不花錢・體力 −35','減班照顧':'收入每月 −8,000・體力 +20','每週請幾天照顧服務員':'每月多付 8,000・體力 +20',
+ '先查保單申請理賠，差額自己付':'存款 −20,000（假設理賠 30,000）','分期 12 期，每月 4,600':'每月缺口 +4,600・債務 55,200','直接用存款付':'存款 −50,000',
+ '召開家庭會議，請其他家人分擔':'每月缺口 −5,000・體力 −15','解約儲蓄險拿回 60,000':'存款 +60,000・失去保障','保單借款 60,000':'存款 +60,000・債務 63,000',
+ '使用就醫交通接送，另找人協助上下樓':'存款 −12,000','租爬梯輔具':'存款 −20,000','家人請假背下樓':'體力 −35・有受傷風險',
+ '請夜間看護兩週':'存款 −35,000','家人輪夜':'體力 −35','添購床邊便盆椅和扶手':'存款 −6,000・體力 −15',
+ '臨時自費找人':'存款 −18,000','自己請假補上':P.work?'收入 −8,000・體力 −25':'體力 −25','請單位安排代班，家人先撐幾天':'存款 −3,000・體力 −20',
+ '自費請治療師到家':'存款 −24,000','向照管專員詢問復能服務':'有長照資格 −4,000，否則 −24,000','先不管':'每月缺口 +5,000',
+ '付交通費':'存款 −6,000','自己接送':P.work?'收入 −9,000・體力 −20':'體力 −20','暫停復健':'每月缺口 +5,000',
+ '請全日看護':'存款 −19,600','問病房有沒有一對多看護':'存款 −8,400',
+ '治療休養，同時請人代班':'存款 −30,000・體力 +20','使用喘息服務休息':'存款 −4,000（無長照資格 −20,000）・體力 +20','忍著繼續做':'體力 −40',
+ '增加長照服務':'每月缺口 +4,000','改找自費看護幫忙':'每月缺口 +9,000','家人自己多做':'體力 −35'
+});
+// 同名選項在不同事件有不同代價
+const hint=(e,t)=>t==='家人輪流陪'&&e.title.startsWith('肺部')?(P.work?'收入 −7,000・體力 −30':'體力 −30'):(HINT()[t]||'');
+
+// 返家後的事件庫：鍵是第幾關（0 起算），每局各抽一件。金額皆為假設值
+const o=(t,say,run)=>({t,say,run});
+const POOL={
+ 3:[{title:'住公寓沒電梯，回診下不了樓',need:()=>P.home==='stairs',options:[
+   o('使用就醫交通接送，另找人協助上下樓','交通接送有額度限制；上下樓協助假設另付。',()=>G.s-=12000),
+   o('租爬梯輔具','假設租金與押金共 20,000；可否補助先問照管專員。',()=>G.s-=20000),
+   o('家人請假背下樓','省現金，但有跌倒和受傷風險。',()=>G.st-=35)]},
+  {title:'晚上一直要起來，照顧者沒得睡',options:[
+   o('請夜間看護兩週','假設共 35,000。',()=>G.s-=35000),
+   o('家人輪夜','不花錢，體力消耗大。',()=>G.st-=35),
+   o('添購床邊便盆椅和扶手','假設自付 6,000，仍要起來幫忙。',()=>{G.s-=6000;G.st-=15})]}],
+ 4:[{title:'照服員臨時不能來',options:[
+   o('臨時自費找人','假設 18,000。',()=>G.s-=18000),
+   o('自己請假補上',"收入或體力會受影響。",()=>{if(P.work)G.s-=8000;G.st-=25}),
+   o('請單位安排代班，家人先撐幾天','花費少，但要等。',()=>{G.s-=3000;G.st-=20})]},
+  {title:'長輩不想復健，活動力變差',options:[
+   o('自費請治療師到家','假設三個月 24,000。',()=>G.s-=24000),
+   o('向照管專員詢問復能服務','有長照資格時只付部分負擔（假設 4,000），否則全額 24,000。',()=>G.s-=G.month+1>=G.ltcFrom?4000:24000),
+   o('先不管','之後需要更多人手，每月多 5,000。',()=>G.extra+=5000)]},
+  {title:'復健需要接送',options:[
+   o('付交通費','假設三個月 6,000。',()=>G.s-=6000),
+   o('自己接送','情境假設工時減少，收入少 9,000。',()=>{if(P.work)G.s-=9000;G.st-=20}),
+   o('暫停復健','現在不花錢，之後需要更多照顧。',()=>G.extra+=5000)]}],
+ 5:[{title:'肺部感染，再次住院一週',options:[
+   o('請全日看護','假設 2,800 × 7 天。',()=>G.s-=19600),
+   o('家人輪流陪','少付看護費，但很累。',()=>{G.st-=30;if(P.work)G.s-=7000}),
+   o('問病房有沒有一對多看護','假設 1,200 × 7 天；不是每家都有。',()=>G.s-=8400)]},
+  {title:'照顧者自己腰傷了',options:[
+   o('治療休養，同時請人代班','假設共 30,000。',()=>{G.s-=30000;G.st+=20}),
+   o('使用喘息服務休息','有長照資格時自付少很多。',()=>{G.s-=G.month+1>=G.ltcFrom?4000:20000;G.st+=20}),
+   o('忍著繼續做','體力大幅下降。',()=>G.st-=40)]}],
+ 6:[{title:'重新評估後，需要的服務變多',options:[
+   o('增加長照服務','假設每月多自付 4,000。',()=>G.extra+=4000),
+   o('改找自費看護幫忙','假設每月多付 9,000。',()=>G.extra+=9000),
+   o('家人自己多做','不加錢，體力下降。',()=>G.st-=35)]}]
+};
+function draw(){return STAGES.map((st,i)=>{
+ const base=i===3||i===4||i===5||i===6?[st,...(POOL[i]||[])]:[st];
+ const fit=base.filter(e=>!e.need||e.need());
+ const e=fit[Math.floor(Math.random()*fit.length)];
+ return {...e,when:st.when,m:st.m};
+})}
+// 第 1 個月是 PAC 住院期間，不計居家照顧缺口
+const gapNow=month=>month<2?0:(month>=G.ltcFrom?copay():P.use)+OTHER-FAMILY+G.extra;
+const freshState=(stages,luck)=>({sum:{inc:0,gap:0,life:0},seen:new Set(),stages,luck,i:0,month:0,s:START,st:100,extra:0,debt:0,loan:0,ltcFrom:5,risk:false,picks:[],hist:[[0,START]],log:[],failed:0});
+function startGame(){
+ G=freshState(draw(),null);
+ G.luck={q:G.stages.map(()=>between(.85,1.2)),m:Array.from({length:13},()=>({inc:between(.85,1.15),gap:between(-.25,.35),e:lifeEvent()}))};
+ turn();
+}
+// 每月生活收支與隨機事件（全部是假設值）
+let LIVE_WORK=12000, LIVE_NOWORK=11000;
+const living=()=>P.work?LIVE_WORK:LIVE_NOWORK;
+const RANDOM=[
+ ['公司發獎金',20000,'work'],['親友探病包紅包',6000],['兄弟姊妹臨時匯款幫忙',5000],['領到退稅',3000],['整理家裡賣掉閒置物品',2000],
+ ['過年包紅包給長輩和晚輩',-8000],['颱風天請假被扣薪',-2400,'work'],['房租調漲補差額',-3000],['手機摔壞換新',-9000],['孩子學校繳費',-7500],['寵物看獸醫',-3500],['冷氣故障維修',-5500],['瓦斯和水電帳單一起來',-3200],
+ ['同事分攤你的班，回請一頓',-1500,'work'],['鄰居幫忙接送，省下車資',1200],['里辦公室或社團送來物資',1500],['加班費入帳',4500,'work'],
+ ['冰箱壞了換新',-12000],['機車送修',-4500],['保險費年繳到期',-18000],['照護耗材漲價、多補一批',-3000],['自己也掛急診',-1800],['夏天電費暴增',-2500],['親戚婚禮紅包',-3600],['屋頂漏水修繕',-8000]
+];
+function lifeEvent(){
+ if(Math.random()>0.6)return null;
+ const pool=RANDOM.filter(e=>e[2]!=='work'||P.work);
+ let e;do e=pool[Math.floor(Math.random()*pool.length)];while(G.seen.has(e[0])&&G.seen.size<pool.length);
+ G.seen.add(e[0]);return [e[0],vary(e[1],.8,1.25)];
+}
+// 金額浮動：同一件事，每局價格不同
+const between=(a,b)=>a+Math.random()*(b-a);
+const round100=n=>Math.round(n/100)*100;
+const vary=(n,lo=.85,hi=1.2)=>round100(n*between(lo,hi));
+// 每題之後的協助：只列名稱與入口，不判定資格
+const LAW='https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0070059';
+const GOV={
+ apply:['長照與出院準備銜接','PAC 收案對象可申請長照。住院中找出院準備小組，返家後打 1966。',LAW],
+ quota:['照顧及專業服務','依等級有每月額度；自付 0%、5% 或 16%。聘外籍看護者額度為 30%。',LAW],
+ rest:['喘息服務','依等級每年 32,340 或 48,510 元額度；自付 0%、5% 或 16%。',LAW],
+ aid:['輔具與居家無障礙','三年 40,000 元，或另一組 60,000 元，擇一；自付 0%、10% 或 30%。購買前先問照管專員。',LAW],
+ ride:['長照交通接送','就醫與復健接送，每月 1,680–2,400 元額度，依地區分區與自付比率。',LAW],
+ leave:['家庭照顧假','全年 7 日，併入事假，薪資依事假規定。','https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030014&flno=20'],
+ urgent:['急難紓困與福利諮詢','主要負擔家計者重傷病、失業等致生活陷困時，可向戶籍地公所申請；不確定先打 1957。','https://www.mohw.gov.tw/cp-190-226-1.html'],
+ tax:['長期照顧特別扣除額','報稅時的扣除額，有排富條件，不是現金補助。請向國稅局確認。','']
+};
+const SOC={
+ care:['家庭照顧者關懷專線 0800-507-272','平日 9:00–18:00，可談照顧壓力和資源。','https://mohw.gov.tw/cp-16-14643-1.html'],
+ sw:['醫院社工室','住院中遇到費用困難，可請社工評估可用的院內或民間資源。',''],
+ rent:['輔具資源中心','可詢問輔具評估、租借或二手輔具；各縣市服務不同。',''],
+ fraud:['反詐騙專線 165','遇到投資或借款邀約先查證。','']
+};
+const AID={hosp:[['apply','urgent'],['sw','care']],bath:[['aid','apply'],['rent']],day:[['quota','leave'],['care']],night:[['rest','quota'],['care','rent']],stairs:[['ride','aid'],['rent']],absent:[['rest','leave'],['care']],rehab:[['ride','quota'],['care']],bills:[['urgent','tax'],['sw','fraud']],sick:[['apply','urgent'],['sw','care']],back:[['rest'],['care']],home:[['quota'],['care']]};
+function aidCard(kind){
+ const [g,c]=AID[kind]||AID.home;
+ const item=a=>`<li><b>${a[0]}</b><br>${a[1]}${a[2]?' '+ext('官方說明',a[2]):''}</li>`;
+ return `<div class="card"><h2>🤝 這種情況可以找誰幫忙</h2><span class="tag">政府</span><ul>${g.map(k=>item(GOV[k])).join('')}</ul><span class="tag">社會資源</span><ul>${c.map(k=>item(SOC[k])).join('')}</ul><p class="note">能否申請以主管機關與單位認定為準。查看日期 ${CHECKED}。</p></div>`;
+}
+
+// 每個選項下方的折疊補充：需要知道的事＋資源連結
+const LK={
+ law:['長照給付辦法（官方法規）',LAW],quota:['各級給付額度 附表二（官方）','https://law.moj.gov.tw/LawClass/LawGetFile.ashx?FileId=0000398330&lan=C'],
+ copay:['部分負擔 附表五（官方）','https://law.moj.gov.tw/LawClass/LawGetFile.ashx?FileId=0000398333&lan=C'],
+ dis:['出院準備銜接長照（1966）','https://1966.gov.tw/LTC/cp-6458-69942-207.html'],aid:['輔具及無障礙（1966）','https://1966.gov.tw/LTC/np-6453-207.html'],
+ rest:['喘息服務（1966）','https://1966.gov.tw/LTC/np-6454-207.html'],car:['交通接送（1966）','https://1966.gov.tw/LTC/np-6452-207.html'],
+ leave:['性別平等工作法第20條（官方）','https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030014&flno=20'],
+ family:['家庭照顧衝突與協議（家總）','https://www.familycare.org.tw/service/11160'],line:['家庭照顧者關懷專線（衛福部）','https://mohw.gov.tw/cp-16-14643-1.html'],
+ urgent:['急難救助（衛福部）','https://www.mohw.gov.tw/cp-190-226-1.html'],map:['照顧方式比較（CareMap，民間網站）','https://caremap.com.tw/tools/care-route'],
+ iics:['住院整合照護護佐搜尋器（家總）','https://iics.familycares.com.tw/'],
+ ratio:['一對五病房實例（聯合新聞網報導）','https://orange.udn.com/orange/story/121418/9691125'],
+ cost:['機構收費結構（智齡照顧網，業者網站）','https://www.jubo-care.com/posts/gVOy3Z4CTyG_yWAKFScW1A']
+};
+const N=(t,...k)=>({t,k});
+const NOTE={
+ '住院中就向出院準備小組申請長照':N('PAC 收案對象可申請長照，不限 65 歲。住院中提出，返家時比較接得上。','law','dis'),
+ '出院後再打 1966':N('仍然可以申請，但評估和安排服務需要時間，這段要自己顧或自費。','dis'),
+ '先自費請人，以後再說':N('自費不影響之後申請。先算清楚每天多少，以及可以撐幾週。','dis','map'),
+ '請自費全日看護（每天 2,800 × 21 天）':N('價格為假設。簽約前問清楚：工作時數、加班與假日費用、臨時請假怎麼代班。','map'),
+ '問醫院有沒有一對多或住院整合照護（假設每天 1,200）':N('一對多不是一人可照顧無上限的病人：常見比例是 1 對 4 到 1 對 6，由醫院依病情和病房訂定。選之前問清楚「一位照服員同時照顧幾位、夜間幾位」。不是每家醫院或病房都有。','iics','ratio'),
+ '家人輪流陪':N('先排出班表和替手。受僱者可詢問家庭照顧假（併入事假）。','leave','line'),
+ '先問照管專員，再用輔具／無障礙補助':N('依附表二分兩組擇一：三年 40,000 或 60,000 元；自付 0%、10% 或 30%。','quota','copay','aid'),
+ '自己先找人全部做好':N('先做完才問，可能用不到補助。施作前先問照管專員。','aid'),
+ '先鋪止滑墊':N('止滑墊只降低部分風險。浴室、走道、夜間照明要一起檢查，可請治療師評估。','aid'),
+ '家人排班，搭配照顧服務':N('排班要寫下誰、哪天、幾小時，並安排備援。','family','map'),
+ '請一個月自費全日看護':N('比較看護、日照、居家服務的時數和費用，再決定。','map','quota'),
+ '自己請假照顧':N('家庭照顧假全年 7 日，併入事假計算。長期離職前先問過其他方案。','leave','line'),
+ '自己一個人照顧':N('一個人撐最容易累垮。可以先找喘息服務或照顧者專線。','rest','line'),
+ '使用喘息服務':N('依等級每年有額度，自付 0%、5% 或 16%。沒有可協助照顧的人等情形可能不給付。','law','rest'),
+ '硬撐':N('累不是意志力問題。睡不好、情緒低落持續時，請找人談。','line'),
+ '減班照顧':N('算清楚少掉的收入和省下的服務費，也問公司有沒有彈性工時。','leave','map'),
+ '每週請幾天照顧服務員':N('照顧服務在額度內只付部分負擔，超過全額自付。','quota','copay'),
+ '先查保單申請理賠，差額自己付':N('確認理賠條件、需要的診斷書和收據、申請期限。能否理賠由保單決定。'),
+ '分期 12 期，每月 4,600':N('分期要看總付金額，不只看每月。本例多付 5,200 元。'),
+ '直接用存款付':N('先留下幾個月生活費當預備金，並保留收據。','urgent'),
+ '召開家庭會議，請其他家人分擔':N('分開談「怎麼照顧」和「誰付錢」，寫下金額、時間和下次檢討日。','family'),
+ '解約儲蓄險拿回 60,000':N('解約金可能低於已繳保費，保障也會消失。先向保險公司問清楚。'),
+ '保單借款 60,000':N('借款要付利息，可能影響保障。確認利率與還款方式。'),
+ '使用就醫交通接送，另找人協助上下樓':N('交通接送每月有額度，上下樓協助要另外確認。','car','quota'),
+ '租爬梯輔具':N('操作方式和樓梯寬度要先評估。','aid'),
+ '家人請假背下樓':N('背負移位容易讓兩個人都受傷，建議先問治療師。','car','leave'),
+ '請夜間看護兩週':N('先記錄幾天夜間起身次數和原因，討論時比較有依據。','rest'),
+ '家人輪夜':N('輪值要有固定的休息日，避免同一個人一直值夜。','line','rest'),
+ '添購床邊便盆椅和扶手':N('便盆椅、扶手可能在輔具給付項目內，購買前先問。','aid'),
+ '臨時自費找人':N('平時就留備援名單和費用。','map'),
+ '自己請假補上':N('先問原服務單位能不能派代班。','leave'),
+ '請單位安排代班，家人先撐幾天':N('和服務單位約好臨時請假的通知方式。','rest'),
+ '自費請治療師到家':N('自費前先問長照專業服務或健保復健是否適用。','quota'),
+ '向照管專員詢問復能服務':N('專業服務在照顧及專業服務額度內。','law','quota'),
+ '先不管':N('活動量下降會讓照顧需求變多。痛得不想做時，先告訴醫療人員原因。'),
+ '付交通費':N('先查長照交通接送額度。','car'),
+ '自己接送':N('把請假時數和收入損失一起算。','leave','car'),
+ '暫停復健':N('停之前先和復健團隊討論，可能有其他方式。','car'),
+ '請全日看護':N('再次住院時，也問一次出院準備服務。','dis'),
+ '問病房有沒有一對多看護':N('一對多不是一人可照顧無上限的病人：常見比例是 1 對 4 到 1 對 6，由醫院依病情和病房訂定。選之前問清楚「一位照服員同時照顧幾位、夜間幾位」。','iics','ratio'),
+ '治療休養，同時請人代班':N('照顧者受傷要就醫，也向照管專員說明家庭狀況改變。','rest'),
+ '使用喘息服務休息':N('喘息是給照顧者的服務，使用它不代表沒盡責。','rest','line'),
+ '忍著繼續做':N('移位姿勢可以請治療師教，受傷拖久會更難照顧。','line'),
+ '增加長照服務':N('狀況改變可申請複評。額度依等級，超過自付。','quota','copay'),
+ '改找自費看護幫忙':N('聘外籍看護時，照顧及專業服務額度只給 30%。','law','cost'),
+ '家人自己多做':N('重新分工，也問問自己還能撐多久。','family','line')
+};
+function moreInfo(t){
+ const n=NOTE[t];if(!n)return '';
+ return `<details class="more"><summary>ℹ️ 先了解再選</summary><p>${n.t}</p>${n.k.length?`<ul>${n.k.map(k=>`<li>${ext(LK[k][0],LK[k][1])}</li>`).join('')}</ul>`:''}</details>`;
+}
+// 結局的回應：看得見家屬做過的事
+const SEEN={
+ '住院中就向出院準備小組申請長照':'你在最忙亂的時候，就先替回家的日子鋪了路。',
+ '先問照管專員，再用輔具／無障礙補助':'你動手前先問了一聲，省下的是錢，也是冤枉路。',
+ '使用喘息服務':'你讓自己休息了。照顧者也需要被照顧。',
+ '使用喘息服務休息':'受傷時你願意停下來，這很重要。',
+ '召開家庭會議，請其他家人分擔':'你開口請人分擔。這句話通常很難說出口。',
+ '向照管專員詢問復能服務':'你沒有放棄讓長輩再好一點的可能。',
+ '家人排班，搭配照顧服務':'你沒有把整件事扛在一個人身上。',
+ '先查保單申請理賠，差額自己付':'你在混亂中還記得翻出保單。'
+};
+function ending(){
+ const did=G.picks.map((p,i)=>SEEN[G.stages[i].options[p].t]).filter(Boolean).slice(0,3);
+ const [tag,color,title,msg]=G.failed?['辛苦了','#a8330f','錢用完了，不代表你不夠努力',`到第 ${G.failed} 個月，這個家的現金撐不住了。很多支出本來就不是一個家庭能單獨扛的，早點開口求助不是失敗。`]
+  :G.s<START*.25?['走過來了','#9a5b00','很不容易，你撐到了這裡','手上剩的不多，心裡大概也很緊。這一年你做的每個決定，都是在沒有標準答案時盡力選的。下一步，別再一個人算。']
+  :['你做到了','#1c6b35','這一年，你接住了一個家','長輩能在熟悉的地方過日子，是因為有人一次次做決定、跑流程、半夜起身。那個人是你。'];
+ const word=G.failed?'對不起讓你這麼累。我們一起找人幫忙，好不好？':G.st<50?'我好多了。現在換你去睡一覺。':'這一年辛苦你了。有你在，我比較不怕。';
+ return `<div class="card" style="text-align:center"><span class="stamp" style="color:${color}">${tag}</span><h2>${title}</h2><p>${msg}</p></div>
+ ${talk('長輩',word)}
+ <div class="letter"><h2>這一年，我們看見你</h2><ul>${(did.length?did:['你一步一步面對了每件事，沒有逃開。']).map(t=>`<li>${t}</li>`).join('')}</ul>
+ ${G.st<50?'<p><b>你的體力已經很低了。</b>請先照顧自己。</p>':''}
+ <p>撐住，不等於一個人撐。想找人說說，可撥家庭照顧者關懷專線 <b>0800-507-272</b>（平日 9:00–18:00）。</p></div>`;
+}
+
+// 原創插圖：每件事一個場景；表情跟體力走、硬幣跟存款走
+const NAME={hosp:'醫院病房',home:'家裡客廳',bath:'濕滑的浴室',day:'白天的客廳',night:'深夜的房間',stairs:'公寓樓梯間',absent:'空著的照服員座位',rehab:'復健角落',bills:'堆著帳單的桌邊',sick:'病房裡的病床',back:'扶著腰的照顧者',family:'家庭會議'};
+const win=c=>`<rect x="40" y="28" width="130" height="90" rx="8" fill="${c}"/><path d="M105 28V118M40 73H170"/>`;
+const pic='<rect x="455" y="40" width="100" height="70" rx="4" fill="#fff"/><path d="M465 98l28-32 20 22 15-16 18 26z" fill="#8fbf8f"/>';
+const cross='<rect x="470" y="30" width="70" height="70" rx="10" fill="#fff"/><path d="M505 44v42M484 65h42" stroke="#e0533d" stroke-width="12"/>';
+const paper=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect width="38" height="46" fill="#fff"/><path d="M7 12h24M7 22h24M7 32h15"/></g>`;
+const word=(x,y,t,c='#23202b',n=24)=>`<text class="float" x="${x}" y="${y}" font-size="${n}" font-weight="800" stroke="none" fill="${c}">${t}</text>`;
+const mini=(x,c,h)=>`<g transform="translate(${x} 104)" class="bob2"><circle r="20" fill="#f2c9a0"/><path d="M-21 0Q-20-26 2-24Q24-22 21 2Q6-14-21 0Z" fill="${h}"/><circle cx="-7" cy="2" r="2"/><circle cx="7" cy="2" r="2"/><path d="M-18 22h36l6 56h-48z" fill="${c}"/></g>`;
+const PROPS={
+ hosp:[()=>'#d6ecf0',()=>'#b7ccd6',st=>win(st>=30?'#9fd3ff':'#4a5a8a')+cross],
+ home:[()=>'#f6dfc0',()=>'#c99b6d',st=>win(st>=30?'#9fd3ff':'#4a5a8a')+pic],
+ bath:[()=>'#d9f0f5',()=>'#9cc3cf',()=>'<path d="M60 40h50v14M110 54l-20 18h40z" fill="#b9c4cc"/><g fill="#6cc4ff" class="float"><path d="M95 86q7 10 0 14q-7-4 0-14M125 92q7 10 0 14q-7-4 0-14"/></g><ellipse cx="300" cy="205" rx="70" ry="10" fill="#bfe8ff"/><path d="M450 40h100v90H450zM500 40v90M450 85h100" fill="#eef9fb"/>'+word(270,60,'小心滑！','#a8330f')],
+ day:[()=>'#fdeab8',()=>'#c99b6d',()=>win('#bfe6ff')+'<circle class="float" cx="75" cy="55" r="17" fill="#ffd23f"/><circle cx="505" cy="72" r="36" fill="#fff"/><path d="M505 50v22l18 8" fill="none"/>'],
+ night:[()=>'#3a466e',()=>'#5a4a6a',()=>win('#1a2444')+'<path d="M135 45a20 20 0 1 0 14 32a16 16 0 0 1-14-32z" fill="#ffe9a8"/>'+word(430,70,'Z z…','#ffe9a8',34)+word(255,40,'起來了','#fff',18)],
+ stairs:[()=>'#e6e0d4',()=>'#a8a29a',()=>'<path d="M430 180v-30h40v-30h40v-30h40v-30h50v120z" fill="#c9c2b6"/><path d="M430 112L590 18" fill="none" stroke-width="6"/>'+word(60,60,'4F，沒電梯','#a8330f',22)],
+ absent:[()=>'#f6dfc0',()=>'#c99b6d',()=>win('#9fd3ff')+'<g fill="none" stroke-dasharray="7 6"><circle cx="505" cy="100" r="22"/><path d="M480 124h50l8 58h-66z"/></g>'+word(470,62,'臨時請假','#a8330f',20)],
+ rehab:[()=>'#e3f2dd',()=>'#a9c79c',()=>win('#9fd3ff')+'<path d="M460 185v-80h100v80M460 130h100" fill="none" stroke-width="7"/><g class="float" fill="#7a8fc0"><circle cx="480" cy="70" r="14"/><circle cx="540" cy="70" r="14"/><path d="M480 70h60"/></g>'],
+ bills:[()=>'#f3e2d0',()=>'#b98b62',()=>pic+'<g class="float">'+paper(60,40,-12)+paper(110,62,9)+'</g>'+paper(465,128,-6)+paper(510,122,8)+'<path d="M455 170h110"/>'+word(270,50,'＄？','#a8330f',34)],
+ sick:[()=>'#d6ecf0',()=>'#b7ccd6',()=>win('#9fd3ff')+cross+'<path d="M560 180V70h-20v18" fill="none"/><rect x="528" y="88" width="24" height="36" rx="6" fill="#bfe8ff"/>'+word(420,60,'發燒','#a8330f',22)],
+ back:[()=>'#f6dfc0',()=>'#c99b6d',()=>win('#9fd3ff')+pic+word(150,150,'腰！','#a8330f',30)+'<path d="M190 150l-16-8m18 20l-20 4" stroke="#e0533d" stroke-width="5"/>'],
+ family:[()=>'#f6dfc0',()=>'#c99b6d',()=>pic+mini(75,'#5aa6a0','#23202b')+mini(140,'#c46b8a','#6b4a2a')+word(285,48,'誰出錢？誰出力？','#23202b',20)]
+};
+const KINDS=[[/浴室/,'bath'],[/白天/,'day'],[/晚上/,'night'],[/電梯/,'stairs'],[/照服員/,'absent'],[/復健/,'rehab'],[/自費|現金|重新評估/,'bills'],[/住院期間|出院後/,'hosp'],[/再次住院/,'sick'],[/腰傷|撐不住/,'back']];
+const kindOf=t=>(KINDS.find(k=>k[0].test(t))||[0,'home'])[1];
+function scene(kind,st,money,o={}){
+ if(o.family)kind='family';
+ const [wall,floor,props]=PROPS[kind]||PROPS.home;
+ const mood=st>=60?'M-8 8 Q0 15 8 8':st>=30?'M-8 11 L8 11':'M-8 14 Q0 6 8 14';
+ const coins=Math.max(0,Math.min(8,Math.ceil(money/START*8))), pos=i=>`cx="${18+(i%4)*23}" cy="${18+Math.floor(i/4)*22}" r="9" fill="#ffd27a"`;
+ const gone=Math.max(0,(o.before??coins)-coins);
+ const label=(NAME[kind]||NAME.home)+'，照顧者'+(st>=60?'精神還好':st>=30?'有點累':'很疲憊');
+ return `<div class="scene ${o.shake?'shake':''}"><svg viewBox="0 0 600 240" role="img" aria-label="${label}">
+ <rect width="600" height="240" fill="${wall(st)}"/><rect y="180" width="600" height="60" fill="${floor()}"/>
+ <g stroke="#23202b" stroke-width="3">${props(st)}
+ <rect x="330" y="128" width="110" height="22" rx="8" fill="#7a8fc0"/><rect x="420" y="90" width="22" height="95" rx="8" fill="#7a8fc0"/><path d="M340 150v35M425 185v8"/>
+ <g transform="translate(385 88)"><g class="bob2"><circle r="24" fill="#f2c9a0"/><path d="M-24-4Q-18-30 6-24Q22-22 24-2Q0-14-24-4Z" fill="#d9d9de"/><g class="blink"><circle cx="-8" cy="2" r="2.5"/><circle cx="8" cy="2" r="2.5"/></g><path d="M-7 12Q0 16 7 12" fill="none"/><path d="M-26 26h50l8 34h-62z" fill="#8a6fae"/></g></g>
+ <path d="M292 130h40M297 130l-8 60M327 130l8 60M293 160h38" fill="none" stroke-width="5"/>
+ <g transform="translate(225 92)"><g class="bob"><circle r="27" fill="#f2c9a0"/><path d="M-28 2Q-30-34 2-30Q34-30 28 4Q14-18-28 2Z" fill="#4b3024"/><g class="blink"><circle cx="-9" cy="0" r="3"/><circle cx="9" cy="0" r="3"/></g><path d="${mood}" fill="none"/>
+ ${st<30?'<path class="float" d="M30-14q8 12 0 16q-8-4 0-16" fill="#6cc4ff"/>':''}<path d="M-26 30h52l10 62h-72z" fill="#ff8a4c"/></g><path d="M-14 92v8M14 92v8" stroke-width="12"/></g>
+ <g transform="translate(46 150)"><rect width="104" height="56" rx="12" fill="#fffaf0"/>${Array.from({length:coins},(_,i)=>`<circle class="${o.before===undefined?'coin':''}" style="animation-delay:${i*.06}s" ${pos(i)}/>`).join('')}${Array.from({length:gone},(_,i)=>`<circle class="lost" style="animation-delay:${.2+i*.18}s" ${pos(coins+i)}/>`).join('')}${coins?'':'<text x="52" y="35" text-anchor="middle" font-size="18" stroke="none" fill="#a8330f" font-weight="700">沒錢了</text>'}</g>
+ </g></svg></div>`;
+}
+// 對白（虛構角色）
+const LINES={
+ '出院後的照顧，現在要不要先安排？':['我回家以後，會不會拖累你？','先別想那麼多。回家後誰顧、花多少，我得先弄清楚。'],
+ '住院期間誰陪？看護費要自己出':['晚上你回去睡，我自己可以。','你翻身都會痛，一定要有人在。'],
+ '返家前，浴室和走道要處理':['浴室不用改啦，很花錢。','可是摔一次，花的可能更多。'],
+ '白天沒人顧':['你去上班吧，我躺著就好。','一整天沒人，我怎麼放心。'],
+ '住公寓沒電梯，回診下不了樓':['四樓耶……我走得下去嗎？','回診不能不去，得想辦法。'],
+ '晚上一直要起來，照顧者沒得睡':['不好意思，我又想上廁所了。','沒事……我來了。（第三次了）'],
+ '主要照顧者快撐不住':['你最近臉色很差。','我只是有點累。'],
+ '照服員臨時不能來':['今天那位阿姨怎麼沒來？','臨時請假，我得馬上找人。'],
+ '長輩不想復健，活動力變差':['好痛，今天不想做了。','不做的話，以後更站不起來。'],
+ '復健需要接送':['又要麻煩你載我。','車資和請假，哪個比較划算？'],
+ '臨時自費 50,000 元':['醫院說這個要自費？','五萬……錢要從哪裡出？'],
+ '肺部感染，再次住院一週':['咳咳……又要住院了。','看護、請假，又得重排一次。'],
+ '照顧者自己腰傷了':['你是不是扶我扶到受傷了？','我要是倒了，誰顧你？'],
+ '手上現金變少':['錢是不是快不夠了？','得和家人好好談一次。'],
+ '重新評估後，需要的服務變多':['我現在做什麼都要人幫。','需要的服務變多，預算要重算。']
+};
+const talk=(who,t,you)=>`<div class="talk ${you?'you':''}"><span class="who">${who}</span><span class="say">${t}</span></div>`;
+function react(delta,st){
+ if(G.s<0)return talk('你','存款見底了……',true);
+ if(st<40)return talk('長輩','你先休息一下好不好？')+talk('你','我也想，可是誰來？',true);
+ if(delta<=-40000)return talk('你','一下子少了好多。',true);
+ if(delta>0)return talk('你','手頭鬆一點了，但要記得代價。',true);
+ return talk('長輩','這樣安排可以嗎？')+talk('你','先撐住，下一步再看。',true);
+}
+const gauge=(v,max,color)=>`<div class="gauge"><i style="width:${Math.max(0,Math.min(100,v/max*100))}%;background:${color}"></i></div>`;
+let bar=()=>{const gap=gapNow(Math.max(2,G.month+1));return `<div class="hud">
+ <div class="stat">存款<b>${f(G.s)}</b>${gauge(G.s,START,G.s<START*.3?'#e0533d':'#4caf6a')}</div>
+ <div class="stat">照顧者體力<b>${Math.max(0,G.st)}</b>${gauge(G.st,100,G.st<40?'#e0533d':'#ff8a4c')}</div>
+ <div class="stat">返家後每月收支<b>${living()-gap>=0?'+':''}${f(living()-gap)}</b>${G.debt+G.loan?'<span>債務 '+f(G.debt+G.loan)+'</span>':gauge(gap,30000,'#7a8fc0')}</div></div>
+ <div class="track" aria-label="目前進行到第 ${G.month} 個月，共 12 個月">${Array.from({length:12},(_,i)=>`<span class="${i<G.month?'done':i===G.month?'now':''}">${i+1}</span>`).join('')}</div>`};
+const chips=t=>t.split('・').filter(Boolean).map(x=>`<span class="chip ${/−|缺口 \+|風險|跌倒|受傷|失去|債務|期間自費|晚/.test(x)?'bad':/\+|不花錢|即可/.test(x)?'good':''}">${x}</span>`).join('');
+function chart(){
+ const h=G.hist,lo=Math.min(0,...h.map(p=>p[1])),hi=Math.max(START,...h.map(p=>p[1]),1);
+ const x=m=>50+m*44,y=v=>14+(hi-v)/(hi-lo)*130;
+ return `<svg viewBox="0 0 600 175" role="img" aria-label="存款折線圖"><line x1="50" x2="578" y1="${y(0)}" y2="${y(0)}" stroke="#a8430f" stroke-dasharray="6 4"/><text x="8" y="${y(0)+5}" font-size="14">0</text>
+ <polyline fill="none" stroke="#163e63" stroke-width="5" points="${h.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>
+ ${h.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="6" fill="#ff8a4c" stroke="#23202b" stroke-width="2"/>`).join('')}
+ ${[0,3,6,9,12].map(m=>`<text x="${x(m)}" y="170" font-size="14" text-anchor="middle">${m}月</text>`).join('')}</svg>`;
+}
+function turn(){
+ const s=G.stages[G.i];
+ app.innerHTML=bar()+scene(kindOf(s.title),G.st,G.s)+`<div class="card"><span class="tag">${s.when}・第 ${G.i+1} 件事</span><h2>${s.title}</h2>${(l=>l?talk('長輩',l[0])+talk('你',l[1],true):'')(LINES[s.title])}${G.i===0?'<p class="note">教學關：早申請通常比較有利。</p>':''}${G.i===6?'<p class="warn">缺錢時常遇到「保證高報酬」邀約，先撥 165 查證。</p>':''}
+ ${s.options.map((o,i)=>`<button class="choice pick" data-i="${i}"><span class="k">${'ABC'[i]}</span><span>${o.t}<span class="chips">${chips(hint(s,o.t).replace(/存款 −/g,'存款約 −').replace(/收入 −/g,'收入約 −'))}</span></span></button>${moreInfo(o.t)}`).join('')}</div>
+ <details class="card"><summary>存款走勢與本局假設</summary>${chart()}<p class="note">起始存款 ${f(START)}；長照第 ${P.level} 級、${P.who}；每月想用服務 ${f(P.use)}、其他照顧支出 ${f(OTHER)}、家人投入 ${f(FAMILY)}。每月生活結餘 ${f(living())}，另有隨機生活事件。金額每局會浮動。除長照額度與自付比率外皆為虛構。</p></details>`;
+ document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>choose(+b.dataset.i));scrollTo(0,0);
+}
+function applyChoice(i){
+ const s=G.stages[G.i],o=s.options[i],before=G.s,lines=[];
+ G.picks.push(i);o.run();
+ // 一次性支出依當下行情浮動（借款、分期等合約金額不動）
+ if(G.s<before){const usual=before-G.s,real=round100(usual*G.luck.q[G.i]);G.s=before-real;G.quote={usual,real}}else G.quote=null;
+ if(G.s!==before)lines.push(['這次選擇',G.s-before]);
+ if(G.i===5&&G.risk){G.s-=40000;lines.push(['浴室跌倒（先前沒處理）',-40000])}
+ const ledger=[];
+ for(let m=1;m<=s.m;m++){
+  const month=G.month+m,luck=G.luck.m[month],inc=round100(living()*luck.inc),base=gapNow(month),gap=base?Math.max(0,base+round100(luck.gap*OTHER)):0,e=luck.e,x=e?e[1]:0;
+  G.s+=inc-gap+x;G.sum.inc+=inc;G.sum.gap+=gap;G.sum.life+=x;
+  ledger.push({month,inc,gap,e,s:G.s});G.hist.push([month,G.s]);
+  if(G.s<0&&!G.failed)G.failed=month;
+ }
+ G.st=Math.min(100,G.st-(s.m?5:0));
+ if(G.st<30){G.s-=15000;G.st=50;lines.push(['照顧者累倒，臨時外包',-15000])}
+ if(G.i>=5&&G.debt>0)G.debt=Math.max(0,G.debt-4600*s.m);
+ G.month+=s.m;G.i++;if(!s.m)G.hist[G.hist.length-1]=[G.month,G.s];
+ if(G.s<0&&!G.failed)G.failed=Math.max(1,G.month);
+ return {s,o,before,lines,ledger};
+}
+function choose(i){
+ const {s,o,before,lines,ledger}=applyChoice(i);
+ const book=ledger.length?`<div class="card"><h2>📒 這段時間的存摺</h2><table><tr><th>月</th><th>生活結餘</th><th>照顧支出</th><th>生活事件</th><th>存款</th></tr>${ledger.map(r=>`<tr><td>${r.month}</td><td style="color:#1c6b35">+${f(r.inc)}</td><td style="color:#a8330f">${r.gap?'−'+f(r.gap):'0'}</td><td>${r.e?r.e[0]+'<br><b style="color:'+(r.e[1]<0?'#a8330f':'#1c6b35')+'">'+(r.e[1]>0?'+':'')+f(r.e[1])+'</b>':'平安無事'}</td><td><b>${f(r.s)}</b></td></tr>`).join('')}</table></div>`:'';
+ const end=G.failed||G.i===G.stages.length;
+ app.innerHTML=bar()+scene(kindOf(s.title),G.st,G.s,{before:Math.max(0,Math.min(8,Math.ceil(before/START*8))),shake:G.s-before<=-40000||G.st<40,family:/家庭會議|請其他家人/.test(o.t)})+`<div class="card" role="status"><span class="tag">你選了</span><h2>${o.t}</h2><p>${o.say}</p>${G.quote&&G.quote.real!==G.quote.usual?`<p class="warn">這次實際花了 <b>${f(G.quote.real)}</b> 元，比一般估價${G.quote.real>G.quote.usual?'多':'少'} ${f(Math.abs(G.quote.real-G.quote.usual))} 元。</p>`:''}${react(G.s-before,G.st)}
+ ${lines.map((l,i)=>`<div class="delta" style="animation-delay:${i*.15}s"><span>${l[0]}</span><b class="${l[1]<0?'neg':'pos'}">${l[1]>0?'+':''}${f(l[1])}</b></div>`).join('')}
+ <p><button class="primary" id="next" style="width:100%">${end?'看這一年的結局':'下一件事 →'}</button></p></div>${book}${aidCard(kindOf(s.title))}<div class="card">${chart()}</div><p><button class="primary" id="next2" style="width:100%">${end?'看這一年的結局':'下一件事 →'}</button></p>`;
+ $('#next').onclick=$('#next2').onclick=end?result:turn;scrollTo(0,0);
+}
+// 同一組事件和運氣，只換掉某幾步的選擇，重新算到同一個時間點
+function replay(picks){
+ const keep=G;G=freshState(keep.stages,keep.luck);
+ picks.forEach(applyChoice);
+ const r={s:G.s,st:Math.max(0,G.st),owe:G.debt+G.loan,net:G.s-G.debt-G.loan,failed:G.failed,hist:G.hist};
+ G=keep;return r;
+}
+const swap=(j,a)=>G.picks.map((p,k)=>k===j?a:p);
+// 這些選項省到的是眼前現金，代價是健康、安全或債務，不拿來當建議
+const NOSUGGEST=['自己一個人照顧','家人輪夜','家人自己多做','先鋪止滑墊','硬撐','忍著繼續做','家人請假背下樓','暫停復健','先不管','分期 12 期，每月 4,600','解約儲蓄險拿回 60,000','保單借款 60,000'];
+function worstStep(now){
+ let best=null;
+ G.picks.forEach((p,j)=>G.stages[j].options.forEach((o,a)=>{
+  if(a===p||NOSUGGEST.includes(o.t))return;
+  const r=replay(swap(j,a)),gain=r.net-now.net;
+  if(r.st>=now.st-15&&gain>(best?best.gain:3000))best={j,a,r,gain};
+ }));
+ return best;
+}
+function twoCharts(a,b){
+ const vals=[...a,...b].map(p=>p[1]),lo=Math.min(0,...vals),hi=Math.max(START,...vals);
+ const x=m=>50+m*44,y=v=>14+(hi-v)/(hi-lo)*130,line=(h,c,d)=>`<polyline fill="none" stroke="${c}" stroke-width="4" ${d?'stroke-dasharray="9 6"':''} points="${h.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>`;
+ return `<svg viewBox="0 0 600 175" role="img" aria-label="原本和改選後的存款曲線，數字見下方表格"><line x1="50" x2="578" y1="${y(0)}" y2="${y(0)}" stroke="#a8430f" stroke-dasharray="3 4"/><text x="8" y="${y(0)+5}" font-size="14">0</text>${line(a,'#163e63')}${line(b,'#d9651c',true)}${[0,3,6,9,12].map(m=>`<text x="${x(m)}" y="170" font-size="14" text-anchor="middle">${m}月</text>`).join('')}</svg><p class="note">藍色實線：原本的選擇。橘色虛線：改選之後。</p>`;
+}
+const shortText=m=>m?`第 ${m} 個月不夠`:'沒有不夠';
+function cmpTable(now,alt){
+ return `${twoCharts(now.hist,alt.hist)}<table><tr><th></th><th>原本</th><th>改選後</th></tr><tr><td>走到第 ${G.month} 個月的存款</td><td>${f(now.s)}</td><td><b>${f(alt.s)}</b></td></tr><tr><td>存款不夠</td><td>${shortText(now.failed)}</td><td>${shortText(alt.failed)}</td></tr><tr><td>未償債務</td><td>${f(now.owe)}</td><td>${f(alt.owe)}</td></tr><tr><td>照顧者體力</td><td>${now.st}</td><td>${alt.st}</td></tr></table>`;
+}
+const ASK={
+ hosp:['住院期間看護有哪些選擇？有沒有住院整合照護？每天自費多少？','出院準備小組什麼時候可以幫我們評估長照？'],
+ sick:['再次住院後，出院準備和長照服務要重新安排嗎？','住院期間看護有哪些選擇？每天自費多少？'],
+ bath:['出院前能請人評估浴室和走道嗎？哪些輔具可以先借？','無障礙改善要先核定才能做嗎？自付多少？'],
+ day:['白天有哪些服務可以用？最快什麼時候開始？','日照、居家服務和看護，以我們的等級各要自付多少？'],
+ night:['夜間照顧有什麼支援？喘息服務可以排夜間嗎？','哪些輔具能減少夜間扶抱？'],
+ back:['喘息服務一年有多少？可以臨時排嗎？','可以請治療師教我安全省力的移位嗎？'],
+ absent:['照服員請假時誰代班？要多久前通知？','看護空窗時喘息服務怎麼申請？'],
+ stairs:['沒電梯回診怎麼辦？交通接送包含上下樓嗎？','爬梯輔具可以租或補助嗎？'],
+ rehab:['PAC 預計哪一天結束？結束後復健怎麼接？','長照的復能服務我們能用嗎？'],
+ bills:['有費用困難可以找社工評估哪些資源？','保單理賠需要哪些診斷書和收據？'],
+ home:['重新評估後等級和額度會變嗎？','超過額度的部分每月大約多少？']
+};
+function actionList(w){
+ const kind=kindOf(G.stages[w?w.j:G.picks.length-1].title);
+ return {kind,lines:[
+  G.failed?`本局（虛構家庭）在第 ${G.failed} 個月存款不夠。`:`本局（虛構家庭）走完 12 個月沒有不夠，剩 ${f(G.s)} 元。`,
+  w?`可以提早處理的一步：${G.stages[w.j].title}。可考慮的做法：「${G.stages[w.j].options[w.a].t}」，出院前先確認可不可行。`:'本局沒有單一選擇能明顯改善，缺口主要來自每月固定支出和突發事件。',
+  '出院前要問個管師／出院準備小組：',
+  '1. 我們長照是幾級？出院後哪一天可以開始用服務？',
+  ...(ASK[kind]||ASK.home).map((q,i)=>`${i+2}. ${q}`),
+  '資源：長照 1966｜照顧者專線 0800-507-272｜福利諮詢 1957'
+ ]};
+}
+function reviewCards(){
+ const now=replay(G.picks),w=worstStep(now),list=actionList(w);
+ const worst=w?`<div class="card"><h2>🔍 影響最大、可以提早準備的一步</h2><p>第 ${w.j+1} 件事「<b>${G.stages[w.j].title}</b>」<br>你選了：${G.stages[w.j].options[G.picks[w.j]].t}<br>改選：<b>${G.stages[w.j].options[w.a].t}</b></p><p>同樣的事件和運氣下，可多留下約 <b>${f(w.gain)}</b> 元（已扣債務）。</p>${cmpTable(now,w.r)}<p class="note">當時資訊不足很正常，這不是你的錯。只比較錢和體力；不會建議停復健、硬撐、借款或解約。</p></div>`
+  :`<div class="card"><h2>🔍 影響最大的一步</h2><p>這一局沒有哪個單一選擇能在顧到體力的前提下明顯多省錢。缺口主要來自每月固定支出和突發事件，適合直接和個管師討論服務安排。</p></div>`;
+ return worst+`<div class="card noprint"><h2>🔁 換一步比比看</h2><label>哪一件事<select id="cj">${G.picks.map((p,j)=>`<option value="${j}">${j+1}. ${G.stages[j].title}</option>`).join('')}</select></label><label>改選<select id="ca"></select></label><div id="cmpOut" aria-live="polite"></div></div>
+ <div class="card"><h2>📋 帶走行動清單</h2><pre id="todo" style="white-space:pre-wrap;font:inherit;margin:0">${list.lines.join('\n')}</pre><p class="noprint"><button id="copyList">複製清單（不會自動傳送）</button> <button id="printList">列印</button> <a href="ask.html">查答案與出處</a> <span id="copied" role="status"></span></p></div>`+aidCard(list.kind);
+}
+function wireReview(){
+ const now=replay(G.picks),cj=$('#cj'),ca=$('#ca');
+ const show=()=>$('#cmpOut').innerHTML=cmpTable(now,replay(swap(+cj.value,+ca.value)));
+ const fill=()=>{const j=+cj.value;ca.innerHTML=G.stages[j].options.map((o,a)=>a===G.picks[j]?'':`<option value="${a}">${o.t}</option>`).join('');show()};
+ cj.onchange=fill;ca.onchange=show;fill();
+ $('#copyList').onclick=()=>{const ok=()=>$('#copied').textContent='已複製';navigator.clipboard?navigator.clipboard.writeText($('#todo').textContent).then(ok,()=>$('#copied').textContent='無法自動複製，請長按選取'):$('#copied').textContent='無法自動複製，請長按選取'};
+ $('#printList').onclick=()=>print();
+}
+function result(){
+ app.innerHTML=scene('home',G.st,G.s)+ending()+`
+ ${reviewCards()}
+ <div class="card"><h2>這一年的收支</h2><table><tr><td>生活結餘收入</td><td>+${f(G.sum.inc)}</td></tr><tr><td>照顧支出缺口</td><td>−${f(G.sum.gap)}</td></tr><tr><td>隨機生活事件</td><td>${G.sum.life>0?'+':''}${f(G.sum.life)}</td></tr></table><p class="note">每次照顧選擇的一次性費用另外計算。</p></div>
+ <div class="card"><p>剩餘存款 <b>${f(G.s)}</b>｜未償債務 <b>${f(G.debt+G.loan)}</b>｜每月缺口 <b>${f(gapNow(G.month+1))}</b></p>${chart()}
+ <table><tr><th>時間</th><th>遇到的事</th><th>我的選擇</th></tr>${G.picks.map((p,i)=>`<tr><td>${G.stages[i].when}</td><td>${G.stages[i].title}</td><td>${G.stages[i].options[p].t}</td></tr>`).join('')}</table></div>
+ <button class="primary" id="mine" style="width:100%">填我家的事件</button>
+ <button id="list" style="width:100%">看我家現在能用的資源</button>
+ <button id="again">換一組事件</button> <button id="back">回首頁</button>`;
+ wireReview();
+ $('#list').onclick=setup;$('#mine').onclick=calc;$('#again').onclick=startGame;$('#back').onclick=home;scrollTo(0,0);
+}
+
+// 我家的曲線：只存在這個分頁的記憶體，關閉就消失
+const MY={base:{save:'',cost:'',ins:'',fam:'',lost:''},events:[]};
+const BASE=[['save','現在可動用的存款'],['cost','每月照顧支出（扣補助後自己要付的）'],['ins','每月保險給付'],['fam','每月家人投入'],['lost','每月減少的收入']];
+const KIND={once:'一次性支出',monthly:'每月多支出（從該月起）',in:'一次性收入（理賠、家人幫忙）',inMonthly:'每月多收入（從該月起）'};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const QUICK=[['住院看護','once'],['輔具購置','once'],['無障礙改善','once'],['自費看護','monthly'],['減班少收入','monthly'],['保險理賠','in'],['家人分擔','inMonthly']];
+const toNum=v=>{const n=Number(v||0);return Number.isFinite(n)&&n>=0?n:null};
+function curve(base,events){
+ let s=base.save;const pts=[[0,s]],rows=[];let short=0;
+ for(let m=1;m<=12;m++){
+  let regular=base.cost+base.lost-base.ins-base.fam,once=0;const names=[];
+  for(const e of events){
+   const sign=e.kind.startsWith('in')?-1:1, monthly=e.kind==='monthly'||e.kind==='inMonthly';
+   if(monthly?m>=e.month:m===e.month){if(monthly)regular+=sign*e.amount;else once+=sign*e.amount;if(m===e.month)names.push(e.name)}
+  }
+  const flow=Math.max(0,regular)+once;s-=flow;pts.push([m,s]);rows.push({m,flow,s,names});if(s<0&&!short)short=m;
+ }
+ return {pts,rows,short,end:s,min:Math.min(...pts.map(p=>p[1]))};
+}
+function myChart(pts){
+ const vals=pts.map(p=>p[1]),lo=Math.min(0,...vals),hi=Math.max(1,...vals);
+ const x=m=>50+m*44,y=v=>14+(hi-v)/(hi-lo)*130;
+ return `<svg viewBox="0 0 600 175" role="img" aria-label="我家 12 個月存款曲線，金額見下方表格"><line x1="50" x2="578" y1="${y(0)}" y2="${y(0)}" stroke="#a8430f" stroke-dasharray="6 4"/><text x="8" y="${y(0)+5}" font-size="14">0</text>
+ <polyline fill="none" stroke="#163e63" stroke-width="4" points="${pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>
+ ${pts.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="5" fill="${p[1]<0?'#a8430f':'#163e63'}"/>`).join('')}
+ ${[0,3,6,9,12].map(m=>`<text x="${x(m)}" y="170" font-size="14" text-anchor="middle">${m}月</text>`).join('')}</svg>`;
+}
+function calc(){
+ app.innerHTML=`<h1>我家的 12 個月曲線</h1><p class="note">數字只留在這個分頁，不送出、不儲存，關閉就消失。單位：元。</p>
+ <div class="card"><h2>1. 目前的情況</h2>${BASE.map(([k,t])=>`<label>${t}<input id="${k}" type="number" min="0" inputmode="numeric" value="${esc(MY.base[k])}"></label>`).join('')}</div>
+ <div class="card noprint"><h2>2. 新增照顧事件</h2><p class="note">常見事件（點了再填金額和月份）</p><p>${QUICK.map((q,i)=>`<button data-q="${i}">${q[0]}</button>`).join(' ')}</p>
+ <label>發生什麼事<input id="ename" maxlength="30" placeholder="例：住院看護、買輔具、理賠入帳（勿填姓名）"></label>
+ <label>類型<select id="ekind">${Object.entries(KIND).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+ <label>金額<input id="eamount" type="number" min="0" inputmode="numeric"></label>
+ <label>第幾個月<select id="emonth">${Array.from({length:12},(_,i)=>`<option value="${i+1}">第 ${i+1} 個月</option>`).join('')}</select></label>
+ <button class="primary" id="add">新增事件</button><p id="msg" role="alert"></p></div>
+ <div id="out"></div><p class="noprint"><button id="print">列印</button> <button id="clear">清除全部</button> <button id="back">返回首頁</button></p>`;
+ for(const [k] of BASE)$('#'+k).oninput=()=>{MY.base[k]=$('#'+k).value;draw12()};
+ document.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{const q=QUICK[+x.dataset.q];$('#ename').value=q[0];$('#ekind').value=q[1];$('#eamount').focus()});
+ $('#add').onclick=()=>{
+  const name=$('#ename').value.trim(),amount=toNum($('#eamount').value);
+  if(!name||!amount){$('#msg').textContent='請填事件名稱和大於 0 的金額。';return}
+  MY.events.push({name,amount,kind:$('#ekind').value,month:+$('#emonth').value});
+  MY.events.sort((a,b)=>a.month-b.month);
+  $('#msg').textContent='';$('#ename').value='';$('#eamount').value='';draw12();
+ };
+ $('#print').onclick=()=>print();
+ $('#clear').onclick=()=>{if(!confirm('清除已填的數字和事件？'))return;for(const [k] of BASE)MY.base[k]='';MY.events=[];calc()};
+ $('#back').onclick=home;draw12();scrollTo(0,0);
+}
+function draw12(){
+ const base={};let bad=false;
+ for(const [k] of BASE){const n=toNum(MY.base[k]);if(n===null||$('#'+k).validity.badInput)bad=true;base[k]=n}
+ const list=MY.events.length?`<table><tr><th>月</th><th>事件</th><th>類型</th><th>金額</th><th class="noprint"></th></tr>${MY.events.map((e,i)=>`<tr><td>${e.month}</td><td>${esc(e.name)}</td><td>${{once:'單次支出',monthly:'每月支出',in:'單次收入',inMonthly:'每月收入'}[e.kind]}</td><td>${f(e.amount)}</td><td class="noprint"><button data-del="${i}" aria-label="刪除 ${esc(e.name)}">刪除</button></td></tr>`).join('')}</table>`:'<p class="note">還沒有事件。</p>';
+ let html=`<div class="card"><h2>我的事件</h2>${list}</div>`;
+ if(bad)html+='<p class="card warn">請填 0 以上的數字。</p>';
+ else if(MY.base.save==='')html+='<p class="card">填入存款後會畫出曲線。</p>';
+ else{
+  const c=curve(base,MY.events);
+  html+=`<div class="card"><h2>${c.short?`第 ${c.short} 個月存款不夠，最多差 ${f(-c.min)} 元`:`12 個月後剩 ${f(c.end)} 元`}</h2>${myChart(c.pts)}
+  <table><tr><th>月</th><th>當月淨支出</th><th>月底存款</th><th>當月新事件</th></tr>${c.rows.map(r=>`<tr><td>${r.m}</td><td>${f(r.flow)}</td><td>${f(r.s)}</td><td>${r.names.map(esc).join('、')}</td></tr>`).join('')}</table>
+  <p class="note">每月收入超過支出的部分不累加到存款；單次收入會加進存款。未計利息、通膨與稅。這是依你填寫內容的估算。</p></div>`;
+ }
+ $('#out').innerHTML=html;
+ document.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{MY.events.splice(+x.dataset.del,1);draw12()});
+}
+home();
+</script>
+<script src="assets/motion.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><title>CareGap tests</title><pre id="out"></pre><script src="assets/core.js"></script><script src="assets/combo.js"></script><script>
+<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><title>CareGap tests</title><pre id="out"></pre><script src="assets/core.js"></script><script src="assets/combo.js"></script><script src="assets/knowledge.js"></script><script>
 const T=[],eq=(n,a,b)=>T.push([n,JSON.stringify(a)===JSON.stringify(b),JSON.stringify(a)]);
 eq('parse 萬',CG.parseMoney('2.6萬'),26000);eq('parse 逗號',CG.parseMoney('50,000元'),50000);eq('parse 空白',CG.parseMoney(''),null);eq('parse 亂碼',Number.isNaN(CG.parseMoney('abc')),true);
 const s=CG.simulate({save:180000,income:25000,cost:32000,once:110000});eq('month1',s.series[0],63000);eq('first short',s.firstShort,11);eq('end',s.end,-14000);
@@ -17,5 +17,10 @@ eq('cover gap',CGCombo.cover([],env.fam,env.need).gaps,[{slot:'平日白天',hou
 eq('over cap infeasible',CGCombo.evaluate([dc],env).ok,false);eq('full cover ok',CGCombo.evaluate([fc],env).ok,true);
 eq('leave cost',CGCombo.evaluate([fc],env).events[0].cost,23600);eq('inst only fall and late',CGCombo.evaluate([inst],env).events.map(e=>e.cost>0),[false,false,true,true]);
 eq('combos',CGCombo.all([dc,fc,inst],env).length,5);eq('picks feasible',CGCombo.pick(CGCombo.all([dc,fc,inst],env)).picks.every(p=>p.r.ok),true);
+const K=CG_KB,hit=q=>(K.search(q)[0]||{}).id;
+eq('kb stroke days',hit('中風可以復健多久？'),'pac-days');eq('kb aids',hit('可以借便盆椅嗎'),'dc-aids');eq('kb apply',hit('長照怎麼申請'),'ltc-apply');eq('kb swallow',hit('爸爸吃飯一直嗆到'),'who-st');
+eq('kb unknown',K.search('今天天氣如何').length,0);eq('kb every q finds itself',K.ITEMS.filter(i=>hit(i.q)!==i.id).map(i=>i.id),[]);
+eq('kb sources',K.ITEMS.filter(i=>!K.SRC[i.src]||!i.a.length||!i.ask.length).length,0);eq('kb emergency',['阿公叫不醒','突然左手無力','長照怎麼申請'].map(q=>K.EMERGENCY.test(q)),[true,true,false]);
+eq('kb personal',[K.PERSONAL.test('A123456789'),K.PERSONAL.test('0912-345-678'),K.PERSONAL.test('補助36180元')],[true,true,false]);
 const f=T.filter(t=>!t[1]);document.getElementById('out').textContent=`RESULT ${T.length-f.length}/${T.length} pass\n`+T.map(t=>(t[1]?'✓ ':'✗ ')+t[0]+(t[1]?'':' got '+t[2])).join('\n');
 </script>
