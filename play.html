@@ -188,9 +188,9 @@ const CASES=[
  week:[{t:'阿嬤半夜自己上廁所',e:'',opts:[o('','床邊放便盆椅',-.3,-5,0,'不用走很遠'),o('','我不睡，聽著',0,-30,-15,'好幾天沒睡，好累',1),o('','睡前先陪她上廁所',0,-10,3,'半夜比較少起來')]}],
  month:{t:'阿嬤怕痛，不想走',e:'',opts:[o('','請老師來家裡教',-.4,0,5,'慢慢練，敢走了'),o('','讓她一直坐',0,-20,-10,'腳沒力，更難扶',1),o('','請治療師調整走法',0,-8,5,'改小步走，比較不痛')]}},
 {id:'hf',i:'',n:'心臟衰竭',who:'阿嬤心臟不好',now:'走一下就喘，腳會腫',
- teach:['','學量體重'],signs:['喘到躺不下：打 119','幾天就變重、腳腫：打給醫院'],
+ teach:['','學量體重'],signs:['喘到躺不下：打 119','一天重 1 公斤或一週重 2 公斤：回醫院'],
  week:[{t:'鄰居送來一鍋滷肉',e:'',opts:[o('','吃一小口',0,0,-5,'吃到了，沒吃太鹹'),o('','難得嘛，吃個飽',-0.7,-15,-20,'太鹹了，喘到去急診',1),o('','收起來，另煮清淡的',-0.2,-8,3,'有熱菜吃，也不太鹹')]}],
- month:{t:'三天重了 2 公斤',e:'',opts:[o('','打給醫院護理師',-.1,-5,0,'早點改藥，沒住院'),o('','不准喝水',-0.6,-10,-15,'頭暈，去醫院',1),o('','帶體重紀錄回門診',-0.2,-12,6,'醫生看紀錄調藥')]}},
+ month:{t:'三天重了 2 公斤',e:'',opts:[o('','打給醫院護理師',-.1,-5,0,'早點改藥，沒住院'),o('','水全停掉不給喝',-0.6,-10,-15,'頭暈送醫。喝多少要照醫囑',1),o('','帶體重紀錄回門診',-0.2,-12,6,'醫生看紀錄調藥')]}},
 {id:'frail',i:'',n:'衰弱高齡',who:'阿嬤很老，生病後很虛',now:'吃很少，一直睡',
  teach:['','學煮軟的飯'],signs:['叫不醒、亂說話：打 119','吃不下、一直變瘦：看醫生'],
  week:[{t:'阿嬤只吃兩口飯',e:'',opts:[o('','多吃幾次，加蛋和豆',-.2,-10,0,'慢慢吃回來了'),o('','買很貴的營養品',-0.9,0,-10,'花很多錢，她不喝',1),o('','請語言治療師看吞嚥',-0.3,-5,6,'知道該煮多軟')]}],
@@ -515,7 +515,7 @@ function pack(){
  const left=()=>POINTS-bag.reduce((n,c)=>n+COST[c.id],0);
  screen(`${hud()}${lanes(0)}<h2>出發前，分配 5 點準備時間</h2><div class="mod">${condText()}</div>
  <p class="max">大道具每關都有用，小道具擋一次</p>
- <div class="items">${cards.map((c,n)=>`<button data-n="${n}" aria-pressed="false"><b>${c.n}</b><i>${'●'.repeat(COST[c.id])}</i><em>${BIG(c.id)?'大道具':'小道具'}</em><small>${USE[c.id]}</small>${SPECIAL[G.c.id][0]===c.id?`<small class="star"><span>這次特別好用</span>：<span>${SPECIAL[G.c.id][1]}</span></small>`:''}</button>`).join('')}</div>`,
+ <div class="items">${cards.map((c,n)=>`<button data-n="${n}" aria-pressed="false"><b>${c.n}</b><i>${'●'.repeat(COST[c.id])}</i><em>${BIG(c.id)?'大道具':'小道具'}</em><small>${c.id==='teach'&&G.c.id==='hf'?'擋一次閃到腰，1 個月多一招':USE[c.id]}</small>${SPECIAL[G.c.id][0]===c.id?`<small class="star"><span>這次特別好用</span>：<span>${SPECIAL[G.c.id][1]}</span></small>`:''}</button>`).join('')}</div>`,
  `<div><p class="left"><span>剩下點數</span> <b id="left">●●●●●</b></p><button class="go" id="run" disabled>出發！</button></div>`);
  const draw=()=>{
   $('#left').textContent='●'.repeat(left())+'○'.repeat(POINTS-left());
@@ -630,8 +630,9 @@ function pop(before){
 function play(k,mod){
  const evs=G.demo?[caseEvent(G.c.week[0])]:draw(k);evs.forEach(e=>G.seen.add(e.t));
  const picks=evs.map(()=>new Set()),shown=evs.map(e=>shuffle(e.opts));
- // 學過照護技巧，第 1 週的個案事件多一個盾牌選項
- if(k===1&&G.bag.includes('teach')){const n=evs.findIndex(e=>e.l==='body');if(n>-1)shown[n].unshift(o('','用學過的方法：'+G.c.teach[1].slice(1),0,0,5,'有學過，做得很好'))}
+ // 學過照護技巧，第 1 週的個案事件多一個盾牌選項（心衰竭量體重放在 1 個月那題才對得上）
+ const hf=G.c.id==='hf';
+ if(k===(hf?2:1)&&G.bag.includes('teach')){const n=evs.findIndex(e=>hf?e.t===G.c.month.t:e.l==='body');if(n>-1)shown[n].unshift(o('','用學過的方法：'+G.c.teach[1].slice(1),0,0,5,'有學過，做得很好'))}
  const price=m=>Math.round((m<0?m*(mod?.x||1):m)*100)/100;
  const cost=p=>[p.m&&`存款${p.m>0?'+':'−'}${Math.abs(price(p.m))}萬`,p.s<0&&'耗體力',p.s>0&&'回體力',p.h>0&&'補心力',MAYBE[p.b]&&'不一定成'].filter(Boolean).join('・')||'不花錢';
  screen(`${hud()}${care()}${lanes(k)}<h2 id="step"></h2>
