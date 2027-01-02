@@ -292,7 +292,8 @@ let G;
 const wan=n=>`${Math.round(n*10)/10} 萬`;
 const item=id=>{const [,i,n,how]=ITEMS.find(x=>x[0]===id);return id==='teach'?{id,i:G.c.teach[0],n:G.c.teach[1],how}:{id,i,n,how}};
 const hud=()=>`<div class="hud">${[['💰 存款',wan(G.m),G.m*10],['💪 體力',G.s,G.s],['🧠 心力',G.h,G.h]].map(([n,v,p])=>`<div class="${p<35?'low':''}">${n} ${v}<i><b style="width:${Math.max(0,Math.min(100,p))}%"></b></i></div>`).join('')}</div>`;
-const apply=(m=0,s=0,h=0)=>{G.m=Math.max(0,G.m+m);G.s=Math.max(0,Math.min(100,G.s+s));G.h=Math.max(0,Math.min(100,G.h+h))};
+// 體力扣分只算七成，避免太快累倒
+const apply=(m=0,s=0,h=0)=>{if(s<0)s=Math.round(s*.7);G.m=Math.max(0,G.m+m);G.s=Math.max(0,Math.min(100,G.s+s));G.h=Math.max(0,Math.min(100,G.h+h))};
 // 震動節奏（毫秒：震、停、震…）。Android 瀏覽器支援；iPhone Safari 不支援，改看畫面震動
 const BUZZ={tap:12,pick:25,go:45,start:[40,70,60],ok:[30,60,30],mix:[70,50,70],no:[160,70,160],over:[300,100,300,100,500],low:[35,90,60,300,35,90,60]};
 let mute=false;
@@ -418,7 +419,7 @@ function node(k){
  const cost=p=>[p.m&&`存款${p.m>0?'+':'−'}${Math.abs(price(p.m))}萬`,p.s<0&&'耗體力',p.s>0&&'回體力'].filter(Boolean).join('・')||'不花錢';
  screen(`${hud()}${care()}${lanes(k)}<h2>${WHEN[k]}：一起來了 ${evs.length} 件事</h2><p class="note">可以多選。做越多越累。點角色會說話</p>
  ${mod?`<div class="mod">${mod.i} ${mod.n}<small>${mod.d}</small></div>`:''}
- ${pair?`<div class="combo">⚡ 撞在一起：${pair.n}<small>「${evs[pair.a].t}」＋「${evs[pair.b].t}」<br>兩件都處理好：🧠 +8。兩件都沒處理好：💪 −10、🧠 −10</small></div>`:''}
+ ${pair?`<div class="combo">⚡ 撞在一起：${pair.n}<small>「${evs[pair.a].t}」＋「${evs[pair.b].t}」<br>兩件都處理好：🧠 +8。兩件都沒處理好：💪 −7、🧠 −10</small></div>`:''}
  ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s"><em>${LANES.find(l=>l[0]===ev.l)[2]}線${G.carry.includes(ev)?'・上次沒處理':ev.why?'・因為'+ev.why:''}</em>${stage(ev.t)}<h3><span>${ev.e}</span>${ev.t}</h3>
  <div class="chips">${shown[n].map((p,j)=>`<button data-e="${n}" data-o="${j}" aria-pressed="false">${p.i} ${p.b}<small>${cost(p)}</small></button>`).join('')}</div></div>`).join('')}
  <input class="own" id="own" maxlength="60" aria-label="我家也有的情況，想問護理師（統一匯出）" placeholder="✏️ 我家也有的情況，想問護理師（統一匯出）"><div id="tip" aria-live="polite"></div>`,
@@ -448,7 +449,7 @@ function result(k,evs,picks,own,mod,pair){
  if(pair){
   const pure=r=>r.ok&&!r.mix,a=rows[pair.a],b=rows[pair.b];
   if(pure(a)&&pure(b)){apply(0,0,8);chain='⚡ 兩件都接住了：🧠 +8'}
-  else if(!a.ok&&!b.ok){apply(0,-10,-10);chain='⚡ 兩件一起漏掉：💪 −10、🧠 −10'}
+  else if(!a.ok&&!b.ok){apply(0,-10,-10);chain='⚡ 兩件一起漏掉：💪 −7、🧠 −10'}
  }
  const good=luck();if(good)G.good.push(good);
  G.log[k]={lane,rows};
