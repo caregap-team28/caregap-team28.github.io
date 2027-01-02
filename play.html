@@ -12,7 +12,7 @@ button,a.btn{display:block;width:100%;margin:10px 0;padding:12px;font:inherit;fo
 button:active,a.btn:active{translate:0 3px;box-shadow:0 1px 0 var(--ink)}
 button.go{background:var(--sun)}
 button[disabled]{opacity:.45}
-.hud{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);padding:6px 0}
+.hud{position:sticky;top:46px;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);padding:6px 0}
 .hud div{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:3px 8px;font-size:14px;font-weight:800}
 .hud i{display:block;height:8px;margin:3px 0;border-radius:4px;background:#e8e2d4;overflow:hidden}
 .hud i b{display:block;height:100%;background:var(--ok)}
@@ -101,12 +101,22 @@ summary{font-weight:800;font-size:19px;padding:10px 0;cursor:pointer}
 .mod,.combo{border:3px solid var(--ink);border-radius:16px;padding:6px 10px;margin:8px 0;font-weight:800;text-align:center;background:#e4f0ff;animation:pop .5s}
 .combo{background:var(--sun)}.mod small,.combo small{display:block;font-weight:600}
 @media print{.stage,.mod,.combo,.result{display:none}}
-.cg-nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff;border-bottom:1px solid #d8d5cc;font-size:14px;font-weight:700}
+.cg-nav{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff;border-bottom:1px solid #d8d5cc;font-size:14px;font-weight:700}
 .cg-nav a{color:#174a7c;text-decoration:none;padding:4px 10px;border-radius:14px}.cg-nav a[aria-current]{background:#174a7c;color:#fff}
 @media print{.cg-nav{display:none}}
+.start{text-align:center}.start h1{font-size:46px;margin:6px 0 0}.start p{font-size:21px;font-weight:800;margin:2px 0}
+.start .stage{aspect-ratio:4/3}
+button.beat{position:relative;min-height:96px;margin:22px 0 10px;font-size:34px;background:#ff6b4a;color:#14213d;border-radius:999px;animation:beat 1.2s ease-in-out infinite}
+button.beat:after{content:"";position:absolute;inset:-3px;border:5px solid #ff6b4a;border-radius:999px;animation:ring 1.2s ease-out infinite;pointer-events:none}
+@keyframes beat{0%,40%,100%{scale:1}10%{scale:1.08}20%{scale:1}30%{scale:1.05}}
+@keyframes ring{from{opacity:.9;scale:1}to{opacity:0;scale:1.12 1.4}}
+.cg-nav{gap:2px!important}.cg-nav a{padding:4px 7px!important;white-space:nowrap}
+.cg-nav button{width:auto;margin:0 0 0 auto;padding:3px 10px;font-size:13px;border-width:2px;box-shadow:none;border-radius:14px}
+.quake{animation:quake .35s}.quake-big{animation:quake .6s 2}
+@keyframes quake{20%{translate:-8px 3px}40%{translate:7px -3px}60%{translate:-5px 2px}80%{translate:4px -1px}}
 .own{width:100%;font:inherit;font-size:16px;text-overflow:ellipsis;padding:10px;border:2px dashed var(--ink);border-radius:12px;background:#fff}
 </style></head>
-<body><nav class="cg-nav" aria-label="工具"><a href="index.html">首頁</a><a href="play.html" aria-current="page">CareGap</a><a href="stress.html">財務試算</a><a href="kit.html">資源包</a></nav><main id="app"></main><div class="dock" id="dock" hidden></div>
+<body><nav class="cg-nav" aria-label="工具"><a href="index.html">首頁</a><a href="play.html" aria-current="page">CareGap</a><a href="stress.html">財務試算</a><a href="kit.html">資源包</a><button type="button" id="buzz" aria-pressed="true" aria-label="震動開關">📳 開</button></nav><main id="app"></main><div class="dock" id="dock" hidden></div>
 <script>
 // 金額單位：萬元。個案、花費與結果都是遊戲假設，照護內容待護理師／個管師確認
 const WHEN=['出院前','第 1 週','第 1 個月','第 2–6 個月','第 7–12 個月'];
@@ -283,8 +293,35 @@ const wan=n=>`${Math.round(n*10)/10} 萬`;
 const item=id=>{const [,i,n,how]=ITEMS.find(x=>x[0]===id);return id==='teach'?{id,i:G.c.teach[0],n:G.c.teach[1],how}:{id,i,n,how}};
 const hud=()=>`<div class="hud">${[['💰 存款',wan(G.m),G.m*10],['💪 體力',G.s,G.s],['🧠 心力',G.h,G.h]].map(([n,v,p])=>`<div class="${p<35?'low':''}">${n} ${v}<i><b style="width:${Math.max(0,Math.min(100,p))}%"></b></i></div>`).join('')}</div>`;
 const apply=(m=0,s=0,h=0)=>{G.m=Math.max(0,G.m+m);G.s=Math.max(0,Math.min(100,G.s+s));G.h=Math.max(0,Math.min(100,G.h+h))};
-function screen(html,bar=''){app.innerHTML=html;dock.innerHTML=bar;dock.hidden=!bar;scrollTo(0,0)}
+// 震動節奏（毫秒：震、停、震…）。Android 瀏覽器支援；iPhone Safari 不支援，改看畫面震動
+const BUZZ={tap:12,pick:25,go:45,start:[40,70,60],ok:[30,60,30],mix:[70,50,70],no:[160,70,160],over:[300,100,300,100,500],low:[35,90,60,300,35,90,60]};
+let mute=false;
+const buzz=k=>{if(!mute)navigator.vibrate?.(BUZZ[k])};
+const quake=c=>{app.classList.remove('quake','quake-big');void app.offsetWidth;app.classList.add(c)};
+function screen(html,bar=''){app.innerHTML=html;dock.innerHTML=bar;dock.hidden=!bar;scrollTo(0,0);feel()}
+// 看畫面上出現什麼結果，決定怎麼震
+function feel(){
+ app.classList.remove('quake','quake-big');
+ if(app.querySelector('h1')?.textContent.includes('遊戲結束')){buzz('over');quake('quake-big')}
+ else if(app.querySelector('.event.no')){buzz('no');quake('quake-big')}
+ else if(app.querySelector('.event.mix')){buzz('mix');quake('quake')}
+ else if(app.querySelector('.event.ok'))buzz('ok');
+ else if(app.querySelector('.care'))buzz('low');
+}
+// 按鈕按下的手感
+addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.id==='buzz')return;
+ buzz(b.id==='go'?'start':b.id==='run'?'go':b.matches('[data-e],[data-n],[data-c],[data-r],.actor')?'pick':'tap');
+},true);
 const fresh=c=>({c,m:10,s:100,h:100,bag:[],log:[],carry:[],seen:new Set(),own:[],good:[],mods:shuffle(MODS),cond:{cert:Math.random()<.35,lift:Math.random()<.5}});
+// 開場：一顆會心跳的大按鈕
+function start(){
+ const who=(n,x,h,a,say)=>`<button type="button" class="actor ${a}" data-say="${say}" style="left:${x}%;height:${h}%" aria-label="點角色聽他說話"><img src="assets/chars/${n}.png" alt=""></button>`;
+ screen(`<div class="start"><h1>CareGap</h1><p>阿嬤要回家了！</p>
+ <div class="stage">${who('girl_stand',20,78,'',POKE.girl)}${who('ama_shout',52,70,'jump',POKE.ama)}${who('cat_sit',83,36,'jump',POKE.cat)}<span class="say">快來幫幫我！</span></div>
+ <button class="beat" id="go">▶ 點擊開始</button><p class="note">約 2 分鐘・故事和錢是假設的</p></div>`);
+ $('#go').onclick=home;
+}
 function home(){
  screen(`<img class="banner" src="assets/story/home.jpg" alt="阿嬤回到家"><h1>CareGap</h1><h2>你家是哪一種？</h2>
  <div class="grid">${CASES.map((c,n)=>`<button data-c="${n}"><span>${c.i}</span>${c.n}</button>`).join('')}</div>
@@ -496,5 +533,6 @@ function end(){
 }
 // 玩到一半點選單會清掉進度，先問一次
 document.querySelector('.cg-nav').onclick=e=>{if(e.target.closest('a')&&G?.log.length&&!$('#paper')&&!$('.sheet')&&!confirm('離開會清掉這一局，確定嗎？'))e.preventDefault()};
-home();
+$('#buzz').onclick=e=>{mute=!mute;e.target.textContent=mute?'📴 關':'📳 開';e.target.setAttribute('aria-pressed',!mute);buzz('ok')};
+start();
 </script></body></html>
