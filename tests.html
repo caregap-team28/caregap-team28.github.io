@@ -2,6 +2,9 @@
 const T=[],eq=(n,a,b)=>T.push([n,JSON.stringify(a)===JSON.stringify(b),JSON.stringify(a)]);
 eq('parse 萬',CG.parseMoney('2.6萬'),26000);eq('parse 逗號',CG.parseMoney('50,000元'),50000);eq('parse 空白',CG.parseMoney(''),null);eq('parse 亂碼',Number.isNaN(CG.parseMoney('abc')),true);
 const s=CG.simulate({save:180000,income:25000,cost:32000,once:110000});eq('month1',s.series[0],63000);eq('first short',s.firstShort,11);eq('end',s.end,-14000);
+const h=CG.hours({need:60,family:40,service:20});eq('hours no gap',h.firstGap,null);
+const h2=CG.hours({need:60,family:40,service:20},[{month:6,months:3,familyCut:0.5}]);eq('hours carer sick first',h2.firstGap,6);eq('hours carer sick gap',h2.maxGap,20);eq('hours recover',h2.series[8],0);
+eq('hours service off',CG.hours({need:60,family:40,service:20},[{month:5,months:1,serviceOff:true}]).series[4],20);
 eq('once event',CG.simulate({save:100},[{month:2,once:500}]).firstShort,2);eq('one-off over savings',CG.simulate({save:10,income:100,once:50}).firstShort,1);
 eq('monthly event',CG.simulate({save:100},[{month:11,months:6,monthly:10}]).end,80);
 eq('equal',CG.split(9000,[{cap:9000},{cap:9000},{cap:9000}]).pay,[3000,3000,3000]);

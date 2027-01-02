@@ -115,12 +115,12 @@ function home(){
  app.innerHTML=`<h1 class="title">撐住這一年</h1>${art('home','陪阿嬤撕完這 12 頁日曆。')}<p><b>CareGap</b> 讓剛結束 PAC 的家庭，在花錢之前，先看見每個照顧選擇對存款、收入和體力的影響。</p><p class="note">適用：髖部骨折，急性後期照護（PAC）中或剛結束的家庭。</p>${stale()}
  <div class="card"><h2>看看哪個月錢可能不夠</h2><p>把照顧事件和金額排進 12 個月，畫出你家的存款曲線。</p>
  <button class="primary" id="play" style="width:100%;font-size:22px">▶ 開始遊戲</button>
- <button id="mine" style="width:100%">填我家的事件</button>
+ <button id="mine" style="width:100%">填我家的數字（壓力測試）</button>
  <button id="cmp" style="width:100%">花錢前先比較：錢先花哪裡</button>
  <button id="list" style="width:100%">查我家能用的資源</button></div>
  <p class="noprint"><button id="facts">資料來源</button></p>
  <p class="note">本工具不判定資格，不蒐集或儲存資料；資格以醫院和主管機關認定為準。資料查看日期 ${CHECKED}。</p>`;
- $('#list').onclick=setup;$('#play').onclick=()=>setup(true);$('#mine').onclick=calc;$('#facts').onclick=facts;$('#cmp').onclick=compare;
+ $('#list').onclick=setup;$('#play').onclick=()=>setup(true);$('#mine').onclick=()=>location.href='stress.html#from=game';$('#facts').onclick=facts;$('#cmp').onclick=compare;
 }
 function facts(){
  const rows=[['PAC 收案對象可申請長照','已讀法規原文','law'],['家庭照顧假 7 日併事假','已讀法規原文','leave'],['PAC 期間與部分負擔','官方文件，但為 106 年版','pac'],['喘息、交通、輔具','已讀 1966 頁面','rest'],['各級每月額度與自付比率','非官方轉載，附表原文未讀','map'],['長照扣除額 18 萬','民間整理，未讀官方原文','tax']];
@@ -166,10 +166,10 @@ function resources(){
  app.innerHTML=`<h1>我家的資源清單</h1><p class="note">階段：${P.stage}。勾一項做一項。</p>${stale()}
  <div class="card"><h2>晚開始服務的差額（估算）</h2><label>假設晚幾個月<select id="late">${[1,2,3].map(n=>`<option value="${n}">${n} 個月</option>`).join('')}</select></label><p id="lateOut"></p><p class="note">只在「這段期間仍自費買滿同樣服務」時成立，是上限。1966 公布出院銜接平均天數已由 51 天降到 4 天，實際多半不會晚這麼久。</p></div>
  ${rows.map(r=>`<div class="card"><label><input type="checkbox" style="width:auto"> <b>${r[0]}</b></label><p>${r[1]}</p><p class="note">來源：${r[2]}</p></div>`).join('')}
- <p class="noprint"><button class="primary" id="mine">畫我家的 12 個月曲線</button> <button id="print">列印</button> <button id="back">返回首頁</button></p>`;
+ <p class="noprint"><button class="primary" id="mine">填我家的數字（壓力測試）</button> <button id="print">列印</button> <button id="back">返回首頁</button></p>`;
  const late=()=>$('#lateOut').innerHTML=`每月想用 ${f(P.use)} 元服務，有長照約自付 ${f(copay())} 元；晚開始最多多付 <b>${f(+$('#late').value*Math.max(0,P.use-copay()))} 元</b>。`;
  $('#late').onchange=late;late();
- $('#mine').onclick=calc;$('#print').onclick=()=>print();$('#back').onclick=home;scrollTo(0,0);
+ $('#mine').onclick=()=>location.href='stress.html#from=game';$('#print').onclick=()=>print();$('#back').onclick=home;scrollTo(0,0);
 }
 
 // 花錢前比較：金額是假設值（3 個月內），可改；不設定發生機率
@@ -187,7 +187,7 @@ function compare(){
  const F=[['av','現在花：要付的錢'],['bv','先不花：一定會付或少賺的錢'],['rv','先不花：出事時再多付的錢']];
  app.innerHTML=`<h1>花錢之前先比較</h1><p class="note">下列金額是假設值，請改成你家的估價。有補助就填自付額。出事機率目前沒有可靠數字，所以不代你假設。</p>
  ${CMP.map(c=>`<div class="card"><h2>${c.title}</h2>${F.map(([k,t])=>`<label>${t}<input id="${c.id}_${k}" type="number" min="0" inputmode="numeric" value="${c[k]}"></label>`).join('')}<div id="${c.id}_out"></div></div>`).join('')}
- <div class="card" id="order"></div><p><button id="back">返回首頁</button> <button class="primary" id="mine">放進我家的曲線</button></p>`;
+ <div class="card" id="order"></div><p><button id="back">返回首頁</button> <button class="primary" id="mine">填我家的數字（壓力測試）</button></p>`;
  const show=()=>{
   const list=CMP.map(c=>{
    const [a,b,r]=F.map(([k])=>Math.max(0,Number($('#'+c.id+'_'+k).value)||0));
@@ -198,7 +198,7 @@ function compare(){
   $('#order').innerHTML=`<h2>只看錢，可以先考慮的順序</h2><ol>${list.map(x=>`<li>${x.c.title}</li>`).join('')}</ol><p class="note">越前面，代表越不需要出事就值得花。安全、意願和醫療建議要一起考慮。</p>`;
  };
  app.querySelectorAll('input').forEach(i=>i.oninput=show);show();
- $('#back').onclick=home;$('#mine').onclick=calc;scrollTo(0,0);
+ $('#back').onclick=home;$('#mine').onclick=()=>location.href='stress.html#from=game';scrollTo(0,0);
 }
 
 // 情境（金額除長照自付外皆為虛構）
@@ -639,12 +639,12 @@ function result(){
  <div class="card"><h2>這一年的收支</h2><table><tr><td>生活結餘收入</td><td>+${f(G.sum.inc)}</td></tr><tr><td>照顧支出缺口</td><td>−${f(G.sum.gap)}</td></tr><tr><td>隨機生活事件</td><td>${G.sum.life>0?'+':''}${f(G.sum.life)}</td></tr></table><p class="note">每次照顧選擇的一次性費用另外計算。</p></div>
  <div class="card"><p>剩餘存款 <b>${f(G.s)}</b>｜未償債務 <b>${f(G.debt+G.loan)}</b>｜每月缺口 <b>${f(gapNow(G.month+1))}</b></p>${chart()}
  <table><tr><th>時間</th><th>遇到的事</th><th>我的選擇</th></tr>${G.picks.map((p,i)=>`<tr><td>${G.stages[i].when}</td><td>${G.stages[i].title}</td><td>${G.stages[i].options[p].t}</td></tr>`).join('')}</table></div>
- <button class="primary" id="sumBtn" style="width:100%">看一頁摘要（帶去和家人、個管師討論）</button>
- <button id="mine" style="width:100%">填我家的事件</button>
+ <a class="primary" id="mine" href="stress.html#from=game" style="display:block;box-sizing:border-box;width:100%;text-align:center;text-decoration:none;padding:14px;border-radius:999px;background:#14213d;color:#fff;font-weight:800">下一步：換成你家的數字 →</a>
+ <button id="sumBtn" style="width:100%">看這一局的一頁摘要</button>
  <button id="list" style="width:100%">看我家現在能用的資源</button>
  <button id="again">換一組事件</button> <button id="back">回首頁</button>`;
  wireReview();$('#sumBtn').onclick=summary;
- $('#list').onclick=setup;$('#mine').onclick=calc;$('#again').onclick=startGame;$('#back').onclick=home;scrollTo(0,0);
+ $('#list').onclick=setup;$('#again').onclick=startGame;$('#back').onclick=home;scrollTo(0,0);
 }
 
 // 我家的曲線：只存在這個分頁的記憶體，關閉就消失

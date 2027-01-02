@@ -4,19 +4,17 @@
 <figure class="story"><img src="assets/story/home.jpg" alt="清晨的陽台：阿嬤扶著助行器澆花，女兒端著杯子，橘貓伸懶腰" width="1200" height="800"></figure>
 <div class="hero"><h1><span>出院前，</span><span>先看見水位</span></h1><p><b>CareGap 家庭長照財務壓力測試</b><br>阿嬤要出院了。回家以後，誰顧、錢撐多久、出事找誰？</p><div class="water"><svg viewBox="0 0 800 96" preserveAspectRatio="none" aria-hidden="true"><path fill="#0f7c8c" d="M0 34Q100 4 200 34T400 34T600 34T800 34V96H0Z"/></svg><svg viewBox="0 0 800 96" preserveAspectRatio="none" aria-hidden="true"><path fill="#0f7c8c" d="M0 34Q100 4 200 34T400 34T600 34T800 34V96H0Z"/></svg></div><span class="tag-demo">水位為示意動畫</span></div>
 <div class="bento">
-<a class="card wide main" href="year.html"><img src="assets/art/icon-story.svg" alt=""><b>撐住這一年</b><span>玩 12 個月：看哪一步最傷，帶走行動清單</span></a>
-<a class="card" href="ask.html"><img src="assets/art/icon-resources.svg" alt=""><b>先問這裡</b><span>答案附出處</span></a>
-<a class="card" href="kit.html"><img src="assets/art/icon-review.svg" alt=""><b>出院準備教材包</b><span>掃碼、列印、帶去醫院</span></a>
-<a class="card" href="decide.html"><img src="assets/art/icon-decide.svg" alt=""><b>出院決定單</b><span>找出紅燈</span></a>
-<a class="card" href="stress.html"><img src="assets/art/icon-stress.svg" alt=""><b>壓力測試</b><span>錢能撐到第幾個月</span></a>
+<a class="card wide main" href="year.html"><img src="assets/art/icon-story.svg" alt=""><b>1　撐住這一年</b><span>先玩一個虛構家庭的 12 個月，看哪一步最傷</span></a>
+<a class="card wide" href="stress.html"><img src="assets/art/icon-stress.svg" alt=""><b>2　壓力測試</b><span>換成你家：錢撐到第幾個月、人手何時不夠</span></a>
+<a class="card wide" href="kit.html"><img src="assets/art/icon-review.svg" alt=""><b>3　帶去討論</b><span>出院準備教材包：掃碼、列印、帶去醫院</span></a>
 </div>
-<h2>需要時再用</h2>
-<div class="more-tools"><a href="blocks.html">照顧積木組合</a><a href="paths.html">三條路比較</a><a href="home.html">拍照動線檢核</a><a href="share.html">家人分擔</a><a href="week.html">一週排班</a><a href="story.html">情境故事</a><a href="resources.html">資源</a><a href="review.html">審查清單</a></div>
+<details id="more"><summary>更多工具</summary><div class="more-tools"><a href="ask.html">先問這裡</a><a href="decide.html">出院決定單</a><a href="blocks.html">照顧積木組合</a><a href="paths.html">三條路比較</a><a href="home.html">拍照動線檢核</a><a href="share.html">家人分擔</a><a href="week.html">一週排班</a><a href="story.html">情境故事</a><a href="resources.html">資源</a><a href="review.html">審查清單</a></div></details>
 <p class="note">學生團隊原型，尚未經臨床人員審定。不是醫療、財務或資格判定。資料不上傳、不儲存。插圖為本專案原創角色，故事場景由 ChatGPT 生成。</p>
 </main>
 <script src="assets/core.js"></script>
 <script>
 CG.nav();
+const openMore = () => { if (location.hash === '#more') document.getElementById('more').open = true; }; addEventListener('hashchange', openMore); openMore();
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
 </script></body></html>

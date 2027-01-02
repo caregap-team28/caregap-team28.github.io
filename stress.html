@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>12 個月壓力測試｜CareGap</title><link rel="stylesheet" href="assets/app.css"></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>撐得過這一年嗎？壓力測試｜CareGap</title><link rel="stylesheet" href="assets/app.css"></head>
 <body><main>
-<h1>12 個月壓力測試</h1><p class="note">金額可寫「2.6萬」。事件金額是示範假設，請改成你家的數字。</p>
+<h1>撐得過這一年嗎？</h1><p class="note">看兩件事：錢撐到第幾個月、人手從第幾個月不夠。下面是示範數字，請改成你家的。金額可寫「2.6萬」。</p>
+<p class="warn" id="fromGame" hidden>剛才的遊戲是虛構家庭。這一步換成你家的數字。</p>
 <div class="card"><h2>你家的底</h2><div class="grid">
 <div><label for="save">可動用存款</label><input id="save" value="18萬"></div><div><label for="income">每月能拿出</label><input id="income" value="2.5萬"></div>
 <div><label for="once">第一個月一次性支出</label><input id="once" value="11萬"></div><div><label for="cost">每月照顧支出</label><input id="cost" value="3.2萬"></div></div></div>
+<div class="card"><h2>你家的人手（每週時數）</h2><div class="grid">
+<div><label for="need">需要有人照顧</label><input id="need" type="number" min="0" max="168" value="60"></div>
+<div><label for="family">家人合計能出</label><input id="family" type="number" min="0" max="168" value="40"></div>
+<div><label for="service">照服員等服務</label><input id="service" type="number" min="0" max="168" value="20"></div></div>
+<p class="note">「需要有人照顧」含陪伴、協助如廁移位、就醫接送。不確定可以問個管師。</p></div>
 <div class="card"><h2>萬一發生</h2><div id="events"></div></div>
 <div class="card" aria-live="polite"><div id="result"></div></div>
 </main>
@@ -14,17 +20,17 @@ CG.nav();
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
 const EV = [
-  {id:'fall', name:'跌倒再住院', month:3, once:40000},
-  {id:'gap', name:'看護空窗，請短期看護', month:5, once:36000},
-  {id:'carer', name:'照顧者病倒，收入減少', month:6, months:3, incomeLoss:12000},
-  {id:'up', name:'功能退步，服務增加', month:7, months:6, monthly:6000},
-  {id:'help', name:'家人加碼分擔（好事）', month:4, months:9, monthly:-5000}
+  {id:'fall', name:'跌倒再住院', month:3, once:40000, months:3, h:{need:14}, note:'之後 3 個月，每週多需要 14 小時'},
+  {id:'gap', name:'看護空窗，請短期看護', month:5, once:36000, months:1, h:{serviceOff:true}, note:'當月照服員等服務時數歸零'},
+  {id:'carer', name:'照顧者病倒，收入減少', month:6, months:3, incomeLoss:12000, h:{familyCut:0.5}, note:'3 個月內，家人能出的時數減半'},
+  {id:'up', name:'功能退步，服務增加', month:7, months:6, monthly:6000, h:{need:10}, note:'6 個月內，每週多需要 10 小時'},
+  {id:'help', name:'家人加碼分擔（好事）', month:4, months:9, monthly:-5000, h:{family:8}, note:'9 個月內，家人每週多出 8 小時'}
 ];
 const home = new URLSearchParams(location.hash.slice(1)).get('home');
 if (/^\d+$/.test(home || '')) EV.unshift({id:'home', name:'居家改造（來自拍照檢核；若第一個月支出已含，請取消勾選）', month:1, once:+home, on:true});
 $('#events').innerHTML = EV.map(e => {
   const key = e.once ? 'once' : e.monthly ? 'monthly' : 'incomeLoss';
-  return `<div class="grid"><label><input type="checkbox" id="${e.id}" ${e.on ? 'checked' : ''}> ${e.name}</label><div><label for="${e.id}_a">${key === 'once' ? '一次金額' : '每月金額'}</label><input id="${e.id}_a" value="${Math.abs(e[key])}"></div><div><label for="${e.id}_m">第幾個月開始</label><input id="${e.id}_m" type="number" min="1" max="12" value="${e.month}"></div></div>`;
+  return `<div class="grid"><label><input type="checkbox" id="${e.id}" ${e.on ? 'checked' : ''}> ${e.name}</label><div><label for="${e.id}_a">${key === 'once' ? '一次金額' : '每月金額'}</label><input id="${e.id}_a" value="${Math.abs(e[key])}"></div><div><label for="${e.id}_m">第幾個月開始</label><input id="${e.id}_m" type="number" min="1" max="12" value="${e.month}"></div>${e.note ? `<p class="note">人力影響（示範假設）：${e.note}</p>` : ''}</div>`;
 }).join('');
 new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (['save','income','once','cost'].includes(k) && /^\d+$/.test(v)) $('#' + k).value = v; });
 
@@ -36,29 +42,40 @@ function run() {
     const a = CG.parseMoney($(`#${e.id}_a`).value), month = +$(`#${e.id}_m`).value;
     if (a === null || Number.isNaN(a) || !(month >= 1 && month <= 12)) { bad = true; continue; }
     const key = e.once ? 'once' : e.monthly ? 'monthly' : 'incomeLoss';
-    events.push({month, months: e.months || 0, [key]: e[key] < 0 ? -a : a});
+    events.push({month, months: e.months || 0, [key]: e[key] < 0 ? -a : a, ...e.h});
   }
-  if (bad) { $('#result').innerHTML = '<p class="warn">請檢查金額和月份（四個底數都要填，月份 1–12）。</p>'; return; }
-  draw(CG.simulate(base), CG.simulate(base, events));
+  const time = {};
+  for (const k of ['need','family','service']) { const v = $('#' + k).value, n = +v; if (v === '' || !(n >= 0 && n <= 168)) bad = true; time[k] = n; }
+  if (bad) { $('#result').innerHTML = '<p class="warn">請檢查金額和月份（金額和時數都要填；時數 0–168，月份 1–12）。</p>'; return; }
+  draw(CG.simulate(base), CG.simulate(base, events), CG.hours(time), CG.hours(time, events));
 }
 
-function draw(a, b) {
+function draw(a, b, ha, hb) {
   const W = 700, H = 300, L = 74, R = 14, T = 12, B = 28, all = [...a.series, ...b.series, 0];
   let lo = Math.min(...all), hi = Math.max(...all); if (lo === hi) hi = lo + 1;
   const x = i => L + i * (W - L - R) / 11, y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const ticks = [...new Set([hi, 0, lo])];
   const line = (s, c) => `<polyline fill="none" stroke="${c}" stroke-width="2" points="${s.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>${s.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${c}" stroke="#fff" stroke-width="2"/>`).join('')}`;
   const status = r => r.firstShort ? `第 ${r.firstShort} 個月不夠` : '一年內撐得住';
-  $('#result').innerHTML = `<div class="stats"><div class="stat">照原計畫<b>${status(a)}</b>年底 ${CG.fmt(a.end)}</div><div class="stat">加上勾選事件<b>${status(b)}</b>年底 ${CG.fmt(b.end)}</div></div>
-  <p><span style="color:#257de0">●</span> 原計畫　<span style="color:#f47230">●</span> 加上事件</p>
+  const hs = h => h.firstGap ? `第 ${h.firstGap} 個月起不夠` : '一年內排得出來';
+  const hd = h => h.maxGap ? `最多每週少 ${h.maxGap} 小時` : '沒有空班';
+  const verdict = !b.firstShort && !hb.firstGap ? '照這組假設，錢和人都撐得過一年。' : b.firstShort && hb.firstGap ? '錢和人手都會出現缺口。' : b.firstShort ? '人手排得出來，錢會不夠。' : '錢撐得住，人手會不夠。';
+  const top = Math.max(1, ...hb.series);
+  $('#result').innerHTML = `<h2>${verdict}</h2><h3>錢</h3><div class="stats"><div class="stat">照原計畫<b>${status(a)}</b>年底 ${CG.fmt(a.end)}</div><div class="stat">加上勾選事件<b>${status(b)}</b>年底 ${CG.fmt(b.end)}</div></div>
+  <h3>人手</h3><div class="stats"><div class="stat">照原計畫<b>${hs(ha)}</b>${hd(ha)}</div><div class="stat">加上勾選事件<b>${hs(hb)}</b>${hd(hb)}</div></div>
+  ${hb.maxGap ? `<div role="img" aria-label="加上事件後每月人力缺口時數，詳細數字見表格" style="display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:90px;text-align:center;font-size:12px">${hb.series.map((g, i) => `<div>${g || ''}<div style="height:${Math.round(g / top * 56)}px;background:#f47230;border-radius:4px 4px 0 0"></div><div style="border-top:1px solid #999">${i + 1}</div></div>`).join('')}</div>
+  <p class="note">橫軸是第幾個月；橘色是加上事件後，每週沒人顧的時數。</p>` : `<p class="note">可以在上面勾選「萬一發生」的事件，看人手會不會出現空班。</p>`}
+  <h3>存款走勢</h3><p><span style="color:#257de0">●</span> 原計畫　<span style="color:#f47230">●</span> 加上事件</p>
   <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="12 個月存款餘額。詳細數字見下方表格。">
   ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#555' : '#ddd'}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="13" fill="#555">${CG.fmt(v)}</text>`).join('')}
   ${a.series.map((_, i) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#555">${i + 1}月</text>`).join('')}
   ${line(a.series, '#257de0')}${line(b.series, '#f47230')}
   ${a.series.map((v, i) => `<rect x="${x(i) - 26}" y="${T}" width="52" height="${H - T - B}" fill="transparent"><title>第 ${i + 1} 個月\n原計畫 ${CG.fmt(v)}\n加上事件 ${CG.fmt(b.series[i])}</title></rect>`).join('')}</svg>
-  <details><summary>表格</summary><div class="scroll"><table><tr><th>月</th><th>原計畫</th><th>加上事件</th></tr>${a.series.map((v, i) => `<tr><td>${i + 1}</td><td>${CG.fmt(v)}</td><td>${CG.fmt(b.series[i])}</td></tr>`).join('')}</table></div></details>
+  <details><summary>表格</summary><div class="scroll"><table><tr><th>月</th><th>存款（原計畫）</th><th>存款（加事件）</th><th>每週缺時數（加事件）</th></tr>${a.series.map((v, i) => `<tr><td>${i + 1}</td><td>${CG.fmt(v)}</td><td>${CG.fmt(b.series[i])}</td><td>${hb.series[i]}</td></tr>`).join('')}</table></div></details>
   ${b.firstShort ? `<p class="warn">缺口最深 ${CG.fmt(-b.min)} 元。下一步：看<a href="share.html">家人分擔</a>，或查<a href="resources.html">補助與急難資源</a>。</p>` : ''}
-  <button onclick="print()">列印</button>`;
+  ${b.firstShort || hb.firstGap ? `<h3>帶去問個管師</h3><ul>${hb.firstGap ? `<li>每週少 ${hb.maxGap} 小時，可以用哪些長照服務或喘息服務補？</li>` : ''}${b.firstShort ? `<li>第 ${b.firstShort} 個月起錢不夠，有哪些補助可以先申請？</li>` : ''}<li>哪些事要在出院前先辦好？</li></ul>` : ''}
+  <button class="primary" onclick="print()">列印，帶去和家人討論</button>`;
 }
 $('main').addEventListener('input', run); run();
+if (new URLSearchParams(location.hash.slice(1)).get('from') === 'game') $('#fromGame').hidden = false;
 </script></body></html>
