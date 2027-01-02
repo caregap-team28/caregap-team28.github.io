@@ -90,7 +90,7 @@ window.CG = (() => {
     return {months, need12, text};
   }
 
-  const PAGES = [['index.html','首頁'],['play.html','CareGap'],['stress.html','壓力測試'],['kit.html','資源包']];
+  const PAGES = [['index.html','首頁'],['play.html','CareGap'],['stress.html','財務試算'],['kit.html','資源包']];
   const PAC = [
     {id:'stroke', name:'腦中風', who:['急性發作一個月內（部分特殊情況 40 天內）','醫療穩定，中度至中重度功能障礙（mRS 3–4）','團隊判斷有積極復健潛能'], days:'3–6 週為原則，展延一次，最多 12 週'},
     {id:'burn', name:'燒燙傷', who:['急性期治療後，日常生活無法自理（巴氏量表 80 分以下），或傷口超過兩個月復原不良','醫療穩定，有復健意願與潛能'], days:'住院模式最長 3 個月（有重建手術可再延 1 個月）；日間模式 3 個月，可申請延長'},
@@ -101,7 +101,7 @@ window.CG = (() => {
   ];
   function nav() {
     const here = location.pathname.split('/').pop() || 'index.html';
-    document.head.insertAdjacentHTML('beforeend', '<style>.cg-nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #d8d5cc;font:14px system-ui,"PingFang TC",sans-serif}.cg-nav a{color:#174a7c;text-decoration:none;padding:4px 10px;border-radius:14px}.cg-nav a[aria-current]{background:#174a7c;color:#fff}@media print{.cg-nav{display:none!important}}</style>');
+    document.head.insertAdjacentHTML('beforeend', '<style>.cg-nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;padding:8px;background:#fff;border-bottom:1px solid #d8d5cc;font:14px system-ui,"PingFang TC",sans-serif}.cg-nav a{color:#174a7c;text-decoration:none;padding:4px 10px;border-radius:14px}.cg-nav a[aria-current]{background:#174a7c;color:#fff}@media print{.cg-nav{display:none!important}}</style>');
     document.body.insertAdjacentHTML('afterbegin', `<nav class="cg-nav" aria-label="工具">${PAGES.map(([u,n]) => `<a href="${u}" ${u === here ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`);
     theme();
   }
