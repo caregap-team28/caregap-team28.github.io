@@ -512,7 +512,8 @@ function shareImage(){
  let y=P;
  const text=(v,s=34,b=false,color='#14213d',gap=8,indent=0)=>{
   x.font=font(s,b);let line='';const lines=[];
-  for(const ch of plain(v)){if(x.measureText(line+ch).width>W-P*2-indent&&line){lines.push(line);line=ch}else line+=ch}
+  const s0=window.T?T(plain(v)):plain(v);
+  for(const ch of window.CGLang?.()==='en'?s0.split(/(?<= )/):s0){if(x.measureText(line+ch).width>W-P*2-indent&&line){lines.push(line);line=ch}else line+=ch}
   lines.push(line);
   for(const l of lines){const at=y;ops.push(()=>{x.font=font(s,b);x.fillStyle=color;x.fillText(l,P+indent,at)});y+=s*1.4}
   y+=gap;
@@ -523,7 +524,7 @@ function shareImage(){
  text(`${G.c.n}・${G.over?'這次撐不住了':'這次撐過了'}`,60,true);
  const top=y;
  [['存款',wan(G.m)],['體力',G.s],['心力',G.h]].forEach(([n,v],k)=>{const w=(W-P*2-32)/3,l=P+k*(w+16);
-  ops.push(()=>{x.fillStyle='#fff';x.fillRect(l,top,w,150);x.strokeStyle='#14213d';x.lineWidth=4;x.strokeRect(l,top,w,150);x.textAlign='center';x.fillStyle='#14213d';x.font=font(32);x.fillText(n,l+w/2,top+18);x.font=font(56,true);x.fillText(String(v),l+w/2,top+68);x.textAlign='left'})});
+  ops.push(()=>{x.fillStyle='#fff';x.fillRect(l,top,w,150);x.strokeStyle='#14213d';x.lineWidth=4;x.strokeRect(l,top,w,150);x.textAlign='center';x.fillStyle='#14213d';x.font=font(32);x.fillText(window.T?T(n):n,l+w/2,top+18);x.font=font(56,true);x.fillText(window.T?T(v):String(v),l+w/2,top+68);x.textAlign='left'})});
  y+=166;
  head('回家前還沒做的事');todo.forEach(c=>{text(`□ ${c.n}`,36,true,'#14213d',0);text(c.how,30,false,'#47536b',10,44)});
  head('看到這些要快做');G.c.signs.forEach(v=>text(`・${v}`,32,false,'#14213d',4));
@@ -582,4 +583,5 @@ document.querySelector('.cg-nav').onclick=e=>{if(e.target.closest('a')&&G?.log.l
 $('#buzz').onclick=e=>{mute=!mute;e.target.textContent=mute?'📴 關':'📳 開';e.target.setAttribute('aria-pressed',!mute);buzz('ok')};
 // 從首頁「點擊進入」來的，直接選個案
 location.hash==='#go'?home():start();
-</script></body></html>
+</script><script src="assets/i18n.js"></script>
+</body></html>
