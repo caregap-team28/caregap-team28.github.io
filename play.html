@@ -86,7 +86,6 @@ summary{font-weight:800;font-size:19px;padding:10px 0;cursor:pointer}
 .actor.shake img{animation:jitter .5s linear infinite}.actor.jump img{animation:hop .9s ease-in-out infinite}.actor.trudge img{animation:trudge 1.4s ease-in-out infinite}
 .actor.droop img{animation:droop 3s ease-in-out infinite}.actor.fall img{animation:fall 2.2s ease-in infinite}.actor.walk{animation:walk 3.5s ease-in-out infinite alternate}
 .actor.poke img{animation:hop .35s 2}
-.prop{position:absolute;font-size:28px;top:-14%;animation:drop 2.6s linear infinite;pointer-events:none}
 .say{position:absolute;top:5px;left:50%;translate:-50% 0;max-width:92%;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:1px 10px;font-size:15px;font-weight:800;white-space:nowrap;animation:pop .4s .6s backwards;pointer-events:none}
 @keyframes enter{from{opacity:0;margin-left:-30%}}
 @keyframes breathe{50%{transform:scale(1.02,.97)}}
@@ -96,7 +95,6 @@ summary{font-weight:800;font-size:19px;padding:10px 0;cursor:pointer}
 @keyframes droop{50%{transform:rotate(5deg) scale(1.02,.92)}}
 @keyframes fall{0%,35%{transform:rotate(0)}55%,85%{transform:rotate(-34deg) translateY(6%)}100%{transform:rotate(0)}}
 @keyframes walk{to{margin-left:18%}}
-@keyframes drop{to{top:104%;rotate:200deg}}
 .result{position:relative}.result .art{animation:zoom 6s ease-out both}.result .react{position:absolute;right:4px;bottom:0;height:46%}
 .result{overflow:hidden;border-radius:14px}@keyframes zoom{from{scale:1.08}}
 .mod,.combo{border:3px solid var(--ink);border-radius:16px;padding:6px 10px;margin:8px 0;font-weight:800;text-align:center;background:#e4f0ff;animation:pop .5s}
@@ -244,8 +242,8 @@ const STAGES=[
 const POKE={ama:'免啦，我好得很！',girl:'我來就好。',son:'啊要我做什麼？',cat:'喵嗯。',page:'要先偷看一下嗎？'};
 const stage=title=>{
  const s=STAGES.find(([re])=>re.test(title))||[0,['page_hi',34,60,'jump'],['girl_stand',70,84],'發生事情了！','❓'];
- const [,a,b,say,prop,night]=s;
- return `<div class="stage${night?' night':''}">${[a,b].map(([who,x,h,anim],i)=>`<button type="button" class="actor ${anim||''}" data-say="${POKE[who.split('_')[0]]}" style="left:${x}%;height:${h}%;animation-delay:${i*.15}s" aria-label="點角色聽他說話"><img src="assets/chars/${who}.png" alt=""></button>`).join('')}${[12,52,88].map((x,i)=>`<span class="prop" style="left:${x}%;animation-delay:-${i*.9}s">${prop}</span>`).join('')}<span class="say">${say}</span></div>`;
+ const [,a,b,say,,night]=s;
+ return `<div class="stage${night?' night':''}">${[a,b].map(([who,x,h,anim],i)=>`<button type="button" class="actor ${anim||''}" data-say="${POKE[who.split('_')[0]]}" style="left:${x}%;height:${h}%;animation-delay:${i*.15}s" aria-label="點角色聽他說話"><img src="assets/chars/${who}.png" alt=""></button>`).join('')}<span class="say">${say}</span></div>`;
 };
 addEventListener('click',e=>{
  const a=e.target.closest('.actor');if(!a)return;
@@ -303,7 +301,31 @@ function pack(){
   dock.querySelectorAll('.slot').forEach((e,n)=>e.textContent=bag[n]?.i||'');
   $('#run').disabled=bag.length<SLOTS;
  });
- $('#run').onclick=()=>{G.bag=bag.map(c=>c.id);G.log=[{t:'帶了 '+bag.map(c=>c.n).join('、'),lane:{}}];node(1)};
+ $('#run').onclick=()=>{G.bag=bag.map(c=>c.id);G.log=[{t:'帶了 '+bag.map(c=>c.n).join('、'),lane:{}}];ride()};
+}
+// 出院那天怎麼回家。資格各縣市不同，以主管機關公告為準；花費是遊戲假設
+const RIDES=[
+ {i:'🚐',b:'叫復康巴士',tip:'要身心障礙證明・要提早預約',m:0,s:-15,h:-10,bad:1,r:'阿嬤剛生病，還沒有身心障礙證明，叫不到。臨時找車，等很久'},
+ {i:'🚌',b:'問長照交通車',tip:'要有長照等級',need:'ltc',m:-.05,s:-5,h:5,r:'住院時先申請了長照，也打去問過，排到車了',no:{m:0,s:-15,h:-10,bad:1,r:'還沒做長照評估，不能用。臨時找車，等很久'}},
+ {i:'🚕',b:'預約無障礙計程車',tip:'輪椅可直接上車・要先訂',m:-.15,s:-5,h:5,r:'先訂好了，輪椅直接上車'},
+ {i:'🚗',b:'家人開車接',tip:'要會扶上下車',need:'teach',m:0,s:-10,h:10,r:'學過怎麼扶，平安上下車',no:{m:-.5,s:-20,h:-15,bad:1,r:'不會扶，上車時差點跌倒，回頭掛急診'}},
+ {i:'🚑',b:'叫民間救護車',tip:'躺著回家・比較貴',m:-.4,s:0,h:0,r:'有人搬上樓，很安全，但花錢比較多'}
+];
+function ride(){
+ const opts=shuffle(RIDES);
+ screen(`${hud()}${lanes(0)}<div class="stage"><button type="button" class="actor walk" data-say="免啦，走回去就好！" style="left:26%;height:76%" aria-label="點角色聽他說話"><img src="assets/chars/ama_shout.png" alt=""></button><button type="button" class="actor" data-say="我來叫車。" style="left:74%;height:84%" aria-label="點角色聽他說話"><img src="assets/chars/girl_stand.png" alt=""></button><span class="say">我們怎麼回家？</span></div>
+ <h2>出院那天，怎麼回家？</h2><p class="note">選一個</p>
+ ${opts.map((p,n)=>`<button class="opt" data-r="${n}"><span>${p.i}</span><b>${p.b}<small>${p.tip}</small></b></button>`).join('')}`);
+ app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
+  const p=opts[+b.dataset.r],x=p.need&&!G.bag.includes(p.need)?p.no:p;
+  apply(x.m,x.s,x.h);G.ride=p.b;G.log[0].t+=`；回家：${p.b}`;G.log[0].lane={family:x.bad?0:1};
+  if(dead().length){G.over=dead();return end()}
+  screen(`${hud()}${care()}${lanes(0)}
+  <div class="event ${x.bad?'no':'ok'}"><div class="big">${p.i}</div><h2>${x.bad?'💥':'👍'} ${p.b}</h2>${x.r}</div>
+  <div class="tip">💡 出院前 3–7 天就要問交通。復康巴士和長照交通車的資格各縣市不同：打 1966 或問出院準備護理師</div>
+  <button class="go" id="next">到家了：第 1 週</button>`);
+  $('#next').onclick=()=>node(1);
+ });
 }
 // 同一時間最多 3 件：上次沒處理的、因準備不足引發的、再隨機補滿
 function draw(k){
@@ -336,13 +358,13 @@ function node(k){
  ${pair?`<div class="combo">⚡ 撞在一起：${pair.n}<small>「${evs[pair.a].t}」＋「${evs[pair.b].t}」<br>兩件都處理好：🧠 +8。兩件都沒處理好：💪 −10、🧠 −10</small></div>`:''}
  ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s"><em>${LANES.find(l=>l[0]===ev.l)[2]}線${G.carry.includes(ev)?'・上次沒處理':ev.why?'・因為'+ev.why:''}</em>${stage(ev.t)}<h3><span>${ev.e}</span>${ev.t}</h3>
  <div class="chips">${shown[n].map((p,j)=>`<button data-e="${n}" data-o="${j}" aria-pressed="false">${p.i} ${p.b}<small>${cost(p)}</small></button>`).join('')}</div></div>`).join('')}
- <input class="own" id="own" maxlength="30" placeholder="✏️ 我家還要…（先記下統一匯出）"><div id="tip" aria-live="polite"></div>`,
+ <input class="own" id="own" maxlength="30" placeholder="✏️ 我家還要…（先記下後面統一匯出）"><div id="tip" aria-live="polite"></div>`,
  `<div><button class="go" id="run">就這樣做</button></div>`);
  app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{
   const set=picks[+b.dataset.e],j=+b.dataset.o;set.has(j)?set.delete(j):set.add(j);
   b.setAttribute('aria-pressed',set.has(j));
  });
- $('#own').oninput=e=>$('#tip').innerHTML=tipBox(e.target.value.trim());
+ $('#own').oninput=e=>{const v=e.target.value.trim(),a=v&&advise(v);$('#tip').innerHTML=a&&a.red?tipBox(v):''}; // 危險字詞當場提醒，其他最後一起看
  $('#run').onclick=()=>result(k,evs,picks.map((set,n)=>[...set].map(j=>shown[n][j])),$('#own').value.trim(),mod,pair);
 }
 function result(k,evs,picks,own,mod,pair){
@@ -372,7 +394,7 @@ function result(k,evs,picks,own,mod,pair){
  ${rows.map((r,n)=>`<div class="event ${r.ok?'ok':'no'}" style="animation-delay:${n*.15}s"><div class="result">${art(r.t)}<img class="react actor-img" src="assets/chars/${r.ok?'page_jump':'son_panic'}.png" alt=""></div><h2>${r.ok?'👍':'💥'} ${r.t}</h2>${r.text}</div>`).join('')}
  ${chain?`<div class="combo">${chain}</div>`:''}
  ${good?`<div class="event ok gift" style="animation-delay:.4s"><div class="big">${good[0]}</div><h2>好消息：${good[1]}</h2><b>${[good[2]&&`💰 +${wan(good[2])}`,good[3]&&`💪 +${good[3]}`,good[4]&&`🧠 +${good[4]}`].filter(Boolean).join('　')}</b></div>`:''}
- ${own?`<h2>你寫的事</h2>${tipBox(own)}`:''}
+ ${own?`${advise(own).red?tipBox(own):''}<p class="note">📝 已記下（共 ${G.own.length} 件），最後一起匯出</p>`:''}
  <p class="loss" style="text-align:center">${diff?'這一站加起來：'+diff:''}</p>
  <button class="go" id="next">${last?'看我的清單':'往下走：'+WHEN[k+1]}</button>`);
  $('#next').onclick=()=>last?end():node(k+1);
@@ -390,6 +412,7 @@ function sheet(){
  <table><tr><th>□</th><th>要做什麼</th><th>怎麼做</th></tr>
  ${ITEMS.map(x=>item(x[0])).map(c=>`<tr class="${G.bag.includes(c.id)?'':'miss'}"><td>□</td><td>${c.i} ${c.n}${G.bag.includes(c.id)?'':' ★'}</td><td>${c.how}</td></tr>`).join('')}</table>
  <p class="small">★ 是你在遊戲裡還沒做的事，請先做。</p>
+ <p>🚐 <b>出院交通</b>（提早 3–7 天預約）：復康巴士多需身心障礙證明；長照交通車需長照等級；無障礙計程車要先訂。訂車電話：＿＿＿＿＿＿</p>
  <h3>2. 看到這些要快做</h3>
  <div class="warns">${box('🔴 馬上打 119',red,'red')}${box('🟡 快去看醫生或找護理師',yellow,'yellow')}</div>
  <h3>3. 照顧的人也要休息</h3>
@@ -397,7 +420,7 @@ function sheet(){
  <h3>4. 電話</h3>
  <table><tr><td>緊急救護</td><td><b>119</b></td><td>長照</td><td><b>1966</b></td></tr>
  <tr><td>照顧者專線（平日 9–18）</td><td><b>0800-507-272</b></td><td>社會福利</td><td><b>1957</b></td></tr>
- <tr><td>防詐騙</td><td><b>165</b></td><td>
+ <tr><td>防詐騙</td><td><b>165</b></td><td>我的護理師</td><td>＿＿＿＿＿＿</td></tr></table>
  <h3>5. 我想問護理師</h3>
  ${(G.own.length?G.own.map(v=>`<p class="ask">□ ${esc(v)}</p>${tipBox(v)}`).join(''):'')}<p class="ask">□</p><p class="ask">□</p>
  <p class="small">CareGap 衛教原型。內容尚未經專業審核，照護方法請以醫師、護理師指示為準。資格與金額以主管機關公告為準。</p>
@@ -416,19 +439,27 @@ function end(){
  ${G.over?`<div class="event no"><h2>${G.over.join('、')} 用完了</h2>${pic('tired')}${lastRows.map(r=>`<p>${r.ok?'👍':'💥'} ${r.t}：${r.text}</p>`).join('')}${G.over.includes('💰 存款')?`<p>錢不夠時：找醫院社工，或打 ${tel('1957')}</p>`:''}</div>`:''}
  ${G.over?'':pic(G.log.flatMap(l=>l.rows||[]).every(r=>r.ok)?'home':'help')}${care()}${lanes(-1)}
  <div class="todo"><h2>你還沒做的 3 件事</h2>${first.map(row).join('')}
- ${G.own.length?`<h2>我自己寫的</h2>${G.own.map(v=>`<label><input type="checkbox"><span><b>${esc(v)}</b>${tipBox(v)}</span></label>`).join('')}`:''}
+ ${G.own.length?`<h2>我家還要…（${G.own.length} 件）</h2>${G.own.map(v=>`<label><input type="checkbox"><span><b>${esc(v)}</b>${tipBox(v)}</span></label>`).join('')}`:''}
  <h2>${G.c.n}：看到這些要快做</h2>${G.c.signs.map(s=>`<div class="why">${s}</div>`).join('')}
  ${G.good.length?`<details><summary>遇到的好事（${G.good.length} 件）</summary>${G.good.map(g=>`<p>${g[0]} ${g[1]}</p>`).join('')}</details>`:''}
  <details><summary>我做過的事</summary>${G.log.map((l,n)=>`<p><b>${WHEN[n]}</b><br>${l.rows?l.rows.map(r=>`${r.ok?'👍':'💥'} ${r.e} ${r.t} → ${r.did}`).join('<br>'):l.t}</p>`).join('')}</details>
  <details><summary>全部清單</summary>${all.map(row).join('')}</details></div>
- <button class="go" id="paper">📄 衛教單（可列印）</button><button id="copy">📋 複製清單</button><button id="same">🔁 再玩一次</button><button id="other">👥 換一個病</button>
+ ${G.own.length?'<button class="go" id="export">📤 匯出我家還要…</button>':''}<button class="go" id="paper">📄 衛教單（可列印）</button><button id="copy">📋 複製清單</button><button id="same">🔁 再玩一次</button><button id="other">👥 換一個病</button>
  <a class="btn" href="stress.html">💰 算我家的錢</a>
  <p class="note">緊急打 119・長照 1966・照顧者專線 0800-507-272。不懂就問醫生護理師。</p>`);
  $('#copy').onclick=async e=>{
-  const text=[`${G.c.n}照顧清單`,...all.map(c=>`□ ${c.n}：${c.how}`),'【看到這些要快做】',...G.c.signs,...(G.own.length?['【我自己寫的】',...G.own.map(v=>`□ ${v}\n  → ${advise(v).text}`)]:[])].join('\n');
+  const text=[`${G.c.n}照顧清單`,...all.map(c=>`□ ${c.n}：${c.how}`),'【看到這些要快做】',...G.c.signs,...(G.own.length?['【我家還要…】',...G.own.map(v=>`□ ${v}\n  → ${advise(v).text}`)]:[])].join('\n');
   try{await navigator.clipboard.writeText(text);e.target.textContent='✅ 已複製'}catch{e.target.textContent='無法複製，請改用列印'}
  };
  $('#paper').onclick=sheet;
+ if(G.own.length)$('#export').onclick=async e=>{
+  const text=[`我家還要…（${G.c.n}照顧）`,...G.own.map(v=>`□ ${v}\n  → ${advise(v).text}`)].join('\n');
+  const file=new File(['\ufeff'+text],'我家還要.txt',{type:'text/plain'});
+  // 手機用分享選單，電腦直接下載；文字只由使用者自己送出
+  if(navigator.canShare?.({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file]})}catch{}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  e.target.textContent='✅ 已匯出';
+ };
  $('#same').onclick=()=>{G=fresh(G.c);pack()};
  $('#other').onclick=home;
 }
