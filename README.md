@@ -10,7 +10,7 @@
 | index.html | 首頁與 PAC 收案條件查詢 |
 | year.html | 撐住這一年：虛構家庭（髖部骨折）的 12 個月 |
 | stress.html | 壓力測試：錢撐到第幾個月、人手何時不夠 |
-| kit.html | 出院準備教材包 |
+| kit.html | 出院資源包：常見問題與資源 |
 | tests.html | 計算邏輯測試 |
 
 ## 使用

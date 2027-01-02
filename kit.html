@@ -1,18 +1,31 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>出院準備教材包｜CareGap</title><link rel="stylesheet" href="assets/app.css">
-<style>.kit{display:grid;grid-template-columns:40px 1fr 130px;gap:14px;align-items:center;break-inside:avoid}.kit .no{font-size:30px;font-weight:800;color:var(--water);margin:0;align-self:start}.kit p{margin:4px 0}.kit .ask{background:#eef6f7;border-radius:12px;padding:6px 10px}
-.fill td{height:34px}.fill td:first-child{width:52%}.tank{height:150px;border:2px solid var(--ink);border-radius:0 0 22px 22px;border-top:0;display:flex;flex-direction:column-reverse;max-width:220px;margin:auto}.tank i{flex:1;border-top:1px dashed #8b93a3;font-style:normal;font-size:12px;padding:0 6px;color:#4a5468}
-@media (max-width:520px){.kit{grid-template-columns:34px 1fr}.kit img{grid-column:1/-1;justify-self:center}}
-@media print{.cg-nav,.cg-banner,.noprint{display:none!important}main{padding:0}html body .kit{margin:8px 0;padding:8px 10px;font-size:13px;grid-template-columns:34px 1fr 100px}.kit img{width:100px;height:100px}.sheet{break-before:page}}</style></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>出院資源包｜CareGap</title><link rel="stylesheet" href="assets/app.css">
+<style>.faq summary{font-weight:800;cursor:pointer}.faq figure{margin:8px 0;text-align:center}.phones a{display:inline-block;margin:4px 10px 4px 0;font-weight:800}
+@media print{.cg-nav,.noprint{display:none!important}main{padding:0}html body .faq{margin:6px 0;padding:8px 10px;font-size:13px;break-inside:avoid}.faq img{width:90px;height:90px}}</style></head>
 <body><main>
-<h1>出院準備教材包</h1><p class="note">四張情境卡＋一張家庭填寫單。掃碼會連到官方網站。查證日期 2027-01-01，規定以主管機關公告為準。緊急請打 119。</p>
-<p class="noprint"><button class="primary" id="print">列印教材包</button></p>
-<section class="card kit"><p class="no">1</p><div><h2>出院前</h2><p><b>要做的事：</b>找出院準備小組，問長照什麼時候能開始。</p><p class="ask">開口問：「出院後哪一天可以開始用長照服務？」</p><p class="note">掃碼：申請長照（1966）｜1966.gov.tw</p></div><img src="assets/qr/discharge.png" alt="QR code：申請長照（1966）" width="130" height="130"></section><section class="card kit"><p class="no">2</p><div><h2>錢</h2><p><b>要做的事：</b>先算存款能撐幾個月；有困難就早點問。</p><p class="ask">開口問：「我們家有急難紓困或其他補助可以評估嗎？」</p><p class="note">掃碼：急難紓困（衛福部）；諮詢 1957｜mohw.gov.tw</p></div><img src="assets/qr/money.png" alt="QR code：急難紓困（衛福部）；諮詢 1957" width="130" height="130"></section><section class="card kit"><p class="no">3</p><div><h2>照顧者</h2><p><b>要做的事：</b>排出替手和休息時間，不要一個人撐。</p><p class="ask">開口問：「喘息服務我們可以用嗎？怎麼預約？」</p><p class="note">掃碼：照顧者專線 0800-507-272｜mohw.gov.tw</p></div><img src="assets/qr/carer.png" alt="QR code：照顧者專線 0800-507-272" width="130" height="130"></section><section class="card kit"><p class="no">4</p><div><h2>查法規</h2><p><b>要做的事：</b>不確定的額度和資格，回到原文確認。</p><p class="ask">開口問：「這項服務我們自付多少？依據是哪一條？」</p><p class="note">掃碼：長照服務申請及給付辦法｜law.moj.gov.tw</p></div><img src="assets/qr/law.png" alt="QR code：長照服務申請及給付辦法" width="130" height="130"></section>
-<section class="card sheet"><h2>家庭填寫單（用鉛筆填，不用交給我們）</h2>
-<table class="fill"><tr><td>長照需要等級</td><td></td></tr><tr><td>服務預計哪一天開始</td><td></td></tr><tr><td>現在可以動用的存款</td><td></td></tr><tr><td>每個月大約會少多少錢</td><td></td></tr><tr><td>白天誰顧／晚上誰顧</td><td></td></tr><tr><td>下一次家人討論的日期</td><td></td></tr></table>
-<h2>水位卡：存款大約能撐幾個月？</h2><p class="note">存款 ÷ 每月少掉的錢＝月數。算出幾個月，就塗到第幾格（示意，不是財務判定）。</p>
-<div class="tank"><i>2 個月</i><i>4 個月</i><i>6 個月</i><i>8 個月</i><i>10 個月</i><i>12 個月</i></div></section>
-<section class="card" style="text-align:center"><h2>想在手機上試算</h2><img src="assets/qr/site.png" alt="QR code：CareGap 網站" width="130" height="130"><p class="note">caregap-team28.github.io｜學生團隊原型，尚未經臨床人員審定</p></section>
+<h1>出院資源包</h1><p class="note">常見問題和可以找的資源。點問題看回答。查閱日期 2027-01-02，金額和資格以主管機關公告為準。緊急請打 119。</p>
+<div class="card phones"><h2>先記這幾支電話</h2><a href="tel:1966">長照 1966</a><a href="tel:0800507272">照顧者 0800-507-272</a><a href="tel:1957">福利 1957</a><a href="tel:165">反詐騙 165</a></div>
+<p class="noprint"><button class="primary" id="print">列印資源包</button></p>
+<h2>出院前</h2>
+<details class="card faq"><summary>急性後期照護（PAC）是什麼？我家適用嗎？</summary><p>急性期穩定後，健保在復健黃金期提供的整合照護。收案分六類，符合條件仍要由醫院團隊評估。</p><p class="note">資源：<a href="index.html#pac">查六類收案條件</a>｜<a href="https://www.nhi.gov.tw/ch/dl-44097-0e4152da5acf46b5ae01e93d5390a839-1.pdf" target="_blank" rel="noopener noreferrer">健保署 PAC 計畫</a></p></details>
+<details class="card faq"><summary>長照什麼時候可以申請？</summary><p>不用等出院。住院中就找出院準備小組，返家後可撥 1966。</p><p class="note">資源：<a href="https://1966.gov.tw/LTC/cp-6533-70777-207.html" target="_blank" rel="noopener noreferrer">1966 出院準備銜接長照</a></p><figure><img src="assets/qr/discharge.png" alt="QR code：申請長照（1966）" width="110" height="110"><figcaption class="note">掃碼看官方網頁</figcaption></figure></details>
+<details class="card faq"><summary>住院看護費誰付？</summary><p>看護費不在健保部分負擔裡，要另外付。先問病房有沒有住院整合照護或一對多看護；有沒有、收多少，依各醫院公告。</p><p class="note">資源：向護理站或出院準備小組詢問</p></details>
+<details class="card faq"><summary>PAC 住院要付多少部分負擔？</summary><p>住院 30 日內 5%，31–90 日 10%；重大傷病等情形依健保規定免除。其他自費項目另計。</p><p class="note">資源：<a href="https://www.nhi.gov.tw/ch/dl-44097-0e4152da5acf46b5ae01e93d5390a839-1.pdf" target="_blank" rel="noopener noreferrer">健保署 PAC 計畫</a></p></details>
+<h2>在家照顧</h2>
+<details class="card faq"><summary>長照服務要自己付多少？</summary><p>照顧及專業服務依等級有每月額度。額度內：低收入戶 0%、中低收入 5%、一般戶 16%；超過額度全額自付。聘外籍看護者額度不同。</p><p class="note">資源：<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0070059" target="_blank" rel="noopener noreferrer">長照服務申請及給付辦法</a></p><figure><img src="assets/qr/law.png" alt="QR code：長照服務申請及給付辦法" width="110" height="110"><figcaption class="note">掃碼看官方網頁</figcaption></figure></details>
+<details class="card faq"><summary>輔具和浴室改造有補助嗎？</summary><p>有給付額度，只付部分負擔。購買或施工前先問照管專員，順序錯了可能不能補助。</p><p class="note">資源：<a href="https://1966.gov.tw/LTC/np-6453-207.html" target="_blank" rel="noopener noreferrer">1966 輔具及無障礙</a></p></details>
+<details class="card faq"><summary>照顧的人需要休息，有誰可以代班？</summary><p>長照需要 2–8 級經評估可用喘息服務。建議還沒累倒前就先排。</p><p class="note">資源：<a href="https://1966.gov.tw/LTC/np-6454-207.html" target="_blank" rel="noopener noreferrer">1966 喘息服務</a></p></details>
+<details class="card faq"><summary>回診、復健沒人載怎麼辦？</summary><p>長照有交通接送服務，額度依地區不同。沒有電梯要另外問上下樓怎麼處理。</p><p class="note">資源：<a href="https://1966.gov.tw/LTC/np-6452-207.html" target="_blank" rel="noopener noreferrer">1966 交通接送</a></p></details>
+<h2>錢和工作</h2>
+<details class="card faq"><summary>錢快不夠了，可以找誰？</summary><p>住院中先找醫院社工室。主要負擔家計者重傷病、失業等致生活陷困，可向戶籍地公所申請急難紓困；不確定先打 1957。</p><p class="note">資源：<a href="https://www.mohw.gov.tw/cp-190-226-1.html" target="_blank" rel="noopener noreferrer">衛福部急難紓困</a></p><figure><img src="assets/qr/money.png" alt="QR code：急難紓困（衛福部）" width="110" height="110"><figcaption class="note">掃碼看官方網頁</figcaption></figure></details>
+<details class="card faq"><summary>上班族可以請假照顧嗎？</summary><p>家庭照顧假全年最多 7 日，併入事假計算，薪資依事假規定。2026 年起可按小時請。</p><p class="note">資源：<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030014&flno=20" target="_blank" rel="noopener noreferrer">性別平等工作法第 20 條</a></p></details>
+<details class="card faq"><summary>報稅可以扣抵嗎？</summary><p>長期照顧特別扣除額每人每年 18 萬元，須符合衛福部公告的失能資格，且有排富條件。是扣除額，不是領現金。</p><p class="note">資源：向國稅局確認</p></details>
+<h2>撐不住的時候</h2>
+<details class="card faq"><summary>照顧到很累、很煩，正常嗎？</summary><p>很常見，不是你不夠好。可撥家庭照顧者關懷專線 0800-507-272（平日 9:00–18:00）聊聊。</p><p class="note">資源：<a href="https://mohw.gov.tw/cp-16-14643-1.html" target="_blank" rel="noopener noreferrer">衛福部家庭照顧者支持</a></p><figure><img src="assets/qr/carer.png" alt="QR code：照顧者專線 0800-507-272" width="110" height="110"><figcaption class="note">掃碼看官方網頁</figcaption></figure></details>
+<details class="card faq"><summary>有人推銷高報酬投資或借款怎麼辦？</summary><p>缺錢時更容易遇到詐騙。匯款或簽名前先撥 165 查證。</p><p class="note">資源：反詐騙專線 165</p></details>
+<section class="card" style="text-align:center"><h2>想算自己家的缺口</h2><p><a href="stress.html">做壓力測試</a></p><img src="assets/qr/site.png" alt="QR code：CareGap 網站" width="130" height="130"><p class="note">caregap-team28.github.io｜學生團隊原型，尚未經臨床人員審定</p></section>
 </main>
 <script src="assets/core.js"></script>
-<script>CG.nav();document.getElementById('print').onclick=()=>print();</script></body></html>
+<script>CG.nav();document.getElementById('print').onclick=()=>print();
+// 列印時把答案全部打開
+addEventListener('beforeprint',()=>document.querySelectorAll('.faq').forEach(d=>d.open=true));</script></body></html>
