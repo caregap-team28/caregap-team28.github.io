@@ -90,7 +90,7 @@ window.CG = (() => {
     return {months, need12, text};
   }
 
-  const PAGES = [['index.html','首頁'],['year.html','撐住這一年'],['stress.html','壓力測試'],['kit.html','教材包']];
+  const PAGES = [['index.html','首頁'],['year.html','撐住這一年'],['stress.html','壓力測試'],['kit.html','資源包']];
   const PAC = [
     {id:'stroke', name:'腦中風', who:['急性發作一個月內（部分特殊情況 40 天內）','醫療穩定，中度至中重度功能障礙（mRS 3–4）','團隊判斷有積極復健潛能'], days:'3–6 週為原則，展延一次，最多 12 週'},
     {id:'burn', name:'燒燙傷', who:['急性期治療後，日常生活無法自理（巴氏量表 80 分以下），或傷口超過兩個月復原不良','醫療穩定，有復健意願與潛能'], days:'住院模式最長 3 個月（有重建手術可再延 1 個月）；日間模式 3 個月，可申請延長'},
