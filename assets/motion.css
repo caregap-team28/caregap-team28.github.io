@@ -27,7 +27,6 @@ html body .gauge i{transition:width .6s}
 html body .track span{background:#e6e2d8;color:var(--ink);border:0}
 html body .track span.done{background:var(--water);color:#fff}
 html body .track span.now{background:var(--coral);color:var(--ink);outline:0}
-html body .scene{border:1px solid var(--line);border-radius:22px;box-shadow:var(--soft)}
 html body .talk .who,html body .talk .say{border:1.5px solid var(--line)}
 html body .title{color:var(--ink);text-shadow:none;letter-spacing:1px}
 html body footer{color:#4a5468}
