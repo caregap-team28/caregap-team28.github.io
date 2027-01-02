@@ -132,6 +132,8 @@ button.beat{animation-duration:2s}button.beat:after{display:none}
 .opt span:empty,.step span:empty,.sit h3 span:empty,.grid span:empty,.big:empty{display:none}
 .grid button{min-height:60px}
 .story{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:4px 16px;margin:8px 0;font-size:18px;line-height:1.7}.story p{margin:10px 0}
+#read{display:block;width:auto;margin:0 0 8px auto;padding:6px 14px;font-size:16px;border-width:2px;border-radius:20px;box-shadow:none}#read[aria-pressed="true"]{background:#ffd166}
+.fb{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 16px;margin:10px 0;text-align:left}.fb p{margin:8px 0;font-weight:700}.fb .note{font-weight:500}
 </style></head>
 <body><nav class="cg-nav" aria-label="工具"><a href="index.html">首頁</a><a href="play.html" aria-current="page">CareGap</a><a href="stress.html">財務試算</a><a href="kit.html">資源包</a><button type="button" id="buzz" aria-pressed="true" aria-label="震動開關">震動開</button></nav><main id="app"></main><div class="dock" id="dock" hidden></div>
 <script>
@@ -319,7 +321,29 @@ const BUZZ={tap:12,pick:25,go:45,start:[40,70,60],ok:[30,60,30],mix:[70,50,70],n
 let mute=false;
 const buzz=k=>{if(!mute)navigator.vibrate?.(BUZZ[k])};
 const quake=c=>{app.classList.remove('quake','quake-big');void app.offsetWidth;app.classList.add(c)};
-function screen(html,bar=''){app.innerHTML=html;dock.innerHTML=bar;dock.hidden=!bar;scrollTo(0,0);feel()}
+function screen(html,bar=''){hush();app.innerHTML=html;dock.innerHTML=bar;dock.hidden=!bar;scrollTo(0,0);addReader();feel()}
+// 朗讀：用瀏覽器內建的語音，按了才唸；唸的是畫面上看得到的字
+const TTS=window.speechSynthesis;
+const READ='h1,h2,h3,p,.mod,.combo,.tip,.event,.care,.todo label,[data-n],[data-c],[data-r],[data-e]';
+function hush(){TTS?.cancel();const b=document.querySelector('#read');if(b){b.textContent='唸給我聽';b.setAttribute('aria-pressed','false')}}
+function addReader(){
+ if(!TTS||app.querySelector('.sheet,#shareImg,.start'))return;
+ app.insertAdjacentHTML('afterbegin','<button type="button" id="read" aria-pressed="false">唸給我聽</button>');
+ $('#read').onclick=e=>{
+  const b=e.currentTarget;
+  if(b.getAttribute('aria-pressed')==='true')return hush();
+  TTS.cancel();
+  const en=window.CGLang?.()==='en',lang=en?'en-US':'zh-TW';
+  const voice=TTS.getVoices().find(v=>v.lang.replace('_','-')===lang);
+  const parts=[...app.querySelectorAll(READ)].filter(x=>x.offsetParent&&!x.parentElement.closest(READ))
+   .flatMap(x=>x.innerText.replace(/[✓✔✘□★⭐☆△]/g,'').replace(/−/g,en?' minus ':'減').split(/\n|(?<=[。！？!?])|(?<=\. )/)).map(v=>v.trim()).filter(Boolean);
+  if(!parts.length)return;
+  b.textContent='停止朗讀';b.setAttribute('aria-pressed','true');
+  // 一句一句排隊，長段落才不會唸到一半停掉
+  parts.forEach((v,i)=>{const u=new SpeechSynthesisUtterance(v);u.lang=lang;if(voice)u.voice=voice;u.rate=.9;if(i===parts.length-1)u.onend=hush;TTS.speak(u)});
+ };
+}
+addEventListener('pagehide',()=>TTS?.cancel());
 // 看畫面上出現什麼結果，決定怎麼震
 function feel(){
  app.classList.remove('quake','quake-big');
@@ -335,7 +359,7 @@ addEventListener('click',e=>{
  buzz(b.id==='go'?'start':b.id==='run'?'go':b.matches('[data-e],[data-n],[data-c],[data-r],.actor')?'pick':'tap');
 },true);
 let START=10; // 開局存款（萬），玩家自己選
-const fresh=c=>({c,out:{},m:START,m0:START,s:100,h:100,bag:[],log:[],carry:[],seen:new Set(),own:[],good:[],mods:shuffle(MODS),cond:{cert:Math.random()<.35,lift:Math.random()<.5}});
+const fresh=c=>({c,out:{},m:START,m0:START,s:100,h:100,bag:[],log:[],carry:[],seen:new Set(),own:[],good:[],did:[],skipped:0,mods:shuffle(MODS),cond:{cert:Math.random()<.35,lift:Math.random()<.5}});
 // 開場：一顆會心跳的大按鈕
 function start(){
  const who=(n,x,h,a,say)=>`<button type="button" class="actor ${a}" data-say="${say}" style="left:${x}%;height:${h}%" aria-label="點角色聽他說話"><img src="assets/chars/${n}.png" alt=""></button>`;
@@ -470,7 +494,7 @@ function node(k){
  });
  $('#own').oninput=e=>{const v=e.target.value.trim(),a=v&&advise(v);$('#tip').innerHTML=a&&a.red?tipBox(v):''}; // 危險字詞當場提醒，其他最後一起看
  const sits=[...app.querySelectorAll('.sit')];let at=0;
- const show=()=>{sits.forEach((e,n)=>e.hidden=n!==at);const end=at===sits.length-1;$('#step').textContent=`第 ${k} 關・${WHEN[k]}（${at+1}/${sits.length}）`;$('#ask').hidden=!end;$('#run').textContent=end?'出招！':'下一個挑戰';scrollTo(0,0)};
+ const show=()=>{hush();sits.forEach((e,n)=>e.hidden=n!==at);const end=at===sits.length-1;$('#step').textContent=`第 ${k} 關・${WHEN[k]}（${at+1}/${sits.length}）`;$('#ask').hidden=!end;$('#run').textContent=end?'出招！':'下一個挑戰';scrollTo(0,0)};
  show();
  $('#run').onclick=()=>at<sits.length-1?(at++,show()):result(k,evs,picks.map((set,n)=>[...set].map(j=>shown[n][j])),$('#own').value.trim(),mod,pair);
 }
@@ -486,6 +510,7 @@ function result(k,evs,picks,own,mod,pair){
   lane[ev.l]=ev.l in lane?Math.min(lane[ev.l],v):v;
   const join=a=>a.map(p=>p.r).join('；');
   const text=mix?`✔ ${join(good)}<br>✘ ${join(harm)}`:picks[n].length?join(picks[n])+(ok?'':'；'+ev.miss):ev.miss;
+  G.did.push(...picks[n]);if(!picks[n].length)G.skipped++;
   rows.push({ok,mix,e:ev.e,t:ev.t,text,did:picks[n].map(p=>p.b).join('、')||'沒處理'});
  });
  G.carry=next.slice(0,1);
@@ -587,13 +612,31 @@ async function shareCard(){
   e.target.textContent='已下載';
  };
 }
+// 回饋：依這一局的選擇套固定句子（規則式，不是 AI）。建議內容待護理師審核
+const ASK=/打|問|請|找|告訴|看醫生|護理師|社工|1966|1957/;
+function feedback(){
+ const asked=G.did.filter(p=>!p.bad&&ASK.test(p.b)).length,harm=G.did.filter(p=>p.bad).length;
+ const miss=ITEMS.map(x=>item(x[0])).find(c=>!G.bag.includes(c.id));
+ const low=[['m',G.m*10],['s',G.s],['h',G.h]].filter(([k,v])=>G.out[k]||v<=40).sort((a,b)=>a[1]-b[1])[0]?.[0];
+ const out=[];
+ out.push(asked>=4?'你很會找人幫忙。照顧不是一個人的事，這點做得很好。':asked>=1?'你有開口求助。下次可以更早一點問。':'這次幾乎都自己扛。下次試試問護理師、請家人，或打 1966。');
+ if(low==='m')out.push('錢是你這次最吃緊的地方。回家前先找醫院社工問補助，也可以打 1957。');
+ else if(low==='s')out.push('你的體力掉最多。先打 1966 問喘息服務，讓自己能睡一覺。');
+ else if(low==='h')out.push('你的心力掉最多。找人聊聊，照顧者專線是 0800-507-272。');
+ else out.push('錢、體力、心力都還撐得住。把這次的分工記下來，回家照著做。');
+ if(harm>=2)out.push('有幾個做法讓情況變糟。不確定時先問護理師，不要等幾天再看。');
+ else if(G.skipped>=2)out.push('有些事沒處理，會累積到下一關。先處理阿嬤身體的事。');
+ return `<div class="fb"><h2>給你的回饋</h2>${out.map(v=>`<p>${v}</p>`).join('')}
+ <p><span>你向別人求助的次數</span>：${asked}</p>${miss?`<p><span>下次先帶這個道具</span>：<span>${miss.n}</span></p>`:''}
+ <p class="note">依你的選擇整理，不是 AI 判斷，也不能取代專業意見。</p></div>`;
+}
 function end(){
  const all=ITEMS.map(x=>item(x[0])),missed=c=>!G.bag.includes(c.id),first=all.filter(missed);
  const bad=G.log.flatMap(l=>l.rows||[]).filter(r=>!r.ok||r.mix).length;
  const esc=v=>v.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
  const row=c=>`<label class="${missed(c)?'miss':''}"><input type="checkbox"><span><b>${c.i} ${c.n}</b><small>${c.how}</small></span></label>`;
  const lastRows=G.log[G.log.length-1].rows||[];
- screen(`<h1>${G.over?'闖關失敗':bad===0?'完美通關':bad<=3?'成功通關':'驚險通關'}</h1><p class="lead" aria-label="星等">${'⭐'.repeat(G.over?0:bad===0?3:bad<=3?2:1).padEnd(3,'☆')}</p>${hud()}
+ screen(`<h1>${G.over?'闖關失敗':bad===0?'完美通關':bad<=3?'成功通關':'驚險通關'}</h1><p class="lead" aria-label="星等">${'⭐'.repeat(G.over?0:bad===0?3:bad<=3?2:1).padEnd(3,'☆')}</p>${hud()}${feedback()}
  ${G.over?`<div class="event no"><h2>${G.over.join('、')} 用完了</h2>${pic('tired')}${lastRows.map(r=>`<p>${mark(r)} ${r.t}<br>${r.text}</p>`).join('')}${G.over.includes('存款')?`<p>錢不夠時：找醫院社工，或打 ${tel('1957')}</p>`:''}</div>`:''}
  ${G.over?'':pic(G.log.flatMap(l=>l.rows||[]).every(r=>r.ok&&!r.mix)?'home':'help')}${care()}${lanes(-1)}
  <div class="todo"><h2>現實任務：回家前做這 3 件</h2>${first.map(row).join('')}
