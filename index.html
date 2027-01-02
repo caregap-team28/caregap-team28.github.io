@@ -27,13 +27,13 @@ html body a.hs-go{margin:16px 6px 6px}.hint{text-align:center;margin:0 0 24px;fo
 <a class="hs-go" href="play.html#go">點擊進入</a>
 <p class="hint">約 2 分鐘</p>
 <details class="card" id="pac"><summary>我家適用嗎？</summary><p>給急性後期照護（PAC）的家庭，共六類。</p><label for="dx">這次住院的原因</label><select id="dx"><option value="">請選擇</option></select><div id="pacOut" aria-live="polite"></div></details>
-<p class="note">學生原型，未經專業審定；故事和金額是假設的。資料不上傳。場景圖由 ChatGPT 生成。</p>
+<p class="note">學生原型，未經專業審定；虛擬故事和金額。資料不上傳。場景圖由 ChatGPT 生成。</p>
 </main>
 <script src="assets/core.js"></script>
 <script>
 CG.nav();
 // 角色輪流說一輪就停；點角色可以再聽
-const TALK = [['girl','阿嬤要出院了，怎麼辦？'],['ama','我要回家啦！'],['girl','晚上誰來顧？'],['cat','喵～錢撐得住嗎？'],['ama','免啦，我好得很！'],['girl','點下面，一起想辦法！']];
+const TALK = [['girl','阿嬤要出院了，怎麼辦？'],['ama','我要回家啦！'],['girl','晚上誰來顧？'],['cat','喵喵喵？'],['ama','免啦，我好得很！'],['girl','點下面，一起想辦法！']];
 let ti = 0, timer;
 const speak = i => {
   ti = i % TALK.length;
