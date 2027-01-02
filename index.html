@@ -2,16 +2,13 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>家庭長照財務壓力測試｜CareGap</title><link rel="stylesheet" href="assets/app.css"><style>
 .hs{position:relative;aspect-ratio:4/3;margin:10px 0;overflow:hidden;border:2px solid #14213d;border-radius:22px;background:linear-gradient(#f6dcb4 0 58%,#a9bfa4 58% 74%,#d8a673 74%)}
 html body .hs-a{position:absolute;bottom:4%;translate:-50% 0;width:auto;min-height:0;margin:0;padding:0;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;cursor:pointer}
-.hs-a img{display:block;height:100%;width:auto;transform-origin:50% 100%;animation:hs-breathe 2.4s ease-in-out infinite}
-.hs-a.talk img{animation:hs-hop .8s ease-in-out infinite}
+.hs-a img{display:block;height:100%;width:auto;transform-origin:50% 100%}
+.hs-a.talk img{animation:hs-hop .6s ease-in-out 2}
 .hs-say{position:absolute;z-index:1;top:8px;left:50%;translate:-50% 0;margin:0;width:max-content;max-width:92%;box-sizing:border-box;background:#fff;color:#14213d;border:2px solid #14213d;border-radius:16px;padding:4px 14px;font-size:18px;font-weight:800;text-align:center}
-.hs-say.pop{animation:hs-pop .35s}
-html body a.hs-go{display:block;margin:16px 6px;padding:20px 10px;border-radius:999px;border:3px solid #14213d;background:#ff6b3d;color:#14213d;font-size:32px;font-weight:900;text-align:center;text-decoration:none;animation:hs-beat 1.2s ease-in-out infinite}
-@keyframes hs-breathe{50%{transform:scale(1.02,.97)}}
+html body a.hs-go{display:block;margin:16px 6px;padding:20px 10px;border-radius:999px;border:3px solid #14213d;background:#ff6b3d;color:#14213d;font-size:32px;font-weight:900;text-align:center;text-decoration:none;animation:hs-beat 2s ease-in-out infinite}
 @keyframes hs-hop{45%{transform:translateY(-8%) scale(.97,1.03)}}
-@keyframes hs-pop{from{opacity:0;scale:.8}}
 @keyframes hs-beat{0%,40%,100%{scale:1}10%{scale:1.06}20%{scale:1}30%{scale:1.04}}
-@media (prefers-reduced-motion:reduce){.hs-a img,.hs-say,a.hs-go{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.hs-a img,a.hs-go{animation:none!important}}
 html body{background:#fff8ec}
 html body main{max-width:520px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){.hs{aspect-ratio:2/1}}
@@ -44,15 +41,15 @@ html body .tools a{display:flex;align-items:center;gap:12px;background:#fff;bord
 <script src="assets/core.js"></script>
 <script>
 CG.nav();
-// 角色輪流說話；點角色可以插話
+// 角色輪流說一輪就停；點角色可以再聽
 const TALK = [['girl','阿嬤要出院了，怎麼辦？'],['ama','我要回家啦！'],['girl','晚上誰來顧？'],['cat','喵～錢撐得住嗎？'],['ama','免啦，我好得很！'],['girl','點下面，一起想辦法！']];
 let ti = 0, timer;
 const speak = i => {
   ti = i % TALK.length;
   const [who, line] = TALK[ti], say = document.getElementById('say');
   document.querySelectorAll('.hs-a').forEach(a => a.classList.toggle('talk', a.dataset.w === who));
-  say.textContent = line; say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop');
-  clearTimeout(timer); timer = setTimeout(() => speak(ti + 1), 2600);
+  say.textContent = line;
+  clearTimeout(timer); if (ti < TALK.length - 1) timer = setTimeout(() => speak(ti + 1), 2600);
 };
 document.querySelectorAll('.hs-a').forEach(a => a.addEventListener('click', () => {
   let i = ti + 1; while (TALK[i % TALK.length][0] !== a.dataset.w) i++; speak(i);

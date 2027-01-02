@@ -115,6 +115,12 @@ button.beat:after{content:"";position:absolute;inset:-3px;border:5px solid #ff6b
 .quake{animation:quake .35s}.quake-big{animation:quake .6s 2}
 @keyframes quake{20%{translate:-8px 3px}40%{translate:7px -3px}60%{translate:-5px 2px}80%{translate:4px -1px}}
 .own{width:100%;font:inherit;font-size:16px;text-overflow:ellipsis;padding:10px;border:2px dashed var(--ink);border-radius:12px;background:#fff}
+/* 精簡動畫：只留「要按的按鈕」和「做完的回饋」；角色動兩下就停 */
+.actor,.actor img,.say,.step,.sit,.mod,.combo,.result .art,.line .now b,.quake,button.beat:after{animation:none}
+.actor.shake img,.actor.jump img,.actor.trudge img,.actor.droop img,.actor.fall img,.actor.walk{animation-iteration-count:2}
+.event{animation-delay:0s!important}
+.quake-big{animation-iteration-count:1}
+button.beat{animation-duration:2s}button.beat:after{display:none}
 </style></head>
 <body><nav class="cg-nav" aria-label="工具"><a href="index.html">首頁</a><a href="play.html" aria-current="page">CareGap</a><a href="stress.html">財務試算</a><a href="kit.html">資源包</a><button type="button" id="buzz" aria-pressed="true" aria-label="震動開關">📳 開</button></nav><main id="app"></main><div class="dock" id="dock" hidden></div>
 <script>
@@ -498,6 +504,48 @@ function sheet(){
  $('#nm').value=G.name||'';$('#nm').oninput=e=>G.name=e.target.value;
  $('#print').onclick=()=>print();$('#back').onclick=end;
 }
+// 分享結果：把重點畫成一張圖（一頁），給家人看
+function shareImage(){
+ const W=1080,P=64,ops=[],cv=document.createElement('canvas'),x=cv.getContext('2d');
+ const plain=v=>String(v).replace(/<[^>]*>/g,'');
+ const font=(s,b)=>`${b?900:500} ${s}px -apple-system,"PingFang TC","Noto Sans TC",sans-serif`;
+ let y=P;
+ const text=(v,s=34,b=false,color='#14213d',gap=8,indent=0)=>{
+  x.font=font(s,b);let line='';const lines=[];
+  for(const ch of plain(v)){if(x.measureText(line+ch).width>W-P*2-indent&&line){lines.push(line);line=ch}else line+=ch}
+  lines.push(line);
+  for(const l of lines){const at=y;ops.push(()=>{x.font=font(s,b);x.fillStyle=color;x.fillText(l,P+indent,at)});y+=s*1.4}
+  y+=gap;
+ };
+ const head=v=>{y+=18;const at=y;ops.push(()=>{x.fillStyle='#14213d';x.fillRect(P,at,W-P*2,4)});y+=26;text(v,40,true)};
+ const todo=ITEMS.map(a=>item(a[0])).filter(c=>!G.bag.includes(c.id));
+ text('CareGap 家庭長照財務壓力測試',34,true,'#0f6473');
+ text(`${G.c.n}・${G.over?'這次撐不住了':'這次撐過了'}`,60,true);
+ const top=y;
+ [['存款',wan(G.m)],['體力',G.s],['心力',G.h]].forEach(([n,v],k)=>{const w=(W-P*2-32)/3,l=P+k*(w+16);
+  ops.push(()=>{x.fillStyle='#fff';x.fillRect(l,top,w,150);x.strokeStyle='#14213d';x.lineWidth=4;x.strokeRect(l,top,w,150);x.textAlign='center';x.fillStyle='#14213d';x.font=font(32);x.fillText(n,l+w/2,top+18);x.font=font(56,true);x.fillText(String(v),l+w/2,top+68);x.textAlign='left'})});
+ y+=166;
+ head('回家前還沒做的事');todo.forEach(c=>{text(`□ ${c.n}`,36,true,'#14213d',0);text(c.how,30,false,'#47536b',10,44)});
+ head('看到這些要快做');G.c.signs.forEach(v=>text(`・${v}`,32,false,'#14213d',4));
+ if(G.own.length){head('想問護理師');G.own.slice(0,4).forEach(v=>text(`□ ${v}`,32,false,'#14213d',4));if(G.own.length>4)text(`還有 ${G.own.length-4} 件，請看衛教單`,28)}
+ head('求助電話');text('緊急 119　長照 1966　社福 1957',36,true);text('照顧者專線 0800-507-272',36,true);
+ y+=12;text('故事和金額是假設的，內容尚未經專業審核。caregap-team28.github.io',24,false,'#47536b');
+ cv.width=W;cv.height=Math.ceil(y+P/2);x.fillStyle='#fff8ec';x.fillRect(0,0,W,cv.height);x.textBaseline='top';ops.forEach(f=>f());
+ return cv;
+}
+async function shareCard(){
+ const cv=shareImage(),blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+ const file=new File([blob],'CareGap結果.png',{type:'image/png'});
+ const canShare=!!navigator.canShare?.({files:[file]})&&matchMedia('(pointer:coarse)').matches;
+ screen(`<h1>分享結果</h1><p class="note">分享前看一下，有沒有不想給別人看的內容。</p><img id="shareImg" src="${cv.toDataURL('image/png')}" alt="這次結果的一頁摘要：還沒做的事、警訊和求助電話" style="width:100%;border:2px solid var(--ink);border-radius:14px">
+ <button class="go" id="send">${canShare?'📤 傳給家人':'⬇️ 下載圖片'}</button><button id="back">← 回結果</button>`);
+ $('#back').onclick=end;
+ $('#send').onclick=async e=>{
+  if(canShare){try{await navigator.share({files:[file]})}catch{}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  e.target.textContent='✅ 已下載';
+ };
+}
 function end(){
  const all=ITEMS.map(x=>item(x[0])),missed=c=>!G.bag.includes(c.id),first=all.filter(missed);
  const bad=G.log.flatMap(l=>l.rows||[]).filter(r=>!r.ok||r.mix).length;
@@ -513,13 +561,10 @@ function end(){
  ${G.good.length?`<details><summary>遇到的好事（${G.good.length} 件）</summary>${G.good.map(g=>`<p>${g[0]} ${g[1]}</p>`).join('')}</details>`:''}
  <details><summary>我做過的事</summary>${G.log.map((l,n)=>`<p><b>${WHEN[n]}</b><br>${l.rows?l.rows.map(r=>`${mark(r)} ${r.e} ${r.t} → ${r.did}`).join('<br>'):l.t}</p>`).join('')}</details>
  <details><summary>全部清單</summary>${all.map(row).join('')}</details></div>
- ${G.own.length?'<button class="go" id="export">📤 匯出想問護理師的事</button>':''}<button class="go" id="paper">📄 衛教單（可列印）</button><button id="copy">📋 複製清單</button><button id="same">🔁 再玩一次</button><button id="other">👥 換一個病</button>
+ ${G.own.length?'<button class="go" id="export">📤 匯出想問護理師的事</button>':''}<button class="go" id="paper">📄 衛教單（可列印）</button><button class="go" id="share">📤 分享結果</button><button id="same">🔁 再玩一次</button><button id="other">👥 換一個病</button>
  <a class="btn" href="stress.html">💰 財務試算</a>
  <p class="note">緊急打 119・長照 1966・照顧者專線 0800-507-272。不懂就問醫生護理師。</p>`);
- $('#copy').onclick=async e=>{
-  const text=[`${G.c.n}照顧清單`,...all.map(c=>`□ ${c.n}：${c.how}`),'【看到這些要快做】',...G.c.signs,...(G.own.length?['【我家也有的情況，想問護理師】',...G.own.map(v=>`□ ${v}\n  → ${advise(v).text}`)]:[])].join('\n');
-  try{await navigator.clipboard.writeText(text);e.target.textContent='✅ 已複製'}catch{e.target.textContent='無法複製，請改用列印'}
- };
+ $('#share').onclick=shareCard;
  $('#paper').onclick=sheet;
  if(G.own.length)$('#export').onclick=async e=>{
   const text=[`我家也有的情況，想問護理師（${G.c.n}照顧）`,...G.own.map(v=>`□ ${v}\n  → ${advise(v).text}`)].join('\n');
@@ -533,7 +578,7 @@ function end(){
  $('#other').onclick=home;
 }
 // 玩到一半點選單會清掉進度，先問一次
-document.querySelector('.cg-nav').onclick=e=>{if(e.target.closest('a')&&G?.log.length&&!$('#paper')&&!$('.sheet')&&!confirm('離開會清掉這一局，確定嗎？'))e.preventDefault()};
+document.querySelector('.cg-nav').onclick=e=>{if(e.target.closest('a')&&G?.log.length&&!$('#paper')&&!$('.sheet')&&!$('#shareImg')&&!confirm('離開會清掉這一局，確定嗎？'))e.preventDefault()};
 $('#buzz').onclick=e=>{mute=!mute;e.target.textContent=mute?'📴 關':'📳 開';e.target.setAttribute('aria-pressed',!mute);buzz('ok')};
 // 從首頁「點擊進入」來的，直接選個案
 location.hash==='#go'?home():start();
