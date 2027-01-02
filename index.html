@@ -1,7 +1,24 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>家庭長照財務壓力測試｜CareGap</title><link rel="stylesheet" href="assets/app.css"></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>家庭長照財務壓力測試｜CareGap</title><link rel="stylesheet" href="assets/app.css"><style>
+.hs{position:relative;aspect-ratio:4/3;margin:10px 0;overflow:hidden;border:2px solid #14213d;border-radius:22px;background:linear-gradient(#f6dcb4 0 58%,#a9bfa4 58% 74%,#d8a673 74%)}
+html body .hs-a{position:absolute;bottom:4%;translate:-50% 0;width:auto;min-height:0;margin:0;padding:0;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;cursor:pointer}
+.hs-a img{display:block;height:100%;width:auto;transform-origin:50% 100%;animation:hs-breathe 2.4s ease-in-out infinite}
+.hs-a.talk img{animation:hs-hop .8s ease-in-out infinite}
+.hs-say{position:absolute;z-index:1;top:8px;left:50%;translate:-50% 0;margin:0;width:max-content;max-width:92%;box-sizing:border-box;background:#fff;color:#14213d;border:2px solid #14213d;border-radius:16px;padding:4px 14px;font-size:18px;font-weight:800;text-align:center}
+.hs-say.pop{animation:hs-pop .35s}
+html body a.hs-go{display:block;margin:16px 6px;padding:20px 10px;border-radius:999px;border:3px solid #14213d;background:#ff6b3d;color:#14213d;font-size:32px;font-weight:900;text-align:center;text-decoration:none;animation:hs-beat 1.2s ease-in-out infinite}
+@keyframes hs-breathe{50%{transform:scale(1.02,.97)}}
+@keyframes hs-hop{45%{transform:translateY(-8%) scale(.97,1.03)}}
+@keyframes hs-pop{from{opacity:0;scale:.8}}
+@keyframes hs-beat{0%,40%,100%{scale:1}10%{scale:1.06}20%{scale:1}30%{scale:1.04}}
+@media (prefers-reduced-motion:reduce){.hs-a img,.hs-say,a.hs-go{animation:none!important}}
+</style></head>
 <body><main>
-<figure class="story"><img src="assets/story/home.jpg" alt="清晨的陽台：阿嬤扶著助行器澆花，女兒端著杯子，橘貓伸懶腰" width="1200" height="800"></figure>
+<div class="hs" id="hs"><p class="hs-say" id="say" aria-live="off">阿嬤要出院了，怎麼辦？</p>
+<button type="button" class="hs-a talk" data-w="girl" style="left:20%;height:68%" aria-label="點女兒聽她說話"><img src="assets/chars/girl_stand.png" alt="女兒"></button>
+<button type="button" class="hs-a" data-w="ama" style="left:53%;height:64%" aria-label="點阿嬤聽阿嬤說話"><img src="assets/chars/ama_shout.png" alt="阿嬤"></button>
+<button type="button" class="hs-a" data-w="cat" style="left:83%;height:33%" aria-label="點橘貓聽牠說話"><img src="assets/chars/cat_sit.png" alt="橘貓"></button></div>
+<a class="hs-go" href="play.html">👉 點擊進入</a>
 <div class="card" id="pac"><h2>我家適用嗎？</h2><p>給急性後期照護（PAC）的家庭，共六類。</p><label for="dx">這次住院的原因</label><select id="dx"><option value="">請選擇</option></select><div id="pacOut" aria-live="polite"></div></div>
 <div class="bento">
 <a class="card wide main" href="play.html"><img src="assets/art/icon-story.svg" alt=""><b>1　CareGap</b><span>選個案闖關，2 分鐘拿到行動清單</span></a>
@@ -13,6 +30,20 @@
 <script src="assets/core.js"></script>
 <script>
 CG.nav();
+// 角色輪流說話；點角色可以插話
+const TALK = [['girl','阿嬤要出院了，怎麼辦？'],['ama','我要回家啦！'],['girl','晚上誰來顧？'],['cat','喵～錢撐得住嗎？'],['ama','免啦，我好得很！'],['girl','點下面，一起想辦法！']];
+let ti = 0, timer;
+const speak = i => {
+  ti = i % TALK.length;
+  const [who, line] = TALK[ti], say = document.getElementById('say');
+  document.querySelectorAll('.hs-a').forEach(a => a.classList.toggle('talk', a.dataset.w === who));
+  say.textContent = line; say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop');
+  clearTimeout(timer); timer = setTimeout(() => speak(ti + 1), 2600);
+};
+document.querySelectorAll('.hs-a').forEach(a => a.addEventListener('click', () => {
+  let i = ti + 1; while (TALK[i % TALK.length][0] !== a.dataset.w) i++; speak(i);
+}));
+speak(0);
 const dx = document.getElementById('dx');
 dx.insertAdjacentHTML('beforeend', CG.PAC.map(p => `<option value="${p.id}">${p.name}</option>`).join('') + '<option value="other">以上都不是</option>');
 dx.addEventListener('change', () => {
