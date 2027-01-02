@@ -129,84 +129,86 @@ button.beat{animation-duration:2s}button.beat:after{display:none}
 .sit[hidden]{display:none}
 .more summary{font-size:16px;text-align:center}.more .chips{justify-content:center}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row3>*{margin:6px 0!important;padding:10px 2px!important;font-size:15px!important}
+.opt span:empty,.step span:empty,.sit h3 span:empty,.grid span:empty,.big:empty{display:none}
+.grid button{min-height:60px}
 </style></head>
-<body><nav class="cg-nav" aria-label="工具"><a href="index.html">首頁</a><a href="play.html" aria-current="page">CareGap</a><a href="stress.html">財務試算</a><a href="kit.html">資源包</a><button type="button" id="buzz" aria-pressed="true" aria-label="震動開關">📳 開</button></nav><main id="app"></main><div class="dock" id="dock" hidden></div>
+<body><nav class="cg-nav" aria-label="工具"><a href="index.html">首頁</a><a href="play.html" aria-current="page">CareGap</a><a href="stress.html">財務試算</a><a href="kit.html">資源包</a><button type="button" id="buzz" aria-pressed="true" aria-label="震動開關">震動開</button></nav><main id="app"></main><div class="dock" id="dock" hidden></div>
 <script>
 // 金額單位：萬元。個案、花費與結果都是遊戲假設，照護內容待護理師／個管師確認
 const WHEN=['出院前','第 1 週','第 1 個月','第 2–6 個月','第 7–12 個月'];
 const o=(i,b,m,s,h,r,bad)=>({i,b,m,s,h,r,bad});
 const CASES=[
-{id:'stroke',i:'🧠',n:'中風',who:'阿嬤中風了',now:'右手右腳沒力，喝水會嗆到',
- teach:['🥄','學餵飯'],signs:['嘴歪、手沒力、話說不清：打 119','常嗆到、發燒：看醫生'],
- week:[{t:'喝湯嗆到了',e:'🥣',opts:[o('📞','問護理師怎麼煮',-.1,-5,-5,'湯變稠，好吞多了'),o('🥤','用吸管喝',0,0,-10,'水衝太快，又嗆到',1),o('⏳','過幾天再看',-1.5,-15,-20,'嗆到肺，發燒住院',1)]}],
- month:{t:'每週要去醫院練身體',e:'🦽',opts:[o('🚐','叫長照車',-.3,-5,0,'車子準時來接'),o('🚕','自己叫車',-1.2,5,3,'車錢花很多'),o('🛋️','不去了',0,-10,-15,'手腳更沒力',1)]}},
-{id:'hip',i:'🦴',n:'髖部骨折',who:'阿嬤跌倒，骨頭斷了',now:'開刀後，怕站起來',
- teach:['🧍','學扶阿嬤'],signs:['又跌倒、痛到站不起來：打 119','小腿又腫又痛：看醫生'],
- week:[{t:'阿嬤半夜自己上廁所',e:'🌙',opts:[o('🪑','床邊放便盆椅',-.3,-5,0,'不用走很遠'),o('👂','我不睡，聽著',0,-30,-15,'好幾天沒睡，好累',1),o('🚪','叫阿嬤忍一忍',-1,-10,-20,'阿嬤又滑倒',1)]}],
- month:{t:'阿嬤怕痛，不想走',e:'🚶',opts:[o('🧑‍⚕️','請老師來家裡教',-.4,0,5,'慢慢練，敢走了'),o('🪑','讓她一直坐',0,-20,-10,'腳沒力，更難扶',1),o('😤','逼她走',0,-10,-25,'兩個人都哭了',1)]}},
-{id:'hf',i:'❤️',n:'心臟衰竭',who:'阿嬤心臟不好',now:'走一下就喘，腳會腫',
- teach:['⚖️','學量體重'],signs:['喘到躺不下：打 119','幾天就變重、腳腫：打給醫院'],
- week:[{t:'鄰居送來一鍋滷肉',e:'🍲',opts:[o('📏','吃一小口',0,0,-5,'吃到了，沒吃太鹹'),o('😋','難得嘛，吃個飽',-1.2,-15,-20,'太鹹了，喘到去急診',1),o('🚫','全部丟掉',0,0,-15,'阿嬤生氣不吃',1)]}],
- month:{t:'三天重了 2 公斤',e:'⚖️',opts:[o('📞','打給醫院護理師',-.1,-5,0,'早點改藥，沒住院'),o('💧','不准喝水',-1,-10,-15,'頭暈，去醫院',1),o('🤷','變胖很好啊',-1.8,-20,-25,'是身體積水，住院了',1)]}},
-{id:'frail',i:'🍚',n:'衰弱高齡',who:'阿嬤很老，生病後很虛',now:'吃很少，一直睡',
- teach:['🍲','學煮軟的飯'],signs:['叫不醒、亂說話：打 119','吃不下、一直變瘦：看醫生'],
- week:[{t:'阿嬤只吃兩口飯',e:'🍚',opts:[o('🥣','多吃幾次，加蛋和豆',-.2,-10,0,'慢慢吃回來了'),o('💊','買很貴的營養品',-1.5,0,-10,'花很多錢，她不喝',1),o('⏳','餓了自然會吃',-1,-10,-20,'更沒力，回醫院',1)]}],
- month:{t:'半夜認不出人',e:'🌀',opts:[o('🏥','馬上看醫生',-.3,-10,-5,'是生病了，早點治好'),o('🙏','先去收驚',-.5,-10,-20,'拖太久，更嚴重',1),o('😴','睡飽就好',-1.5,-15,-25,'隔天去急診',1)]}},
-{id:'neuro',i:'⚡',n:'神經損傷',who:'阿嬤車禍，傷到背',now:'腳不能動，要人幫忙翻身',
- teach:['🔄','學翻身'],signs:['頭很痛、叫不太醒：打 119','皮膚紅紅不消：找護理師'],
- week:[{t:'屁股皮膚紅紅的',e:'🔴',opts:[o('🔄','翻身，問護理師',-.2,-15,0,'紅印不見了'),o('🧴','擦藥用力按',-.8,-5,-15,'皮破了',1),o('⏳','過幾天再看',-2,-20,-20,'傷口變深，要治療',1)]}],
- month:{t:'輪椅出不了家門',e:'🦽',opts:[o('📋','問政府能不能幫忙裝',-.6,-5,0,'裝了斜坡，出得去了'),o('💪','家人用背的',0,-35,-10,'你的腰扭傷了',1),o('🏠','乾脆不出門',-.3,0,-25,'阿嬤不說話了',1)]}},
-{id:'burn',i:'🔥',n:'燒燙傷',who:'阿嬤被熱油燙傷',now:'傷口要換藥，手伸不直',
- teach:['🩹','學換藥'],signs:['傷口紅腫、流膿、發燒：看醫生','很喘、叫不太醒：打 119'],
- week:[{t:'傷口好癢，一直抓',e:'😣',opts:[o('📞','問護理師',-.2,-5,0,'擦藥膏，睡得著了'),o('🌿','敷草藥',-1.5,-10,-20,'傷口發炎了',1),o('✋','抓一下沒關係',-1,-10,-15,'抓破了',1)]}],
- month:{t:'阿嬤不想穿緊身衣',e:'🥵',opts:[o('🗓️','分幾次穿',0,-10,-5,'疤比較平'),o('🗄️','收起來',-1.2,-5,-15,'手更伸不直',1),o('😠','每天吵架',0,-10,-25,'大家都好累',1)]}}
+{id:'stroke',i:'',n:'中風',who:'阿嬤中風了',now:'右手右腳沒力，喝水會嗆到',
+ teach:['','學餵飯'],signs:['嘴歪、手沒力、話說不清：打 119','常嗆到、發燒：看醫生'],
+ week:[{t:'喝湯嗆到了',e:'',opts:[o('','問護理師怎麼煮',-.1,-5,-5,'湯變稠，好吞多了'),o('','用吸管喝',0,0,-10,'水衝太快，又嗆到',1),o('','過幾天再看',-1.5,-15,-20,'嗆到肺，發燒住院',1)]}],
+ month:{t:'每週要去醫院練身體',e:'',opts:[o('','叫長照車',-.3,-5,0,'車子準時來接'),o('','自己叫車',-1.2,5,3,'車錢花很多'),o('','不去了',0,-10,-15,'手腳更沒力',1)]}},
+{id:'hip',i:'',n:'髖部骨折',who:'阿嬤跌倒，骨頭斷了',now:'開刀後，怕站起來',
+ teach:['','學扶阿嬤'],signs:['又跌倒、痛到站不起來：打 119','小腿又腫又痛：看醫生'],
+ week:[{t:'阿嬤半夜自己上廁所',e:'',opts:[o('','床邊放便盆椅',-.3,-5,0,'不用走很遠'),o('','我不睡，聽著',0,-30,-15,'好幾天沒睡，好累',1),o('','叫阿嬤忍一忍',-1,-10,-20,'阿嬤又滑倒',1)]}],
+ month:{t:'阿嬤怕痛，不想走',e:'',opts:[o('','請老師來家裡教',-.4,0,5,'慢慢練，敢走了'),o('','讓她一直坐',0,-20,-10,'腳沒力，更難扶',1),o('','逼她走',0,-10,-25,'兩個人都哭了',1)]}},
+{id:'hf',i:'',n:'心臟衰竭',who:'阿嬤心臟不好',now:'走一下就喘，腳會腫',
+ teach:['','學量體重'],signs:['喘到躺不下：打 119','幾天就變重、腳腫：打給醫院'],
+ week:[{t:'鄰居送來一鍋滷肉',e:'',opts:[o('','吃一小口',0,0,-5,'吃到了，沒吃太鹹'),o('','難得嘛，吃個飽',-1.2,-15,-20,'太鹹了，喘到去急診',1),o('','全部丟掉',0,0,-15,'阿嬤生氣不吃',1)]}],
+ month:{t:'三天重了 2 公斤',e:'',opts:[o('','打給醫院護理師',-.1,-5,0,'早點改藥，沒住院'),o('','不准喝水',-1,-10,-15,'頭暈，去醫院',1),o('','變胖很好啊',-1.8,-20,-25,'是身體積水，住院了',1)]}},
+{id:'frail',i:'',n:'衰弱高齡',who:'阿嬤很老，生病後很虛',now:'吃很少，一直睡',
+ teach:['','學煮軟的飯'],signs:['叫不醒、亂說話：打 119','吃不下、一直變瘦：看醫生'],
+ week:[{t:'阿嬤只吃兩口飯',e:'',opts:[o('','多吃幾次，加蛋和豆',-.2,-10,0,'慢慢吃回來了'),o('','買很貴的營養品',-1.5,0,-10,'花很多錢，她不喝',1),o('','餓了自然會吃',-1,-10,-20,'更沒力，回醫院',1)]}],
+ month:{t:'半夜認不出人',e:'',opts:[o('','馬上看醫生',-.3,-10,-5,'是生病了，早點治好'),o('','先去收驚',-.5,-10,-20,'拖太久，更嚴重',1),o('','睡飽就好',-1.5,-15,-25,'隔天去急診',1)]}},
+{id:'neuro',i:'',n:'神經損傷',who:'阿嬤車禍，傷到背',now:'腳不能動，要人幫忙翻身',
+ teach:['','學翻身'],signs:['頭很痛、叫不太醒：打 119','皮膚紅紅不消：找護理師'],
+ week:[{t:'屁股皮膚紅紅的',e:'',opts:[o('','翻身，問護理師',-.2,-15,0,'紅印不見了'),o('','擦藥用力按',-.8,-5,-15,'皮破了',1),o('','過幾天再看',-2,-20,-20,'傷口變深，要治療',1)]}],
+ month:{t:'輪椅出不了家門',e:'',opts:[o('','問政府能不能幫忙裝',-.6,-5,0,'裝了斜坡，出得去了'),o('','家人用背的',0,-35,-10,'你的腰扭傷了',1),o('','乾脆不出門',-.3,0,-25,'阿嬤不說話了',1)]}},
+{id:'burn',i:'',n:'燒燙傷',who:'阿嬤被熱油燙傷',now:'傷口要換藥，手伸不直',
+ teach:['','學換藥'],signs:['傷口紅腫、流膿、發燒：看醫生','很喘、叫不太醒：打 119'],
+ week:[{t:'傷口好癢，一直抓',e:'',opts:[o('','問護理師',-.2,-5,0,'擦藥膏，睡得著了'),o('','敷草藥',-1.5,-10,-20,'傷口發炎了',1),o('','抓一下沒關係',-1,-10,-15,'抓破了',1)]}],
+ month:{t:'阿嬤不想穿緊身衣',e:'',opts:[o('','分幾次穿',0,-10,-5,'疤比較平'),o('','收起來',-1.2,-5,-15,'手更伸不直',1),o('','每天吵架',0,-10,-25,'大家都好累',1)]}}
 ];
-const ITEMS=[['ltc','📋','申請長照','住院時就問護理師'],['home','🛁','裝扶手','裝之前先問長照人員'],['teach','','','請護理師教你一次'],['paper','🧾','開診斷書','出院前向醫院拿'],['shift','🗓️','排誰來顧','講好誰顧、誰出錢'],['leave','🏢','問公司請假','一年 7 天，通常沒薪水']];
+const ITEMS=[['ltc','','申請長照','住院時就問護理師'],['home','','裝扶手','裝之前先問長照人員'],['teach','','','請護理師教你一次'],['paper','','開診斷書','出院前向醫院拿'],['shift','','排誰來顧','講好誰顧、誰出錢'],['leave','','問公司請假','一年 7 天，通常沒薪水']];
 // 同一時間有好幾條線：長輩身體、你自己、錢與文件、家與工作
 // 情境方向參考公開報導與照顧者團體資料，人物與金額為虛構
-const LANES=[['body','🛏️','長輩'],['self','🫵','你'],['money','💰','存款'],['family','👪','家工']];
+const LANES=[['body','','長輩'],['self','','你'],['money','','存款'],['family','','家工']];
 const E=(l,e,t,miss,opts,when,why)=>({l,e,t,miss,opts,when,why});
 // not／only：不適用、只適用的個案（腳不能動就不該出現走路、自己站的情節）
 const fits=e=>!e.not?.includes(G.c.id)&&(!e.only||e.only.includes(G.c.id));
 const walk=e=>({...e,not:['neuro']}),bed=e=>({...e,only:['neuro']});
 const EV=[
- E('self','😵','好幾天睡很少','頭昏，差點跌倒',[o('🤝','請人代班',-.3,15,10,'好好睡一覺'),o('👪','請兄弟姊妹幫一晚',0,15,-12,'有人換班'),o('🗓️','白天補睡',0,8,-8,'補回一點'),o('☕','喝咖啡撐',-.1,-20,-10,'更累了',1)]),
- E('self','😶','好想哭，好久沒見朋友','心情很差，什麼都不想做',[o('☎️','打電話聊聊',0,-3,6,'有人懂你'),o('🏥','看心理醫生',-.2,-8,30,'醫生幫你'),o('☕','找朋友聊',-.2,8,15,'輕鬆一下'),o('🤐','忍著',0,0,-15,'心更難過',1)]),
- E('self','💭','想辭掉工作','突然辭職，沒薪水了',[o('🏢','先問能不能請假',-.3,10,5,'工作還在。但照顧假通常沒薪水'),o('📊','算錢夠用多久',0,-8,15,'想清楚了'),o('☎️','找人商量',0,-3,6,'慢慢想'),o('✍️','明天就辭職',-3,10,-10,'沒薪水了',1)]),
- E('money','📄','好多表要填','太晚交，幫忙晚到',[o('🧑‍💼','請護理師幫忙列出來',0,-8,10,'一次辦好'),o('👪','請家人分著辦',0,-3,-8,'有人幫忙'),o('📅','自己跑一趟',.2,-15,-5,'當天送件，補助早下來')]),
- E('money','🧻','尿布錢越來越多','月底錢不夠',[o('📒','記下花多少',.1,-8,3,'知道錢花去哪'),o('🔎','問政府有沒有幫忙',.3,-15,3,'省到錢了'),o('📦','大家一起買',.2,-8,-5,'省一點'),o('💳','刷卡慢慢還',-.8,0,-10,'要多還很多錢',1)]),
- E('money','💸','突然要付 2 萬','先欠著，很緊張',[o('🧑‍💼','找社工或打 1957',-1,-5,8,'有人幫一些'),o('🧾','查保險能不能賠',-.8,-10,-3,'保險賠一些'),o('👪','請家人一起付',-1,0,-5,'少付一半'),o('🏦','跟地下錢莊借',-4,0,-20,'欠越來越多',1)]),
- E('family','🙄','家人說：有事再叫我','都是你在做',[o('📊','拿帳單一起分',.3,-10,-8,'說好誰做什麼'),o('📝','請他做一件事',0,8,-3,'他帶阿嬤看病'),o('😡','在群組罵人',0,0,-20,'沒人理你',1)]),
- E('family','🎒','小孩有事，阿嬤也要看病','兩邊都沒顧到',[o('🚐','請人陪阿嬤看病',-.5,8,0,'有人陪了'),o('👪','請家人接小孩',0,-8,-5,'小孩有人接'),o('🏢','請照顧假',-.3,-3,8,'請到假了，這天沒薪水'),o('🏃','自己跑兩邊',0,-25,-10,'累垮',1)]),
- E('family','⏳','幫忙的人兩週後才來','兩週沒人幫，好累',[o('📞','問長照人員怎麼辦',-.2,-5,3,'先有人幫一下'),o('💸','花錢請人幾天',-1.5,10,0,'這幾天有人顧'),o('🗓️','家人輪流兩週',0,-18,6,'撐過了')]),
- walk(E('body','😔','阿嬤不想練身體','越躺越沒力氣',[o('👂','問她為什麼',0,-8,8,'她說怕痛'),o('🧑‍⚕️','告訴老師',-.3,0,5,'老師換方法'),o('🎯','一天多走一步',0,0,2,'多走了幾步'),o('😤','罵阿嬤',0,0,-20,'她更不動',1)])),
- bed(E('body','😔','阿嬤不想做復健','關節越來越硬',[o('👂','問她為什麼',0,-8,8,'她說怕痛'),o('🧑‍⚕️','告訴治療師',-.3,0,5,'治療師換方法'),o('🤲','照治療師教的幫她活動',0,0,2,'關節比較不緊'),o('💪','用力硬拉',0,-5,-15,'拉痛了，她不肯做',1)])),
- E('body','💊','藥太多，阿嬤吃錯了','身體不舒服，去急診',[o('🗃️','用藥盒分好',-.1,0,3,'一看就知道'),o('🧑‍⚕️','請藥師看看',0,-8,10,'藥變少變清楚'),o('⏰','手機設鬧鐘提醒',0,0,-2,'提醒有用')]),
- E('family','🚪','回家了，沒人來幫','第一週就累倒',[o('☎️','現在打 1966',-.3,-5,0,'開始安排了'),o('💸','花錢請看護',-2.5,10,0,'有人幫，但很貴'),o('💪','都自己做',0,-30,-15,'累倒了',1)],'noltc','沒先找長照'),
- walk(E('body','🚿','阿嬤在浴室跌倒','傷更重了',[o('🏥','去看醫生',-.5,-10,5,'早點治好'),o('🛁','裝扶手',-1,-5,-5,'不容易再跌'),o('🩹','貼藥布',-2,-10,-15,'拖太久，更嚴重',1)],'nohome','沒裝扶手')),
- bed(E('body','🚿','抱阿嬤洗澡時滑了一下','兩個人都受傷',[o('🏥','去看醫生',-.5,-10,5,'早點治好'),o('🪑','裝扶手、用洗澡椅',-1,-5,-5,'移位比較穩'),o('💪','下次更用力抱',0,-25,-10,'你的腰受傷了',1)],'nohome','沒裝扶手')),
- E('self','🤒','你發燒了，沒人代替','撐到去急診',[o('🤝','請人代班',-.3,15,10,'有人代班'),o('👪','家人開會',0,5,-5,'有人幫了'),o('💊','吃藥硬撐',-.2,-20,-10,'病好得慢',1)],'noshift','沒排好誰照顧'),
- E('family','🏢','要看病，公司不讓請假','扣錢又被罵',[o('📄','請照顧假',-.2,0,5,'公司不能拒絕。但這天沒薪水'),o('🚕','花錢請人陪看病',-.6,8,0,'工作保住'),o('🔻','改做半天班',-2.5,10,-10,'錢少很多',1)],'noleave','沒先問請假'),
- E('money','🧾','保險少一張證明','錢沒拿到',[o('🏃','回醫院拿',.1,-12,-3,'拿到了，錢早下來'),o('📞','問能不能寄來',0,0,-5,'不用跑'),o('🤑','花錢找人代辦',-1.5,0,-15,'被收很多錢',1)],'nopaper','出院前沒拿證明')
+ E('self','','好幾天睡很少','頭昏，差點跌倒',[o('','請人代班',-.3,15,10,'好好睡一覺'),o('','請兄弟姊妹幫一晚',0,15,-12,'有人換班'),o('','白天補睡',0,8,-8,'補回一點'),o('','喝咖啡撐',-.1,-20,-10,'更累了',1)]),
+ E('self','','好想哭，好久沒見朋友','心情很差，什麼都不想做',[o('','打電話聊聊',0,-3,6,'有人懂你'),o('','看心理醫生',-.2,-8,30,'醫生幫你'),o('','找朋友聊',-.2,8,15,'輕鬆一下'),o('','忍著',0,0,-15,'心更難過',1)]),
+ E('self','','想辭掉工作','突然辭職，沒薪水了',[o('','先問能不能請假',-.3,10,5,'工作還在。但照顧假通常沒薪水'),o('','算錢夠用多久',0,-8,15,'想清楚了'),o('','找人商量',0,-3,6,'慢慢想'),o('','明天就辭職',-3,10,-10,'沒薪水了',1)]),
+ E('money','','好多表要填','太晚交，幫忙晚到',[o('','請護理師幫忙列出來',0,-8,10,'一次辦好'),o('','請家人分著辦',0,-3,-8,'有人幫忙'),o('','自己跑一趟',.2,-15,-5,'當天送件，補助早下來')]),
+ E('money','','尿布錢越來越多','月底錢不夠',[o('','記下花多少',.1,-8,3,'知道錢花去哪'),o('','問政府有沒有幫忙',.3,-15,3,'省到錢了'),o('','大家一起買',.2,-8,-5,'省一點'),o('','刷卡慢慢還',-.8,0,-10,'要多還很多錢',1)]),
+ E('money','','突然要付 2 萬','先欠著，很緊張',[o('','找社工或打 1957',-1,-5,8,'有人幫一些'),o('','查保險能不能賠',-.8,-10,-3,'保險賠一些'),o('','請家人一起付',-1,0,-5,'少付一半'),o('','跟地下錢莊借',-4,0,-20,'欠越來越多',1)]),
+ E('family','','家人說：有事再叫我','都是你在做',[o('','拿帳單一起分',.3,-10,-8,'說好誰做什麼'),o('','請他做一件事',0,8,-3,'他帶阿嬤看病'),o('','在群組罵人',0,0,-20,'沒人理你',1)]),
+ E('family','','小孩有事，阿嬤也要看病','兩邊都沒顧到',[o('','請人陪阿嬤看病',-.5,8,0,'有人陪了'),o('','請家人接小孩',0,-8,-5,'小孩有人接'),o('','請照顧假',-.3,-3,8,'請到假了，這天沒薪水'),o('','自己跑兩邊',0,-25,-10,'累垮',1)]),
+ E('family','','幫忙的人兩週後才來','兩週沒人幫，好累',[o('','問長照人員怎麼辦',-.2,-5,3,'先有人幫一下'),o('','花錢請人幾天',-1.5,10,0,'這幾天有人顧'),o('','家人輪流兩週',0,-18,6,'撐過了')]),
+ walk(E('body','','阿嬤不想練身體','越躺越沒力氣',[o('','問她為什麼',0,-8,8,'她說怕痛'),o('','告訴老師',-.3,0,5,'老師換方法'),o('','一天多走一步',0,0,2,'多走了幾步'),o('','罵阿嬤',0,0,-20,'她更不動',1)])),
+ bed(E('body','','阿嬤不想做復健','關節越來越硬',[o('','問她為什麼',0,-8,8,'她說怕痛'),o('','告訴治療師',-.3,0,5,'治療師換方法'),o('','照治療師教的幫她活動',0,0,2,'關節比較不緊'),o('','用力硬拉',0,-5,-15,'拉痛了，她不肯做',1)])),
+ E('body','','藥太多，阿嬤吃錯了','身體不舒服，去急診',[o('','用藥盒分好',-.1,0,3,'一看就知道'),o('','請藥師看看',0,-8,10,'藥變少變清楚'),o('','手機設鬧鐘提醒',0,0,-2,'提醒有用')]),
+ E('family','','回家了，沒人來幫','第一週就累倒',[o('','現在打 1966',-.3,-5,0,'開始安排了'),o('','花錢請看護',-2.5,10,0,'有人幫，但很貴'),o('','都自己做',0,-30,-15,'累倒了',1)],'noltc','沒先找長照'),
+ walk(E('body','','阿嬤在浴室跌倒','傷更重了',[o('','去看醫生',-.5,-10,5,'早點治好'),o('','裝扶手',-1,-5,-5,'不容易再跌'),o('','貼藥布',-2,-10,-15,'拖太久，更嚴重',1)],'nohome','沒裝扶手')),
+ bed(E('body','','抱阿嬤洗澡時滑了一下','兩個人都受傷',[o('','去看醫生',-.5,-10,5,'早點治好'),o('','裝扶手、用洗澡椅',-1,-5,-5,'移位比較穩'),o('','下次更用力抱',0,-25,-10,'你的腰受傷了',1)],'nohome','沒裝扶手')),
+ E('self','','你發燒了，沒人代替','撐到去急診',[o('','請人代班',-.3,15,10,'有人代班'),o('','家人開會',0,5,-5,'有人幫了'),o('','吃藥硬撐',-.2,-20,-10,'病好得慢',1)],'noshift','沒排好誰照顧'),
+ E('family','','要看病，公司不讓請假','扣錢又被罵',[o('','請照顧假',-.2,0,5,'公司不能拒絕。但這天沒薪水'),o('','花錢請人陪看病',-.6,8,0,'工作保住'),o('','改做半天班',-2.5,10,-10,'錢少很多',1)],'noleave','沒先問請假'),
+ E('money','','保險少一張證明','錢沒拿到',[o('','回醫院拿',.1,-12,-3,'拿到了，錢早下來'),o('','問能不能寄來',0,0,-5,'不用跑'),o('','花錢找人代辦',-1.5,0,-15,'被收很多錢',1)],'nopaper','出院前沒拿證明')
 ];
 // 個案專屬事件：沒做任何有用的事，就會惡化
 const caseEvent=x=>E('body',x.e,x.t,'沒有做，變更糟了',x.opts);
 // 好事卡：讓錢、體力、心力回升。need 表示出院前有做那件準備才會遇到
 const GOOD=[
- ['🍱','鄰居送晚餐來',0,10,5],
- ['💪','阿嬤自己走了幾步',0,0,15],
- ['🥰','阿嬤跟你說謝謝',0,0,20],
- ['😴','阿嬤一覺到天亮，你也是',0,20,5],
- ['☕','朋友來陪你聊天',0,0,15],
- ['🧧','姊姊匯錢來幫忙',1,0,10],
- ['💼','公司發獎金',1.5,0,5],
- ['🧻','親戚送來一箱尿布',.3,0,5],
- ['🛡️','保險賠的錢下來了',2,0,10,'paper'],
- ['🧑‍⚕️','長照人員來幫阿嬤洗澡',0,20,10,'ltc'],
- ['👪','家人照排班來換手',0,25,10,'shift'],
- ['🚿','扶手很好用，阿嬤站得穩',0,10,10,'home'],
- ['🌟','照你學的做，阿嬤進步了',0,5,15,'teach'],
- ['🏢','主管說：有事可以早走',0,5,10,'leave']
+ ['','鄰居送晚餐來',0,10,5],
+ ['','阿嬤自己走了幾步',0,0,15],
+ ['','阿嬤跟你說謝謝',0,0,20],
+ ['','阿嬤一覺到天亮，你也是',0,20,5],
+ ['','朋友來陪你聊天',0,0,15],
+ ['','姊姊匯錢來幫忙',1,0,10],
+ ['','公司發獎金',1.5,0,5],
+ ['','親戚送來一箱尿布',.3,0,5],
+ ['','保險賠的錢下來了',2,0,10,'paper'],
+ ['','長照人員來幫阿嬤洗澡',0,20,10,'ltc'],
+ ['','家人照排班來換手',0,25,10,'shift'],
+ ['','扶手很好用，阿嬤站得穩',0,10,10,'home'],
+ ['','照你學的做，阿嬤進步了',0,5,15,'teach'],
+ ['','主管說：有事可以早走',0,5,10,'leave']
 ];
 // 每一站約 7 成機率遇到一件；有做的準備比較容易抽到
 function luck(){
@@ -238,43 +240,43 @@ function advise(v){
  const hit=TIPS.filter(([re])=>re.test(v)).slice(0,2).map(x=>x[1]);
  return {red:false,text:hit.length?hit.join('；'):'記下來了，回診時拿給護理師看'};
 }
-const tipBox=v=>{if(!v)return '';const a=advise(v);return `<div class="tip${a.red?' red':''}">${a.red?'🚨':'💡'} ${a.text}</div>`};
+const tipBox=v=>{if(!v)return '';const a=advise(v);return `<div class="tip${a.red?' red':''}">${a.red?'':''} ${a.text}</div>`};
 // 任一項歸零就結束；體力或心力 30 以下時提醒照顧者資源
 const LOW=30;
-const dead=()=>[[G.m,'💰 存款'],[G.s,'💪 體力'],[G.h,'🧠 心力']].filter(([v])=>v<=0.001).map(x=>x[1]);
+const dead=()=>[[G.m,'存款'],[G.s,'體力'],[G.h,'心力']].filter(([v])=>v<=0.001).map(x=>x[1]);
 const tel=n=>`<a href="tel:${n.replace(/-/g,'')}">${n}</a>`;
-const care=()=>G.s>LOW&&G.h>LOW?'':`<div class="care" role="alert"><h2>🆘 你快撐不住了</h2>
+const care=()=>G.s>LOW&&G.h>LOW?'':`<div class="care" role="alert"><h2>你快撐不住了</h2>
  <p>${G.s<=LOW?'體力':''}${G.s<=LOW&&G.h<=LOW?'和':''}${G.h<=LOW?'心力':''}很低了。照顧的人也需要幫忙。</p>
- <p>🤝 請人代班休息：打 ${tel('1966')}</p>
- <p>☎️ 照顧者專線：${tel('0800-507-272')}（平日 9–18）</p>
- ${G.h<=LOW?`<p>🫂 心情很差、晚上也能打：${tel('1925')}（24 小時）</p>`:''}</div>`;
+ <p>請人代班休息：打 ${tel('1966')}</p>
+ <p>照顧者專線：${tel('0800-507-272')}（平日 9–18）</p>
+ ${G.h<=LOW?`<p>心情很差、晚上也能打：${tel('1925')}（24 小時）</p>`:''}</div>`;
 // 事件配圖：沿用原創插圖；沒有合適的就只顯示圖示
 const ART=[[/喝湯|兩口飯|滷肉/,'eat'],[/公斤/,'weigh'],[/皮膚/,'turn'],[/傷口|緊身衣/,'skin'],[/藥太多/,'pills'],[/沒人來幫|幫忙的人/,'absent'],[/認不出|半夜|睡/,'night'],[/浴室|跌倒|洗澡/,'bath'],[/手足|家人說/,'family'],[/輪椅|樓/,'stairs'],[/練身體|做復健|不想走|去醫院練/,'rehab'],[/公司|辭掉|看病/,'day'],[/好想哭|發燒了/,'tired'],[/錢|付|填|證明/,'bills']];
 // 角色舞台：[角色, 水平位置%, 高度%, 動作]。依事件標題挑一組
 const STAGES=[
- [/喝湯|兩口飯/,['ama_shout',34,78,'shake'],['girl_stand',72,84],'咳咳！吞不下去…','🥣'],
- [/滷肉/,['ama_shout',32,78,'jump'],['cat_sit',70,46,'jump'],'好香！吃一口就好？','🍲'],
- [/公斤/,['ama_angry',34,80,'shake'],['page_hi',72,56,'jump'],'腳怎麼腫腫的？','⚖️'],
- [/半夜/,['ama_shout',26,76,'walk'],['girl_stand',76,82,'droop'],'我自己去就好…','🌙','night'],
- [/睡很少/,['girl_load',42,86,'trudge'],['cat_lie',78,40],'頭好昏…','💤','night'],
- [/好想哭/,['girl_stand',44,86,'droop'],['cat_sit',74,42],'好久沒出門了…','🌧️'],
- [/發燒了/,['girl_load',36,84,'trudge'],['son_panic',72,82,'shake'],'好燙…誰來顧阿嬤？','🤒'],
- [/辭掉|請假/,['girl_load',42,88,'trudge'],['page_hi',78,52],'公司和家裡，怎麼辦？','💼'],
- [/小孩有事/,['girl_load',30,86,'walk'],['ama_angry',76,80],'兩邊都在叫我！','🎒'],
- [/表要填|證明/,['girl_load',40,88,'shake'],['page_hi',76,54,'jump'],'紙好多…','📄'],
- [/尿布|萬|保險/,['son_low',30,82,'droop'],['girl_stand',70,84,'shake'],'錢從哪裡來？','💸'],
- [/家人說/,['son_low',28,82],['girl_load',70,86,'shake'],'「有事再叫我。」','📱'],
- [/兩週後|沒人來幫/,['girl_load',34,86,'trudge'],['ama_angry',74,82],'只剩我一個？','🗓️'],
- [/不想練|不想做|不想走|緊身衣/,['ama_angry',36,84,'shake'],['girl_stand',74,84],'我不要！','💢'],
- [/藥太多/,['ama_shout',34,78,'shake'],['page_hi',72,54,'jump'],'這顆是早上還晚上？','💊'],
- [/浴室|洗澡/,['ama_shout',36,76,'fall'],['son_panic',74,82,'shake'],'哎唷！','💦'],
- [/皮膚|傷口/,['ama_angry',36,82,'shake'],['girl_stand',72,84],'好癢、紅紅的…','❗'],
- [/輪椅/,['ama_angry',32,82],['son_panic',72,82,'shake'],'樓梯下不去！','🦽'],
- [/練身體/,['ama_angry',34,80],['son_low',72,80],'怎麼去醫院？','🚐']
+ [/喝湯|兩口飯/,['ama_shout',34,78,'shake'],['girl_stand',72,84],'咳咳！吞不下去…',''],
+ [/滷肉/,['ama_shout',32,78,'jump'],['cat_sit',70,46,'jump'],'好香！吃一口就好？',''],
+ [/公斤/,['ama_angry',34,80,'shake'],['page_hi',72,56,'jump'],'腳怎麼腫腫的？',''],
+ [/半夜/,['ama_shout',26,76,'walk'],['girl_stand',76,82,'droop'],'我自己去就好…','','night'],
+ [/睡很少/,['girl_load',42,86,'trudge'],['cat_lie',78,40],'頭好昏…','','night'],
+ [/好想哭/,['girl_stand',44,86,'droop'],['cat_sit',74,42],'好久沒出門了…',''],
+ [/發燒了/,['girl_load',36,84,'trudge'],['son_panic',72,82,'shake'],'好燙…誰來顧阿嬤？',''],
+ [/辭掉|請假/,['girl_load',42,88,'trudge'],['page_hi',78,52],'公司和家裡，怎麼辦？',''],
+ [/小孩有事/,['girl_load',30,86,'walk'],['ama_angry',76,80],'兩邊都在叫我！',''],
+ [/表要填|證明/,['girl_load',40,88,'shake'],['page_hi',76,54,'jump'],'紙好多…',''],
+ [/尿布|萬|保險/,['son_low',30,82,'droop'],['girl_stand',70,84,'shake'],'錢從哪裡來？',''],
+ [/家人說/,['son_low',28,82],['girl_load',70,86,'shake'],'「有事再叫我。」',''],
+ [/兩週後|沒人來幫/,['girl_load',34,86,'trudge'],['ama_angry',74,82],'只剩我一個？',''],
+ [/不想練|不想做|不想走|緊身衣/,['ama_angry',36,84,'shake'],['girl_stand',74,84],'我不要！',''],
+ [/藥太多/,['ama_shout',34,78,'shake'],['page_hi',72,54,'jump'],'這顆是早上還晚上？',''],
+ [/浴室|洗澡/,['ama_shout',36,76,'fall'],['son_panic',74,82,'shake'],'哎唷！',''],
+ [/皮膚|傷口/,['ama_angry',36,82,'shake'],['girl_stand',72,84],'好癢、紅紅的…',''],
+ [/輪椅/,['ama_angry',32,82],['son_panic',72,82,'shake'],'樓梯下不去！',''],
+ [/練身體/,['ama_angry',34,80],['son_low',72,80],'怎麼去醫院？','']
 ];
 const POKE={ama:'免啦，我好得很！',girl:'我來就好。',son:'啊要我做什麼？',cat:'喵嗯。',page:'要先偷看一下嗎？'};
 const stage=title=>{
- const s=STAGES.find(([re])=>re.test(title))||[0,['page_hi',34,60,'jump'],['girl_stand',70,84],'發生事情了！','❓'];
+ const s=STAGES.find(([re])=>re.test(title))||[0,['page_hi',34,60,'jump'],['girl_stand',70,84],'發生事情了！',''];
  const [,a,b,say,,night]=s;
  return `<div class="stage${night?' night':''}">${[a,b].map(([who,x,h,anim],i)=>`<button type="button" class="actor ${anim||''}" data-say="${POKE[who.split('_')[0]]}" style="left:${x}%;height:${h}%;animation-delay:${i*.15}s" aria-label="點角色聽他說話"><img src="assets/chars/${who}.png" alt=""></button>`).join('')}<span class="say">${say}</span></div>`;
 };
@@ -286,11 +288,11 @@ addEventListener('click',e=>{
 });
 // 隨機情況：和事件搭配成不同組合（數字是遊戲假設）
 const MODS=[
- {i:'🌧️',n:'連下好幾天雨',d:'出門很麻煩：每做一件事多耗 2 體力',s:2},
- {i:'🗓️',n:'月底，還沒發薪',d:'要花錢的事，貴一半',x:1.5},
- {i:'🧧',n:'過年到了',d:'紅包和年菜花 0.5 萬，但心情好一點',now:[-.5,0,8]},
- {i:'🏖️',n:'連假，家人在家',d:'有人分擔：體力先回 10',now:[0,10,0]},
- {i:'🥶',n:'寒流來了',d:'阿嬤的事沒顧好，心力多扣 8',cold:8}
+ {i:'',n:'連下好幾天雨',d:'出門很麻煩：每做一件事多耗 2 體力',s:2},
+ {i:'',n:'月底，還沒發薪',d:'要花錢的事，貴一半',x:1.5},
+ {i:'',n:'過年到了',d:'紅包和年菜花 0.5 萬，但心情好一點',now:[-.5,0,8]},
+ {i:'',n:'連假，家人在家',d:'有人分擔：體力先回 10',now:[0,10,0]},
+ {i:'',n:'寒流來了',d:'阿嬤的事沒顧好，心力多扣 8',cold:8}
 ];
 const COMBOS={'body+self':'阿嬤有狀況，你也快不行','body+money':'照顧和花錢一起來','body+family':'阿嬤和家裡同時出事','money+self':'又缺錢又缺體力','family+self':'家裡的事全壓在你身上','family+money':'為了錢和分工快吵起來'};
 const combo=evs=>{
@@ -305,7 +307,7 @@ const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1])
 let G;
 const wan=n=>`${Math.round(n*10)/10} 萬`;
 const item=id=>{const [,i,n,how]=ITEMS.find(x=>x[0]===id);return id==='teach'?{id,i:G.c.teach[0],n:G.c.teach[1],how}:{id,i,n,how}};
-const hud=()=>`<div class="hud">${[['💰 存款',wan(G.m),G.m*10],['💪 體力',G.s,G.s],['🧠 心力',G.h,G.h]].map(([n,v,p])=>`<div class="${p<35?'low':''}">${n} ${v}<i><b style="width:${Math.max(0,Math.min(100,p))}%"></b></i></div>`).join('')}</div>`;
+const hud=()=>`<div class="hud">${[['存款',wan(G.m),G.m*10],['體力',G.s,G.s],['心力',G.h,G.h]].map(([n,v,p])=>`<div class="${p<35?'low':''}">${n} ${v}<i><b style="width:${Math.max(0,Math.min(100,p))}%"></b></i></div>`).join('')}</div>`;
 // 體力扣分只算七成，避免太快累倒
 const apply=(m=0,s=0,h=0)=>{if(s<0)s=Math.round(s*.7);G.m=Math.max(0,G.m+m);G.s=Math.max(0,Math.min(100,G.s+s));G.h=Math.max(0,Math.min(100,G.h+h));
  // 任一項歸零就鎖定：之後的好事或收入不能讓它復活。存款不到 500 元（畫面顯示 0 萬）算歸零
@@ -320,7 +322,7 @@ function screen(html,bar=''){app.innerHTML=html;dock.innerHTML=bar;dock.hidden=!
 // 看畫面上出現什麼結果，決定怎麼震
 function feel(){
  app.classList.remove('quake','quake-big');
- if(app.querySelector('h1')?.textContent.includes('遊戲結束')){buzz('over');quake('quake-big')}
+ if(app.querySelector('h1')?.textContent.includes('闖關失敗')){buzz('over');quake('quake-big')}
  else if(app.querySelector('.event.no')){buzz('no');quake('quake-big')}
  else if(app.querySelector('.event.mix')){buzz('mix');quake('quake')}
  else if(app.querySelector('.event.ok'))buzz('ok');
@@ -338,11 +340,11 @@ function start(){
  const who=(n,x,h,a,say)=>`<button type="button" class="actor ${a}" data-say="${say}" style="left:${x}%;height:${h}%" aria-label="點角色聽他說話"><img src="assets/chars/${n}.png" alt=""></button>`;
  screen(`<div class="start"><h1>CareGap</h1><p>阿嬤要回家了！</p>
  <div class="stage">${who('girl_stand',20,78,'',POKE.girl)}${who('ama_shout',52,70,'jump',POKE.ama)}${who('cat_sit',83,36,'jump',POKE.cat)}<span class="say">快來幫幫我！</span></div>
- <button class="beat" id="go">▶ 點擊開始</button><p class="note">約 2 分鐘・故事和錢是假設的</p></div>`);
+ <button class="beat" id="go">開始闖關</button><p class="note">約 2 分鐘・故事和錢是假設的</p></div>`);
  $('#go').onclick=home;
 }
 function home(){
- screen(`<img class="banner" src="assets/story/home.jpg" alt="阿嬤回到家"><h2>你家是哪一種？</h2>
+ screen(`<img class="banner" src="assets/story/home.jpg" alt="阿嬤回到家"><h2>選一個關卡</h2>
  <div class="grid">${CASES.map((c,n)=>`<button data-c="${n}"><span>${c.i}</span>${c.n}</button>`).join('')}</div>
  <p class="note">故事和錢是假設的</p>`);
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{G=fresh(CASES[+b.dataset.c]);bridge()});
@@ -350,15 +352,15 @@ function home(){
 // 銜接：急性病房 → PAC → 回家
 function bridge(){
  screen(`${pic('hosp')}<h1>${G.c.i} ${G.c.who}</h1><p class="lead">${G.c.now}</p>
- <div class="step"><span>🗓️</span>7 天後回家，你來顧</div>
- <button class="go" id="next">下一步</button>`);
+ <div class="step"><span></span>倒數 7 天！你是主要照顧者</div>
+ <button class="go" id="next">接下任務</button>`);
  $('#next').onclick=pack;
 }
 function pack(){
  const cards=ITEMS.map(x=>item(x[0])),bag=[];
- screen(`${hud()}${lanes(0)}<h2>回家前，選 ${SLOTS} 件</h2><div class="mod">${condText()}</div>
+ screen(`${hud()}${lanes(0)}<h2>出發前，挑 ${SLOTS} 個道具</h2><div class="mod">${condText()}</div>
  <div class="grid">${cards.map((c,n)=>`<button data-n="${n}" aria-pressed="false"><span>${c.i}</span>${c.n}</button>`).join('')}</div>`,
- `<div>${'<span class="slot"></span>'.repeat(SLOTS)}<button class="go" id="run" disabled>回家</button></div>`);
+ `<div>${'<span class="slot"></span>'.repeat(SLOTS)}<button class="go" id="run" disabled>出發！</button></div>`);
  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
   const c=cards[+b.dataset.n],at=bag.indexOf(c);
   if(at>-1)bag.splice(at,1);else if(bag.length<SLOTS)bag.push(c);else return;
@@ -371,15 +373,15 @@ function pack(){
 // 出院那天怎麼回家：資格不符一定叫不到；其他風險抽籤，不一定發生。機率與扣分是遊戲假設，各縣市規定不同
 // risk=[遇到時的情況, 事先怎麼做, 機率, 做好準備後的機率, 準備項目, 存款, 體力, 心力]
 const RIDES=[
- {i:'🚐',b:'叫復康巴士',tip:'要身心障礙證明・要提早預約',ok:()=>G.cond.cert,no:'沒有身心障礙證明，這次叫不到。臨時找車，等很久',
+ {i:'',b:'叫復康巴士',tip:'要身心障礙證明・要提早預約',ok:()=>G.cond.cert,no:'沒有身心障礙證明，這次叫不到。臨時找車，等很久',
   risks:[['熱門時段排候補，多等很久','提早預約、避開尖峰、準備備案',.35,.35,'',0,-12,-6],['車比約定時間晚到','出發前再確認車到哪',.25,.25,'',0,-8,-5]]},
- {i:'🚌',b:'問長照交通車',tip:'要有長照等級',ok:()=>G.bag.includes('ltc'),no:'還沒做長照評估，這次不能用。臨時找車，等很久',
+ {i:'',b:'問長照交通車',tip:'要有長照等級',ok:()=>G.bag.includes('ltc'),no:'還沒做長照評估，這次不能用。臨時找車，等很久',
   risks:[['問了才知道出院當天不適用，臨時改車','先打 1966 確認能不能用在出院',.35,.35,'',-.15,-10,-8],['當天排不到車','早點預約、準備備案',.25,.25,'',-.15,-8,-6]]},
- {i:'🚕',b:'預約無障礙計程車',tip:'輪椅可直接上車・要先訂',
+ {i:'',b:'預約無障礙計程車',tip:'輪椅可直接上車・要先訂',
   risks:[['司機臨時不能來','前一天再確認、留第二家電話',.2,.2,'',0,-10,-8],['加收的費用比想的多','訂車時問清楚總價',.25,.25,'',-.1,0,-5]]},
- {i:'🚗',b:'家人開車接',tip:'要會扶上下車',
+ {i:'',b:'家人開車接',tip:'要會扶上下車',
   risks:[['上下車時阿嬤差點滑倒','先請護理師教移位',.5,.1,'teach',0,-15,-12],['家人臨時加班，不能來','先找好第二個接送的人',.3,.05,'shift',-.15,-8,-8]]},
- {i:'🚑',b:'叫民間救護車',tip:'可躺著・有人搬上樓・比較貴',m:-.4,stairs:true,
+ {i:'',b:'叫民間救護車',tip:'可躺著・有人搬上樓・比較貴',m:-.4,stairs:true,
   risks:[['搬上樓要另外加錢','先問總價，含上樓費',.35,.35,'',-.15,0,-5]]}
 ];
 // 不管哪種車都可能遇到
@@ -390,7 +392,7 @@ const condText=()=>`這一局：阿嬤${G.cond.cert?'有':'沒有'}身心障礙�
 function ride(){
  const opts=shuffle(RIDES);
  screen(`${hud()}${lanes(0)}<div class="stage"><button type="button" class="actor walk" data-say="免啦，不用叫車！" style="left:26%;height:76%" aria-label="點角色聽他說話"><img src="assets/chars/ama_shout.png" alt=""></button><button type="button" class="actor" data-say="我來叫車。" style="left:74%;height:84%" aria-label="點角色聽他說話"><img src="assets/chars/girl_stand.png" alt=""></button><span class="say">我們怎麼回家？</span></div>
- <h2>出院那天，怎麼回家？</h2><div class="mod">${condText()}</div>
+ <h2>護送任務：帶阿嬤回家</h2><div class="mod">${condText()}</div>
  ${opts.map((p,n)=>`<button class="opt" data-r="${n}"><span>${p.i}</span><b>${p.b}<small>${p.tip}</small></b></button>`).join('')}`);
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
   const p=opts[+b.dataset.r],eligible=!p.ok||p.ok(),all=risksOf(p);
@@ -402,10 +404,10 @@ function ride(){
   if(dead().length){G.over=dead();return end()}
   const others=all.filter(r=>r!==hit);
   screen(`${hud()}${care()}${lanes(0)}
-  <div class="event ${!eligible?'no':hit?'mix':'ok'}"><div class="big">${p.i}</div><h2>${!eligible?'💥':hit?'⚠️':'👍'} ${p.b}</h2>${!eligible?p.no:hit?`這次遇到：${hit[0]}<br><b>下次可以：${hit[1]}</b>`:'這次順利到家'}</div>
-  <details class="more"><summary>👀 還要注意什麼</summary><div class="tip">${eligible?'這次沒遇到，但還是要注意：':'就算叫得到，也要注意：'}${others.map(r=>`<br>・${r[0]} → ${r[1]}`).join('')}</div>
+  <div class="event ${!eligible?'no':hit?'mix':'ok'}"><div class="big">${p.i}</div><h2>${!eligible?'':hit?'':''} ${p.b}</h2>${!eligible?p.no:hit?`路上遇到：${hit[0]}<br><b>破解法：${hit[1]}</b>`:'護送成功！'}</div>
+  <details class="more"><summary>其他陷阱</summary><div class="tip">${eligible?'這次沒遇到，但還是要注意：':'就算叫得到，也要注意：'}${others.map(r=>`<br>・${r[0]} → ${r[1]}`).join('')}</div>
   <p class="note">風險不一定發生。資格各縣市不同，打 1966 詢問</p></details>
-  <button class="go" id="next">到家了：第 1 週</button>`);
+  <button class="go" id="next">進入第 1 關</button>`);
   $('#next').onclick=()=>node(1);
  });
 }
@@ -430,7 +432,7 @@ function lanes(now){
 const UP=[null,[-.5,-9,-6],[-1.1,-13,-9],[-2.8,-16,-12],[-2.8,-16,-12]];
 const CUT={leave:[.25,0,0],paper:[.15,0,0],ltc:[0,.25,0],shift:[0,.2,.25],home:[0,.1,0],teach:[0,0,.25]};
 const upkeep=k=>UP[k].map((v,i)=>{const left=v*(1-G.bag.reduce((n,id)=>n+(CUT[id]?.[i]||0),0));return i?Math.round(left):Math.round(left*10)/10});
-const upkeepText=([m,s,h])=>`💰 −${wan(-m)}　💪 −${Math.round(-s*.7)}　🧠 −${-h}`;
+const upkeepText=([m,s,h])=>`存款 −${wan(-m)}　體力 −${Math.round(-s*.7)}　心力 −${-h}`;
 // 靠別人幫忙不一定叫得到；出院前先做對應的準備，成功率高很多。機率是遊戲假設
 const MAYBE={'請兄弟姊妹幫一晚':'shift','請家人分著辦':'shift','請他做一件事':'shift','拿帳單一起分':'shift','請家人接小孩':'shift','家人輪流兩週':'shift','問政府有沒有幫忙':'ltc','大家一起買':'shift'};
 const attempt=p=>!MAYBE[p.b]||Math.random()>=(G.bag.includes(MAYBE[p.b])?.1:.5)?p:{...p,m:0,s:-8,h:-10,bad:1,r:'這次沒成：'+(MAYBE[p.b]==='ltc'?'資格或時間不合':'家人也抽不出空')};
@@ -441,16 +443,16 @@ function node(k){
  if(mod?.now)apply(...mod.now);
  if(dead().length){G.over=dead();return end()}
  // 學過照護技巧，第 1 週的個案事件多一個盾牌選項
- if(k===1&&G.bag.includes('teach')){const n=evs.findIndex(e=>e.l==='body');if(n>-1)shown[n].unshift(o('🛡️','用學過的方法：'+G.c.teach[1].slice(1),0,0,5,'有學過，做得很好'))}
+ if(k===1&&G.bag.includes('teach')){const n=evs.findIndex(e=>e.l==='body');if(n>-1)shown[n].unshift(o('','用學過的方法：'+G.c.teach[1].slice(1),0,0,5,'有學過，做得很好'))}
  const price=m=>Math.round((m<0?m*(mod?.x||1):m)*100)/100;
  const cost=p=>[p.m&&`存款${p.m>0?'+':'−'}${Math.abs(price(p.m))}萬`,p.s<0&&'耗體力',p.s>0&&'回體力',p.h>0&&'補心力',MAYBE[p.b]&&'不一定成'].filter(Boolean).join('・')||'不花錢';
  screen(`${hud()}${care()}${lanes(k)}<h2 id="step"></h2>
- <div class="tip">🧾 這段的固定開銷：${upkeepText(upkeep(k))}</div>
+ <div class="tip">本關消耗：${upkeepText(upkeep(k))}</div>
  ${mod?`<div class="mod">${mod.i} ${mod.n}<small>${mod.d}</small></div>`:''}
- ${pair?`<div class="combo">⚡ 兩件事一起來：${pair.n}<small>都處理好加分，都漏掉扣分</small></div>`:''}
- ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s">${G.carry.includes(ev)?'<em>上次沒處理</em>':ev.why?`<em>因為${ev.why}</em>`:''}${stage(ev.t)}<h3><span>${ev.e}</span>${ev.t}</h3>
+ ${pair?`<div class="combo">連環挑戰：${pair.n}<small>全解有獎勵，全漏會重傷</small></div>`:''}
+ ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s">${G.carry.includes(ev)?'<em>漏網之魚</em>':ev.why?`<em>因為${ev.why}</em>`:''}${stage(ev.t)}<h3><span>${ev.e}</span>${ev.t}</h3>
  <div class="chips">${shown[n].map((p,j)=>`<button data-e="${n}" data-o="${j}" aria-pressed="false">${p.i} ${p.b}<small>${cost(p)}</small></button>`).join('')}</div></div>`).join('')}
- <details class="more" id="ask"><summary>✏️ 想問護理師</summary><input class="own" id="own" maxlength="60" aria-label="想問護理師的事" placeholder="寫下你家的狀況"><div id="tip" aria-live="polite"></div></details>`,
+ <details class="more" id="ask"><summary>想問護理師</summary><input class="own" id="own" maxlength="60" aria-label="想問護理師的事" placeholder="寫下你家的狀況"><div id="tip" aria-live="polite"></div></details>`,
  `<div><button class="go" id="run">就這樣做</button></div>`);
  app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{
   const set=picks[+b.dataset.e],j=+b.dataset.o;set.has(j)?set.delete(j):set.add(j);
@@ -458,7 +460,7 @@ function node(k){
  });
  $('#own').oninput=e=>{const v=e.target.value.trim(),a=v&&advise(v);$('#tip').innerHTML=a&&a.red?tipBox(v):''}; // 危險字詞當場提醒，其他最後一起看
  const sits=[...app.querySelectorAll('.sit')];let at=0;
- const show=()=>{sits.forEach((e,n)=>e.hidden=n!==at);const end=at===sits.length-1;$('#step').textContent=`${WHEN[k]}・${at+1} / ${sits.length}`;$('#ask').hidden=!end;$('#run').textContent=end?'就這樣做':'下一件';scrollTo(0,0)};
+ const show=()=>{sits.forEach((e,n)=>e.hidden=n!==at);const end=at===sits.length-1;$('#step').textContent=`第 ${k} 關・${WHEN[k]}（${at+1}/${sits.length}）`;$('#ask').hidden=!end;$('#run').textContent=end?'出招！':'下一個挑戰';scrollTo(0,0)};
  show();
  $('#run').onclick=()=>at<sits.length-1?(at++,show()):result(k,evs,picks.map((set,n)=>[...set].map(j=>shown[n][j])),$('#own').value.trim(),mod,pair);
 }
@@ -480,26 +482,26 @@ function result(k,evs,picks,own,mod,pair){
  let chain='';
  if(pair){
   const pure=r=>r.ok&&!r.mix,a=rows[pair.a],b=rows[pair.b];
-  if(pure(a)&&pure(b)){apply(0,0,8);chain='⚡ 兩件都接住了：🧠 +8'}
-  else if(!a.ok&&!b.ok){apply(0,-10,-10);chain='⚡ 兩件一起漏掉：💪 −7、🧠 −10'}
+  if(pure(a)&&pure(b)){apply(0,0,8);chain='兩件都接住了：心力 +8'}
+  else if(!a.ok&&!b.ok){apply(0,-10,-10);chain='兩件一起漏掉：體力 −7、心力 −10'}
  }
  apply(...upkeep(k));
  const good=dead().length?null:luck();if(good)G.good.push(good);
  G.log[k]={lane,rows};
- const diff=[G.m-before[0],G.s-before[1],G.h-before[2]].map((v,i)=>Math.round(v*10)&&`${['💰','💪','🧠'][i]} ${v>0?'+':'−'}${i?Math.abs(Math.round(v)):wan(Math.abs(v))}`).filter(Boolean).join('　');
+ const diff=[G.m-before[0],G.s-before[1],G.h-before[2]].map((v,i)=>Math.round(v*10)&&`${['存款','體力','心力'][i]} ${v>0?'+':'−'}${i?Math.abs(Math.round(v)):wan(Math.abs(v))}`).filter(Boolean).join('　');
  if(dead().length){G.over=dead();return end()}
  const last=k===WHEN.length-1;
  screen(`${hud()}${care()}${lanes(k)}
- ${rows.map((r,n)=>`<div class="event ${r.mix?'mix':r.ok?'ok':'no'}" style="animation-delay:${n*.15}s">${n?'':`<div class="result">${art(r.t)}<img class="react actor-img" src="assets/chars/${r.mix?'page_hi':r.ok?'page_jump':'son_panic'}.png" alt=""></div>`}<h2>${mark(r)} ${r.t}</h2>${r.mix?'<b>有幫到，也有扣分</b><br>':''}${r.text}</div>`).join('')}
+ ${rows.map((r,n)=>`<div class="event ${r.mix?'mix':r.ok?'ok':'no'}" style="animation-delay:${n*.15}s">${n?'':`<div class="result">${art(r.t)}<img class="react actor-img" src="assets/chars/${r.mix?'page_hi':r.ok?'page_jump':'son_panic'}.png" alt=""></div>`}<h2>${mark(r)} ${r.t}</h2><b>${r.mix?'驚險過關':r.ok?'挑戰成功':'挑戰失敗'}</b><br>${r.text}</div>`).join('')}
  ${chain?`<div class="combo">${chain}</div>`:''}
- ${good?`<div class="event ok gift" style="animation-delay:.4s"><div class="big">${good[0]}</div><h2>好消息：${good[1]}</h2><b>${[good[2]&&`💰 +${wan(good[2])}`,good[3]&&`💪 +${good[3]}`,good[4]&&`🧠 +${good[4]}`].filter(Boolean).join('　')}</b></div>`:''}
- ${own?`${advise(own).red?tipBox(own):''}<p class="note">📝 已記下（共 ${G.own.length} 件），最後一起匯出</p>`:''}
- <div class="tip">🧾 固定開銷：${upkeepText(upkeep(k))}<br>出院前準備越齊，扣越少</div>
- <p class="loss" style="text-align:center">${diff?'這一站加起來：'+diff:''}</p>
- <button class="go" id="next">${last?'看我的清單':'往下走：'+WHEN[k+1]}</button>`);
+ ${good?`<div class="event ok gift" style="animation-delay:.4s"><div class="big">${good[0]}</div><h2>撿到寶物：${good[1]}</h2><b>${[good[2]&&`存款 +${wan(good[2])}`,good[3]&&`體力 +${good[3]}`,good[4]&&`心力 +${good[4]}`].filter(Boolean).join('　')}</b></div>`:''}
+ ${own?`${advise(own).red?tipBox(own):''}<p class="note">已記下（共 ${G.own.length} 件），最後一起匯出</p>`:''}
+ <div class="tip">本關消耗：${upkeepText(upkeep(k))}<br>道具越齊，消耗越少</div>
+ <p class="loss" style="text-align:center">${diff?'本關結算：'+diff:''}</p>
+ <button class="go" id="next">${last?'看戰績':'下一關：'+WHEN[k+1]}</button>`);
  $('#next').onclick=()=>last?end():node(k+1);
 }
-const mark=r=>r.mix?'⚠️':r.ok?'👍':'💥';
+const mark=r=>r.mix?'':r.ok?'':'';
 // 衛教單：一張 A4，給家屬帶回家、和護理師一起看
 function sheet(){
  const esc=v=>v.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
@@ -513,11 +515,11 @@ function sheet(){
  <table><tr><th>□</th><th>要做什麼</th><th>怎麼做</th></tr>
  ${ITEMS.map(x=>item(x[0])).map(c=>`<tr class="${G.bag.includes(c.id)?'':'miss'}"><td>□</td><td>${c.i} ${c.n}${G.bag.includes(c.id)?'':' ★'}</td><td>${c.how}</td></tr>`).join('')}</table>
  <p class="small">★ 是你在遊戲裡還沒做的事，請先做。</p>
- <p>🚐 <b>出院交通：${G.ride?G.ride.b.replace(/^(叫|問|預約)/,''):''}</b>（提早預約，訂車電話：＿＿＿＿＿＿）</p>
+ <p><b>出院交通：${G.ride?G.ride.b.replace(/^(叫|問|預約)/,''):''}</b>（提早預約，訂車電話：＿＿＿＿＿＿）</p>
  ${G.ride?`<p class="small">${G.ride.tip}。可能遇到（不一定發生）：${risksOf(G.ride).map(r=>`${r[0]} → ${r[1]}`).join('；')}</p>`:''}
- <p>💸 <b>容易漏算的錢</b>：家庭照顧假併入事假，通常不給薪（一年 7 天，可用小時請，公司不能拒絕）。交通、尿布耗材也要算。</p>
+ <p><b>容易漏算的錢</b>：家庭照顧假併入事假，通常不給薪（一年 7 天，可用小時請，公司不能拒絕）。交通、尿布耗材也要算。</p>
  <h3>2. 看到這些要快做</h3>
- <div class="warns">${box('🔴 馬上打 119',red,'red')}${box('🟡 快去看醫生或找護理師',yellow,'yellow')}</div>
+ <div class="warns">${box('馬上打 119',red,'red')}${box('快去看醫生或找護理師',yellow,'yellow')}</div>
  <h3>3. 照顧的人也要休息</h3>
  <p>累了就請人代班。心裡難過，打照顧者專線聊一聊。</p>
  <h3>4. 電話</h3>
@@ -528,7 +530,7 @@ function sheet(){
  ${(G.own.length?G.own.map(v=>`<p class="ask">□ ${esc(v)}</p>${tipBox(v)}`).join(''):'')}<p class="ask">□</p><p class="ask">□</p>
  <p class="small">CareGap 衛教原型。內容尚未經專業審核，照護方法請以醫師、護理師指示為準。資格與金額以主管機關公告為準。</p>
  </div>
- <button class="go" id="print">🖨️ 列印</button><button id="back">回到結果</button>`);
+ <button class="go" id="print">列印</button><button id="back">回到結果</button>`);
  $('#nm').value=G.name||'';$('#nm').oninput=e=>G.name=e.target.value;
  $('#print').onclick=()=>print();$('#back').onclick=end;
 }
@@ -567,12 +569,12 @@ async function shareCard(){
  const file=new File([blob],'CareGap結果.png',{type:'image/png'});
  const canShare=!!navigator.canShare?.({files:[file]})&&matchMedia('(pointer:coarse)').matches;
  screen(`<h1>分享結果</h1><p class="note">分享前看一下，有沒有不想給別人看的內容。</p><img id="shareImg" src="${cv.toDataURL('image/png')}" alt="這次結果的一頁摘要：還沒做的事、警訊和求助電話" style="width:100%;border:2px solid var(--ink);border-radius:14px">
- <button class="go" id="send">${canShare?'📤 傳給家人':'⬇️ 下載圖片'}</button><button id="back">← 回結果</button>`);
+ <button class="go" id="send">${canShare?'傳給家人':'下載圖片'}</button><button id="back">← 回結果</button>`);
  $('#back').onclick=end;
  $('#send').onclick=async e=>{
   if(canShare){try{await navigator.share({files:[file]})}catch{}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  e.target.textContent='✅ 已下載';
+  e.target.textContent='已下載';
  };
 }
 function end(){
@@ -581,15 +583,15 @@ function end(){
  const esc=v=>v.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
  const row=c=>`<label class="${missed(c)?'miss':''}"><input type="checkbox"><span><b>${c.i} ${c.n}</b><small>${c.how}</small></span></label>`;
  const lastRows=G.log[G.log.length-1].rows||[];
- screen(`<h1>${G.over?'💔 遊戲結束':bad===0?'🏆 做得很好':bad<=3?'👍 過關了':'🌱 再試一次'}</h1>${hud()}
- ${G.over?`<div class="event no"><h2>${G.over.join('、')} 用完了</h2>${pic('tired')}${lastRows.map(r=>`<p>${mark(r)} ${r.t}<br>${r.text}</p>`).join('')}${G.over.includes('💰 存款')?`<p>錢不夠時：找醫院社工，或打 ${tel('1957')}</p>`:''}</div>`:''}
+ screen(`<h1>${G.over?'闖關失敗':bad===0?'完美通關':bad<=3?'成功通關':'驚險通關'}</h1><p class="lead" aria-label="星等">${'⭐'.repeat(G.over?0:bad===0?3:bad<=3?2:1).padEnd(3,'☆')}</p>${hud()}
+ ${G.over?`<div class="event no"><h2>${G.over.join('、')} 用完了</h2>${pic('tired')}${lastRows.map(r=>`<p>${mark(r)} ${r.t}<br>${r.text}</p>`).join('')}${G.over.includes('存款')?`<p>錢不夠時：找醫院社工，或打 ${tel('1957')}</p>`:''}</div>`:''}
  ${G.over?'':pic(G.log.flatMap(l=>l.rows||[]).every(r=>r.ok&&!r.mix)?'home':'help')}${care()}${lanes(-1)}
- <div class="todo"><h2>你還沒做的 3 件事</h2>${first.map(row).join('')}
+ <div class="todo"><h2>現實任務：回家前做這 3 件</h2>${first.map(row).join('')}
  ${G.own.length?`<h2>我家也有的情況，想問護理師（${G.own.length} 件）</h2>${G.own.map(v=>`<label><input type="checkbox"><span><b>${esc(v)}</b>${tipBox(v)}</span></label>`).join('')}`:''}
- <details><summary>⚠️ 看到這些要快做</summary>${G.c.signs.map(s=>`<div class="why">${s}</div>`).join('')}</details>
- <details><summary>📖 這一局回顧</summary>${G.good.map(g=>`<p>${g[0]} ${g[1]}</p>`).join('')}${G.log.map((l,n)=>`<p><b>${WHEN[n]}</b><br>${l.rows?l.rows.map(r=>`${mark(r)} ${r.e} ${r.t} → ${r.did}`).join('<br>'):l.t}</p>`).join('')}</details></div>
- ${G.own.length?'<button class="go" id="export">📤 匯出想問護理師的事</button>':''}<button class="go" id="paper">📄 衛教單（可列印）</button><button class="go" id="share">📤 分享結果</button>
- <div class="row3"><button id="same">🔁 再玩</button><button id="other">👥 換病</button><a class="btn" href="stress.html">💰 試算</a></div>
+ <details><summary>看到這些要快做</summary>${G.c.signs.map(s=>`<div class="why">${s}</div>`).join('')}</details>
+ <details><summary>闖關紀錄</summary>${G.good.map(g=>`<p>${g[0]} ${g[1]}</p>`).join('')}${G.log.map((l,n)=>`<p><b>${WHEN[n]}</b><br>${l.rows?l.rows.map(r=>`${mark(r)} ${r.e} ${r.t} → ${r.did}`).join('<br>'):l.t}</p>`).join('')}</details></div>
+ ${G.own.length?'<button class="go" id="export">匯出想問護理師的事</button>':''}<button class="go" id="paper">衛教單（可列印）</button><button class="go" id="share">分享結果</button>
+ <div class="row3"><button id="same">再挑戰</button><button id="other">換關卡</button><a class="btn" href="stress.html">試算</a></div>
  <p class="note">緊急 119・長照 1966</p>`);
  $('#share').onclick=shareCard;
  $('#paper').onclick=sheet;
@@ -599,14 +601,14 @@ function end(){
   // 手機用分享選單，電腦直接下載；文字只由使用者自己送出
   if(navigator.canShare?.({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file]})}catch{}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  e.target.textContent='✅ 已匯出';
+  e.target.textContent='已匯出';
  };
  $('#same').onclick=()=>{G=fresh(G.c);pack()};
  $('#other').onclick=home;
 }
 // 玩到一半點選單會清掉進度，先問一次
 document.querySelector('.cg-nav').onclick=e=>{if(e.target.closest('a')&&G?.log.length&&!$('#paper')&&!$('.sheet')&&!$('#shareImg')&&!confirm('離開會清掉這一局，確定嗎？'))e.preventDefault()};
-$('#buzz').onclick=e=>{mute=!mute;e.target.textContent=mute?'📴 關':'📳 開';e.target.setAttribute('aria-pressed',!mute);buzz('ok')};
+$('#buzz').onclick=e=>{mute=!mute;e.target.textContent=mute?'震動關':'震動開';e.target.setAttribute('aria-pressed',!mute);buzz('ok')};
 // 從首頁「點擊進入」來的，直接選個案
 location.hash==='#go'?home():start();
 </script><script src="assets/i18n.js"></script>
