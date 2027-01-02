@@ -326,6 +326,9 @@ function screen(html,bar=''){hush();app.innerHTML=html;dock.innerHTML=bar;dock.h
 const TTS=window.speechSynthesis;
 const READ='h1,h2,h3,p,.mod,.combo,.tip,.event,.care,.todo label,[data-n],[data-c],[data-r],[data-e]';
 function hush(){TTS?.cancel();const b=document.querySelector('#read');if(b){b.textContent='唸給我聽';b.setAttribute('aria-pressed','false')}}
+// 中文只唸文字：標點和符號不唸，改在那裡斷句停頓（小數點、時間、% 保留）
+const zhSay=s=>s.replace(/(\d),(?=\d{3})/g,'$1').replace(/（(\d+)\/(\d+)）/g,' 第$1個 共$2個 ').replace(/(\d)\s*[–~～]\s*(?=\d)/g,'$1到').replace(/(\d)-(?=\d)/g,'$1 ')
+ .replace(/−/g,'減').replace(/\+/g,'加').split(/(?:(?!(?<=\d)[.:](?=\d))(?![%％])[\p{P}\p{S}\n])+/u);
 function addReader(){
  if(!TTS||app.querySelector('.sheet,#shareImg,.start'))return;
  app.insertAdjacentHTML('afterbegin','<button type="button" id="read" aria-pressed="false">唸給我聽</button>');
@@ -336,7 +339,7 @@ function addReader(){
   const en=window.CGLang?.()==='en',lang=en?'en-US':'zh-TW';
   const voice=TTS.getVoices().find(v=>v.lang.replace('_','-')===lang);
   const parts=[...app.querySelectorAll(READ)].filter(x=>x.offsetParent&&!x.parentElement.closest(READ))
-   .flatMap(x=>x.innerText.replace(/[✓✔✘□★⭐☆△]/g,'').replace(/−/g,en?' minus ':'減').split(/\n|(?<=[。！？!?])|(?<=\. )/)).map(v=>v.trim()).filter(Boolean);
+   .flatMap(x=>en?x.innerText.replace(/[✓✔✘□★⭐☆△]/g,'').replace(/−/g,' minus ').split(/\n|(?<=[.!?] )/):zhSay(x.innerText)).map(v=>v.trim()).filter(Boolean);
   if(!parts.length)return;
   b.textContent='停止朗讀';b.setAttribute('aria-pressed','true');
   // 一句一句排隊，長段落才不會唸到一半停掉
@@ -627,8 +630,7 @@ function feedback(){
  if(harm>=2)out.push('有幾個做法讓情況變糟。不確定時先問護理師，不要等幾天再看。');
  else if(G.skipped>=2)out.push('有些事沒處理，會累積到下一關。先處理阿嬤身體的事。');
  return `<div class="fb"><h2>給你的回饋</h2>${out.map(v=>`<p>${v}</p>`).join('')}
- <p><span>你向別人求助的次數</span>：${asked}</p>${miss?`<p><span>下次先帶這個道具</span>：<span>${miss.n}</span></p>`:''}
- <p class="note">依你的選擇整理，不是 AI 判斷，也不能取代專業意見。</p></div>`;
+ <p><span>你向別人求助的次數</span>：${asked}</p>${miss?`<p><span>下次先帶這個道具</span>：<span>${miss.n}</span></p>`:''}</div>`;
 }
 function end(){
  const all=ITEMS.map(x=>item(x[0])),missed=c=>!G.bag.includes(c.id),first=all.filter(missed);
