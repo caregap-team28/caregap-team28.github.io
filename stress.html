@@ -9,14 +9,18 @@
 <p class="warn" id="fromGame" hidden>剛才的遊戲是虛構家庭。這一步換成你家的數字。</p>
 <div class="card"><h2>你家的底</h2><div class="grid">
 <div><label for="save">可動用存款</label><input id="save" value="18萬"></div><div><label for="income">每月能拿出</label><input id="income" value="2.5萬"></div>
-<div><label for="once">第一個月一次性支出</label><input id="once" value="11萬"></div><div><label for="cost">每月其他照顧支出（耗材、交通等，不含照服員）</label><input id="cost" value="1.5萬"></div></div></div>
+<div><label for="once">第一個月一次性支出</label><input id="once" value="11萬"></div><div><label for="cost">每月其他照顧支出（耗材、交通、超過額度或自費看護）</label><input id="cost" value="2.9萬"></div></div></div>
 <div class="card"><h2>你家的人手（每週時數）</h2><div class="grid">
 <div><label for="need">需要有人照顧</label><input id="need" type="number" min="0" max="168" value="60"></div>
 <div><label for="family">家人合計能出</label><input id="family" type="number" min="0" max="168" value="40"></div>
 <div><label for="service">照服員等服務</label><input id="service" type="number" min="0" max="168" value="20"></div></div>
 <p class="note">「需要有人照顧」含陪伴、協助如廁移位、就醫接送。不確定可以問個管師。</p>
-<label for="rate">服務每小時自付金額</label><input id="rate" value="200">
-<p class="note">200 元是示範假設。長照額度內的自付較低，超過額度或自費請人較高，請改成你家問到的價格。</p>
+<div class="grid"><div><label for="level">長照需要等級（還沒評估可先假設）</label><select id="level"></select></div>
+<div><label for="who">身分別</label><select id="who"><option value="16">一般戶（自付 16%）</option><option value="5">老人津貼第二款或身障生活補助（5%）</option><option value="0">低收、中低收入戶等（0%）</option></select></div></div>
+<label for="ltc">每月長照服務自付金額</label><input id="ltc">
+<p class="note">先帶入「額度用滿」的自付金額；有照顧計畫或帳單請改成實際數字。超過額度的部分全額自付，請加在「其他照顧支出」。上面的服務時數只用來算人手。額度引用民間整理，請向 1966 確認；自付比率依<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0070059" target="_blank" rel="noopener noreferrer">長照服務申請及給付辦法</a>。</p>
+<label for="rate">缺口自費請人，每小時多少</label><input id="rate" value="200">
+<p class="note">200 元是示範假設，請改成你家問到的價格。</p>
 <label><input type="checkbox" id="fill" checked style="width:auto"> 缺的時數花錢請人補（算進存款）</label></div>
 <div class="card"><h2>萬一發生</h2><div id="events"></div></div>
 <div class="card" aria-live="polite"><div id="result"></div></div>
@@ -33,6 +37,11 @@ const EV = [
   {id:'up', name:'功能退步，照顧加重（金額填耗材、輔具等）', month:7, months:6, monthly:6000, h:{need:10}, note:'6 個月內，每週多需要 10 小時'},
   {id:'help', name:'家人加碼分擔（好事）', month:4, months:9, monthly:-5000, h:{family:8}, note:'9 個月內，家人每週多出 8 小時'}
 ];
+const QUOTA = {2:10020, 3:15460, 4:18580, 5:24100, 6:28070, 7:32090, 8:36180};
+$('#level').innerHTML = Object.keys(QUOTA).map(k => `<option value="${k}"${k === '4' ? ' selected' : ''}>第 ${k} 級</option>`).join('');
+const fillLtc = () => { $('#ltc').value = Math.round(QUOTA[$('#level').value] * $('#who').value / 100); };
+fillLtc();
+for (const id of ['level','who']) $('#' + id).addEventListener('input', fillLtc);
 const home = new URLSearchParams(location.hash.slice(1)).get('home');
 if (/^\d+$/.test(home || '')) EV.unshift({id:'home', name:'居家改造（來自拍照檢核；若第一個月支出已含，請取消勾選）', month:1, once:+home, on:true});
 $('#events').innerHTML = EV.map(e => {
@@ -41,14 +50,14 @@ $('#events').innerHTML = EV.map(e => {
 }).join('');
 new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (['save','income','once','cost'].includes(k) && /^\d+$/.test(v)) $('#' + k).value = v; });
 
-const NAMES = {save:'可動用存款', income:'每月能拿出', once:'第一個月一次性支出', cost:'每月其他照顧支出', rate:'每小時自付金額', need:'需要有人照顧時數', family:'家人時數', service:'服務時數'};
+const NAMES = {save:'可動用存款', income:'每月能拿出', once:'第一個月一次性支出', cost:'每月其他照顧支出', ltc:'長照服務自付金額', rate:'缺口每小時自費', need:'需要有人照顧時數', family:'家人時數', service:'服務時數'};
 function say(cls, title, detail = '') { const el = $('#sum'); el.className = 'mini ' + cls; el.innerHTML = `<b>${title}</b><span>${detail}</span>`; }
 $('#sum').onclick = () => $('#result').scrollIntoView({behavior:'smooth', block:'center'});
 
 function run() {
   const base = {}, wrong = [], blank = [];
   const mark = (id, ok, label) => { const el = $('#' + id); el.setAttribute('aria-invalid', !ok); if (!ok) (el.value.trim() === '' && !el.validity.badInput ? blank : wrong).push(label); };
-  for (const k of ['save','income','once','cost','rate']) { const n = CG.parseMoney($('#' + k).value); mark(k, n !== null && !Number.isNaN(n), NAMES[k]); base[k] = n; }
+  for (const k of ['save','income','once','cost','ltc','rate']) { const n = CG.parseMoney($('#' + k).value); mark(k, n !== null && !Number.isNaN(n), NAMES[k]); base[k] = n; }
   const events = [];
   for (const e of EV) if ($('#' + e.id).checked) {
     const a = CG.parseMoney($(`#${e.id}_a`).value), month = +$(`#${e.id}_m`).value;
@@ -67,16 +76,16 @@ function run() {
   }
   const missing = [];
   if (!time.need) missing.push('每週需要有人照顧的時數');
-  if (!base.cost && !base.once && !(base.rate && (time.service || time.need > time.family))) missing.push('照顧支出');
+  if (!base.cost && !base.once && !base.ltc && !(base.rate && time.need > time.family + time.service)) missing.push('照顧支出');
   if (missing.length) {
     say('', '資料不足，先不下判定', '請填：' + missing.join('、'));
     $('#result').innerHTML = `<p class="warn">資料不足，先不下判定。請填：${missing.join('、')}。</p>`; return;
   }
-  const fill = $('#fill').checked, plan = {service: time.service, rate: base.rate};
+  const fill = $('#fill').checked, plan = {rate: base.rate}, money = {...base, cost: base.cost + base.ltc};
   const ha = CG.hours(time), hb = CG.hours(time, events);
   const sa = CG.serviceCost(plan, fill ? ha.series : []), sb = CG.serviceCost(plan, fill ? hb.series : []);
   const fillCost = fill ? Math.round(hb.series.reduce((t, g) => t + g, 0) * base.rate * 52 / 12) : 0;
-  draw(CG.simulate(base, sa), CG.simulate(base, [...events, ...sb]), ha, hb, fill, fillCost);
+  draw(CG.simulate(money, sa), CG.simulate(money, [...events, ...sb]), ha, hb, fill, fillCost);
 }
 
 function draw(a, b, ha, hb, fill, fillCost) {
