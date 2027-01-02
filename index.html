@@ -12,19 +12,33 @@ html body a.hs-go{display:block;margin:16px 6px;padding:20px 10px;border-radius:
 @keyframes hs-pop{from{opacity:0;scale:.8}}
 @keyframes hs-beat{0%,40%,100%{scale:1}10%{scale:1.06}20%{scale:1}30%{scale:1.04}}
 @media (prefers-reduced-motion:reduce){.hs-a img,.hs-say,a.hs-go{animation:none!important}}
+html body{background:#fff8ec}
+html body main{max-width:520px;margin-left:auto;margin-right:auto}
+@media (min-width:700px){.hs{aspect-ratio:2/1}}
+.hd{text-align:center;margin:12px 0 4px;color:#14213d}.hd .brand{margin:0;font-size:16px;font-weight:900;letter-spacing:.18em;color:#0f6473}
+html body .hd h1{margin:2px 0 0;font-size:clamp(26px,7.6vw,34px);line-height:1.25;color:#14213d;word-break:keep-all}
+.hs{margin:8px 0}
+.three{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;padding:0}
+.three li{background:#fff;border:2px solid #14213d;border-radius:16px;padding:8px 4px;text-align:center;font-size:17px;font-weight:800;color:#14213d}.three b{display:block;font-size:26px;line-height:1.2}
+html body a.hs-go{margin:16px 6px 6px}.hint{text-align:center;margin:0 0 24px;font-size:16px;color:#47536b}
+.tools{display:grid;gap:8px;margin:0 0 16px}
+html body .tools a{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #14213d;border-radius:18px;padding:10px 14px;color:#14213d;text-decoration:none;font-size:16px}
+.tools img{width:44px;height:44px;flex:none}.tools span{flex:1}.tools b{display:block;font-size:19px}.tools i{font-size:30px;font-style:normal}
 </style></head>
 <body><main>
+<header class="hd"><p class="brand">CareGap</p><h1>家庭長照<wbr>財務壓力測試</h1></header>
 <div class="hs" id="hs"><p class="hs-say" id="say" aria-live="off">阿嬤要出院了，怎麼辦？</p>
 <button type="button" class="hs-a talk" data-w="girl" style="left:20%;height:68%" aria-label="點女兒聽她說話"><img src="assets/chars/girl_stand.png" alt="女兒"></button>
 <button type="button" class="hs-a" data-w="ama" style="left:53%;height:64%" aria-label="點阿嬤聽阿嬤說話"><img src="assets/chars/ama_shout.png" alt="阿嬤"></button>
 <button type="button" class="hs-a" data-w="cat" style="left:83%;height:33%" aria-label="點橘貓聽牠說話"><img src="assets/chars/cat_sit.png" alt="橘貓"></button></div>
+<ul class="three"><li><b>👥</b>誰來顧</li><li><b>💰</b>錢撐多久</li><li><b>☎️</b>找誰幫</li></ul>
 <a class="hs-go" href="play.html#go">👉 點擊進入</a>
+<p class="hint">約 2 分鐘・故事和金額是假設的</p>
+<nav class="tools" aria-label="其他工具">
+<a href="stress.html"><img src="assets/art/icon-stress.svg" alt=""><span><b>財務試算</b>換成你家的數字</span><i aria-hidden="true">›</i></a>
+<a href="kit.html"><img src="assets/art/icon-review.svg" alt=""><span><b>資源包</b>常見問題和求助電話</span><i aria-hidden="true">›</i></a>
+</nav>
 <div class="card" id="pac"><h2>我家適用嗎？</h2><p>給急性後期照護（PAC）的家庭，共六類。</p><label for="dx">這次住院的原因</label><select id="dx"><option value="">請選擇</option></select><div id="pacOut" aria-live="polite"></div></div>
-<div class="bento">
-<a class="card wide main" href="play.html"><img src="assets/art/icon-story.svg" alt=""><b>1　CareGap</b><span>選個案闖關，2 分鐘拿到行動清單</span></a>
-<a class="card wide" href="stress.html"><img src="assets/art/icon-stress.svg" alt=""><b>2　財務試算</b><span>換成你家：錢撐到第幾個月、人手何時不夠</span></a>
-<a class="card wide" href="kit.html"><img src="assets/art/icon-review.svg" alt=""><b>3　帶去討論</b><span>出院資源包：常見問題、求助電話和官方資源</span></a>
-</div>
 <p class="note">學生團隊原型，尚未經臨床人員審定。不是醫療、財務或資格判定。資料不上傳、不儲存。插圖為本專案原創角色，故事場景由 ChatGPT 生成。</p>
 </main>
 <script src="assets/core.js"></script>
