@@ -34,8 +34,6 @@ button{border:3px solid #23202b;box-shadow:0 4px 0 #23202b;transition:transform 
 button:hover{transform:translateY(-1px)}button:active{transform:translateY(4px);box-shadow:none}
 button:focus-visible{outline:4px solid #ffd27a;outline-offset:3px}
 button.primary{background:#ff8a4c;color:#23202b}
-.scene{border:3px solid #23202b;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #0f1728;margin:10px 0;background:#fff}
-.scene svg{display:block;width:100%}
 .hud{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px 0;background:#1d2a44}
 .stat{background:#fffaf0;border:3px solid #23202b;border-radius:12px;padding:6px 9px;font-size:14px;line-height:1.35}
 .stat b{display:block;font-size:20px}
@@ -54,7 +52,7 @@ button.primary{background:#ff8a4c;color:#23202b}
 .delta b.neg{color:#a8330f}.delta b.pos{color:#1c6b35}
 .stamp{display:inline-block;border:4px solid currentColor;border-radius:10px;padding:2px 16px;transform:rotate(-4deg);font-size:26px;font-weight:800}
 .title{font-size:46px;letter-spacing:4px;color:#ffd27a;text-shadow:0 4px 0 #0f1728;text-align:center;margin:10px 0 0}
-.scene+.card{margin-top:14px}
+.story+.card{margin-top:14px}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{body{background:#fff}main>h1,main>p{color:#000}}
@@ -447,45 +445,14 @@ function ending(){
 
 // 原創插圖：每件事一個場景；表情跟體力走、硬幣跟存款走
 const NAME={hosp:'醫院病房',home:'家裡客廳',bath:'濕滑的浴室',day:'白天的客廳',night:'深夜的房間',stairs:'公寓樓梯間',absent:'空著的照服員座位',rehab:'復健角落',bills:'堆著帳單的桌邊',sick:'病房裡的病床',back:'扶著腰的照顧者',family:'家庭會議'};
-const win=c=>`<rect x="40" y="28" width="130" height="90" rx="8" fill="${c}"/><path d="M105 28V118M40 73H170"/>`;
-const pic='<rect x="455" y="40" width="100" height="70" rx="4" fill="#fff"/><path d="M465 98l28-32 20 22 15-16 18 26z" fill="#8fbf8f"/>';
-const cross='<rect x="470" y="30" width="70" height="70" rx="10" fill="#fff"/><path d="M505 44v42M484 65h42" stroke="#e0533d" stroke-width="12"/>';
-const paper=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect width="38" height="46" fill="#fff"/><path d="M7 12h24M7 22h24M7 32h15"/></g>`;
-const word=(x,y,t,c='#23202b',n=24)=>`<text class="float" x="${x}" y="${y}" font-size="${n}" font-weight="800" stroke="none" fill="${c}">${t}</text>`;
-const mini=(x,c,h)=>`<g transform="translate(${x} 104)" class="bob2"><circle r="20" fill="#f2c9a0"/><path d="M-21 0Q-20-26 2-24Q24-22 21 2Q6-14-21 0Z" fill="${h}"/><circle cx="-7" cy="2" r="2"/><circle cx="7" cy="2" r="2"/><path d="M-18 22h36l6 56h-48z" fill="${c}"/></g>`;
-const PROPS={
- hosp:[()=>'#d6ecf0',()=>'#b7ccd6',st=>win(st>=30?'#9fd3ff':'#4a5a8a')+cross],
- home:[()=>'#f6dfc0',()=>'#c99b6d',st=>win(st>=30?'#9fd3ff':'#4a5a8a')+pic],
- bath:[()=>'#d9f0f5',()=>'#9cc3cf',()=>'<path d="M60 40h50v14M110 54l-20 18h40z" fill="#b9c4cc"/><g fill="#6cc4ff" class="float"><path d="M95 86q7 10 0 14q-7-4 0-14M125 92q7 10 0 14q-7-4 0-14"/></g><ellipse cx="300" cy="205" rx="70" ry="10" fill="#bfe8ff"/><path d="M450 40h100v90H450zM500 40v90M450 85h100" fill="#eef9fb"/>'+word(270,60,'小心滑！','#a8330f')],
- day:[()=>'#fdeab8',()=>'#c99b6d',()=>win('#bfe6ff')+'<circle class="float" cx="75" cy="55" r="17" fill="#ffd23f"/><circle cx="505" cy="72" r="36" fill="#fff"/><path d="M505 50v22l18 8" fill="none"/>'],
- night:[()=>'#3a466e',()=>'#5a4a6a',()=>win('#1a2444')+'<path d="M135 45a20 20 0 1 0 14 32a16 16 0 0 1-14-32z" fill="#ffe9a8"/>'+word(430,70,'Z z…','#ffe9a8',34)+word(255,40,'起來了','#fff',18)],
- stairs:[()=>'#e6e0d4',()=>'#a8a29a',()=>'<path d="M430 180v-30h40v-30h40v-30h40v-30h50v120z" fill="#c9c2b6"/><path d="M430 112L590 18" fill="none" stroke-width="6"/>'+word(60,60,'4F，沒電梯','#a8330f',22)],
- absent:[()=>'#f6dfc0',()=>'#c99b6d',()=>win('#9fd3ff')+'<g fill="none" stroke-dasharray="7 6"><circle cx="505" cy="100" r="22"/><path d="M480 124h50l8 58h-66z"/></g>'+word(470,62,'臨時請假','#a8330f',20)],
- rehab:[()=>'#e3f2dd',()=>'#a9c79c',()=>win('#9fd3ff')+'<path d="M460 185v-80h100v80M460 130h100" fill="none" stroke-width="7"/><g class="float" fill="#7a8fc0"><circle cx="480" cy="70" r="14"/><circle cx="540" cy="70" r="14"/><path d="M480 70h60"/></g>'],
- bills:[()=>'#f3e2d0',()=>'#b98b62',()=>pic+'<g class="float">'+paper(60,40,-12)+paper(110,62,9)+'</g>'+paper(465,128,-6)+paper(510,122,8)+'<path d="M455 170h110"/>'+word(270,50,'＄？','#a8330f',34)],
- sick:[()=>'#d6ecf0',()=>'#b7ccd6',()=>win('#9fd3ff')+cross+'<path d="M560 180V70h-20v18" fill="none"/><rect x="528" y="88" width="24" height="36" rx="6" fill="#bfe8ff"/>'+word(420,60,'發燒','#a8330f',22)],
- back:[()=>'#f6dfc0',()=>'#c99b6d',()=>win('#9fd3ff')+pic+word(150,150,'腰！','#a8330f',30)+'<path d="M190 150l-16-8m18 20l-20 4" stroke="#e0533d" stroke-width="5"/>'],
- family:[()=>'#f6dfc0',()=>'#c99b6d',()=>pic+mini(75,'#5aa6a0','#23202b')+mini(140,'#c46b8a','#6b4a2a')+word(285,48,'誰出錢？誰出力？','#23202b',20)]
-};
 const KINDS=[[/浴室/,'bath'],[/白天/,'day'],[/晚上/,'night'],[/電梯/,'stairs'],[/照服員/,'absent'],[/復健/,'rehab'],[/自費|現金|重新評估/,'bills'],[/住院期間|出院後/,'hosp'],[/再次住院/,'sick'],[/腰傷|撐不住/,'back']];
 const kindOf=t=>(KINDS.find(k=>k[0].test(t))||[0,'home'])[1];
+// 每一關的故事插圖。病房兩關共用；照顧者累倒沿用深夜紅豆湯
+const PIC={sick:'hosp',back:'tired'};
 function scene(kind,st,money,o={}){
  if(o.family)kind='family';
- const [wall,floor,props]=PROPS[kind]||PROPS.home;
- const mood=st>=60?'M-8 8 Q0 15 8 8':st>=30?'M-8 11 L8 11':'M-8 14 Q0 6 8 14';
- const coins=Math.max(0,Math.min(8,Math.ceil(money/START*8))), pos=i=>`cx="${18+(i%4)*23}" cy="${18+Math.floor(i/4)*22}" r="9" fill="#ffd27a"`;
- const gone=Math.max(0,(o.before??coins)-coins);
  const label=(NAME[kind]||NAME.home)+'，照顧者'+(st>=60?'精神還好':st>=30?'有點累':'很疲憊');
- return `<div class="scene ${o.shake?'shake':''}"><svg viewBox="0 0 600 240" role="img" aria-label="${label}">
- <rect width="600" height="240" fill="${wall(st)}"/><rect y="180" width="600" height="60" fill="${floor()}"/>
- <g stroke="#23202b" stroke-width="3">${props(st)}
- <rect x="330" y="128" width="110" height="22" rx="8" fill="#7a8fc0"/><rect x="420" y="90" width="22" height="95" rx="8" fill="#7a8fc0"/><path d="M340 150v35M425 185v8"/>
- <g transform="translate(385 88)"><g class="bob2"><circle r="24" fill="#f2c9a0"/><path d="M-24-4Q-18-30 6-24Q22-22 24-2Q0-14-24-4Z" fill="#d9d9de"/><g class="blink"><circle cx="-8" cy="2" r="2.5"/><circle cx="8" cy="2" r="2.5"/></g><path d="M-7 12Q0 16 7 12" fill="none"/><path d="M-26 26h50l8 34h-62z" fill="#8a6fae"/></g></g>
- <path d="M292 130h40M297 130l-8 60M327 130l8 60M293 160h38" fill="none" stroke-width="5"/>
- <g transform="translate(225 92)"><g class="bob"><circle r="27" fill="#f2c9a0"/><path d="M-28 2Q-30-34 2-30Q34-30 28 4Q14-18-28 2Z" fill="#4b3024"/><g class="blink"><circle cx="-9" cy="0" r="3"/><circle cx="9" cy="0" r="3"/></g><path d="${mood}" fill="none"/>
- ${st<30?'<path class="float" d="M30-14q8 12 0 16q-8-4 0-16" fill="#6cc4ff"/>':''}<path d="M-26 30h52l10 62h-72z" fill="#ff8a4c"/></g><path d="M-14 92v8M14 92v8" stroke-width="12"/></g>
- <g transform="translate(46 150)"><rect width="104" height="56" rx="12" fill="#fffaf0"/>${Array.from({length:coins},(_,i)=>`<circle class="${o.before===undefined?'coin':''}" style="animation-delay:${i*.06}s" ${pos(i)}/>`).join('')}${Array.from({length:gone},(_,i)=>`<circle class="lost" style="animation-delay:${.2+i*.18}s" ${pos(coins+i)}/>`).join('')}${coins?'':'<text x="52" y="35" text-anchor="middle" font-size="18" stroke="none" fill="#a8330f" font-weight="700">沒錢了</text>'}</g>
- </g></svg></div>`;
+ return `<figure class="story ${st<50?'dim':''} ${o.shake?'shake':''}"><img src="assets/story/${PIC[kind]||kind}.jpg" alt="${label}" width="1200" height="800"></figure>`;
 }
 // 對白（虛構角色）
 const LINES={
