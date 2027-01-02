@@ -41,7 +41,15 @@ button[disabled]{opacity:.45}
 .todo small{display:block;color:#4a5468;font-size:15px}
 summary{font-weight:800;font-size:19px;padding:10px 0;cursor:pointer}
 .note{font-size:13px;color:#4a5468;text-align:center}
-@media print{.hud,.dock,button,a.btn,.note{display:none!important}main{padding:0}}
+.sheet{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px;font-size:15px;line-height:1.5}
+.sheet h1{font-size:22px;margin:0 0 4px}.sheet h3{font-size:16px;margin:10px 0 4px;border-bottom:2px solid var(--ink)}.sheet p{margin:4px 0}
+.sheet table{width:100%;border-collapse:collapse}.sheet td,.sheet th{border:1px solid #888;padding:3px 6px;text-align:left;vertical-align:top}
+.sheet tr.miss td{background:#fff0ea}
+.warns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.warn{border:2px solid var(--no);border-radius:10px;padding:6px 8px}.warn.yellow{border-color:#b8860b}.warn ul{margin:4px 0;padding-left:18px}
+.ask{border-bottom:1px solid #888;min-height:24px}.small{font-size:12px;color:#4a5468}.fill{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:6px}
+.fill input{width:9em;font:inherit;font-weight:800;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink)}
+@page{size:A4;margin:12mm}
+@media print{.hud,.dock,button,a.btn,.note{display:none!important}body{background:#fff}main{padding:0;max-width:none}.sheet{border:0;padding:0;font-size:11.5pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .line{display:flex;justify-content:space-between;margin:8px 2px;position:relative}
 .line:before{content:"";position:absolute;left:8%;right:8%;top:17px;border-top:4px dashed #c9bfa8}
 .line span{position:relative;flex:1;text-align:center;font-size:12px;font-weight:700}
@@ -64,6 +72,8 @@ summary{font-weight:800;font-size:19px;padding:10px 0;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--sun);translate:0 2px;box-shadow:0 1px 0 var(--ink)}
 .chips small{display:block;font-size:12px;font-weight:600;color:#4a5468}
 .event.gift{border-color:#b8860b;background:#fff6d5}
+.tip{background:#fff6d5;border-left:6px solid #b8860b;border-radius:8px;padding:6px 10px;margin:6px 0;font-weight:700;text-align:left}
+.tip.red{background:#ffe3da;border-color:var(--no);color:var(--no)}
 .own{width:100%;font:inherit;padding:10px;border:2px dashed var(--ink);border-radius:12px;background:#fff}
 </style></head>
 <body><main id="app"></main><div class="dock" id="dock" hidden></div>
@@ -147,6 +157,29 @@ function luck(){
  if(g){G.seen.add(g[1]);apply(g[2],g[3],g[4])}
  return g;
 }
+// 小提醒：依關鍵字回固定句子（不是 AI），文字不會傳出手機。內容待護理師審核
+const DANGER=[/想死|不想活|自殺|活不下去/,'先打 1925 安心專線（24 小時）。有立即危險打 119'];
+const URGENT=[/叫不醒|沒反應|昏|喘不過|很喘|不能呼吸|胸痛|嘴歪|話說不清|抽搐|流很多血|吐血/,'這可能很危險，馬上打 119'];
+const TIPS=[
+ [/睡|半夜|晚上|熬夜/,'床邊放便盆椅和小夜燈。問長照人員能不能請人代班'],
+ [/錢|付不|費用|貴|借/,'找醫院社工，或打 1957。不要向地下錢莊借錢'],
+ [/累|哭|煩|壓力|撐不|崩潰|生氣/,'打照顧者專線 0800-507-272（平日 9–18）。找人換班休息'],
+ [/跌|滑|摔/,'浴室裝扶手、鋪防滑墊。裝之前先問長照人員'],
+ [/嗆|吞|吃不|不吃|喝水|體重|瘦/,'記下吃了多少、有沒有嗆到，拿給護理師看'],
+ [/藥/,'帶全部藥袋給藥師看，用藥盒分好'],
+ [/尿|大便|便祕|便秘|失禁/,'記下幾點上廁所，問護理師怎麼照顧和補助'],
+ [/傷口|皮膚|紅|腫|發燒|流膿/,'拍照記下來，盡快問護理師或看醫生'],
+ [/看病|回診|交通|接送|車|樓梯/,'打 1966 問長照交通車'],
+ [/工作|上班|請假|公司|辭職/,'先問家庭照顧假，不要急著辭職'],
+ [/哥|姊|姐|弟|妹|家人|手足/,'拿帳單和時間表開家人會議，說好誰做什麼'],
+ [/復健|走路|不想動|不走/,'問她是不是怕痛，告訴復健老師']
+];
+function advise(v){
+ for(const [re,text] of [DANGER,URGENT])if(re.test(v))return {red:true,text};
+ const hit=TIPS.filter(([re])=>re.test(v)).slice(0,2).map(x=>x[1]);
+ return {red:false,text:hit.length?hit.join('；'):'記下來了，回診時拿給護理師看'};
+}
+const tipBox=v=>{if(!v)return '';const a=advise(v);return `<div class="tip${a.red?' red':''}">${a.red?'🚨':'💡'} ${a.text}</div>`};
 const SLOTS=3,$=s=>document.querySelector(s),app=$('#app'),dock=$('#dock');
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 let G;
@@ -209,12 +242,13 @@ function node(k){
  screen(`${hud()}${lanes(k)}<h2>${WHEN[k]}：一起來了 ${evs.length} 件事</h2><p class="note">可以多選。做越多越累</p>
  ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s"><em>${LANES.find(l=>l[0]===ev.l)[2]}線${G.carry.includes(ev)?'・上次沒處理':ev.why?'・因為'+ev.why:''}</em><h3><span>${ev.e}</span>${ev.t}</h3>
  <div class="chips">${shown[n].map((p,j)=>`<button data-e="${n}" data-o="${j}" aria-pressed="false">${p.i} ${p.b}<small>${cost(p)}</small></button>`).join('')}</div></div>`).join('')}
- <input class="own" id="own" maxlength="30" placeholder="✏️ 我家還要…（可以不寫）">`,
+ <input class="own" id="own" maxlength="30" placeholder="✏️ 我家還要…（可以不寫）"><div id="tip" aria-live="polite"></div>`,
  `<div><button class="go" id="run">就這樣做</button></div>`);
  app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{
   const set=picks[+b.dataset.e],j=+b.dataset.o;set.has(j)?set.delete(j):set.add(j);
   b.setAttribute('aria-pressed',set.has(j));
  });
+ $('#own').oninput=e=>$('#tip').innerHTML=tipBox(e.target.value.trim());
  $('#run').onclick=()=>result(k,evs,picks.map((set,n)=>[...set].map(j=>shown[n][j])),$('#own').value.trim());
 }
 function result(k,evs,picks,own){
@@ -236,9 +270,39 @@ function result(k,evs,picks,own){
  screen(`${hud()}${lanes(k)}
  ${rows.map((r,n)=>`<div class="event ${r.ok?'ok':'no'}" style="animation-delay:${n*.15}s"><h2>${r.ok?'👍':'💥'} ${r.t}</h2>${r.text}</div>`).join('')}
  ${good?`<div class="event ok gift" style="animation-delay:.4s"><div class="big">${good[0]}</div><h2>好消息：${good[1]}</h2><b>${[good[2]&&`💰 +${wan(good[2])}`,good[3]&&`💪 +${good[3]}`,good[4]&&`🧠 +${good[4]}`].filter(Boolean).join('　')}</b></div>`:''}
+ ${own?`<h2>你寫的事</h2>${tipBox(own)}`:''}
  <p class="loss" style="text-align:center">${diff?'這一站加起來：'+diff:''}</p>
  <button class="go" id="next">${last?'看我的清單':'往下走：'+WHEN[k+1]}</button>`);
  $('#next').onclick=()=>last?end():node(k+1);
+}
+// 衛教單：一張 A4，給家屬帶回家、和護理師一起看
+function sheet(){
+ const esc=v=>v.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+ const now=new Date(),date=`${now.getFullYear()} 年 ${now.getMonth()+1} 月 ${now.getDate()} 日`;
+ const red=G.c.signs.filter(s=>s.includes('119')),yellow=G.c.signs.filter(s=>!s.includes('119'));
+ const box=(t,list,cls)=>`<div class="warn ${cls}"><b>${t}</b><ul>${list.map(s=>`<li>${s.split('：')[0]}</li>`).join('')}</ul></div>`;
+ screen(`<div class="sheet">
+ <div class="fill"><label>姓名：<input id="nm" maxlength="12" autocomplete="off"></label><span>${date}</span></div>
+ <h1>${G.c.i} ${G.c.n}：回家照顧衛教單</h1>
+  <h3>1. 出院前要做的事（做好打勾）</h3>
+ <table><tr><th>□</th><th>要做什麼</th><th>怎麼做</th></tr>
+ ${ITEMS.map(x=>item(x[0])).map(c=>`<tr class="${G.bag.includes(c.id)?'':'miss'}"><td>□</td><td>${c.i} ${c.n}${G.bag.includes(c.id)?'':' ★'}</td><td>${c.how}</td></tr>`).join('')}</table>
+ <p class="small">★ 是你在遊戲裡還沒做的事，請先做。</p>
+ <h3>2. 看到這些要快做</h3>
+ <div class="warns">${box('🔴 馬上打 119',red,'red')}${box('🟡 快去看醫生或找護理師',yellow,'yellow')}</div>
+ <h3>3. 照顧的人也要休息</h3>
+ <p>累了就請人代班。心裡難過，打照顧者專線聊一聊。</p>
+ <h3>4. 電話</h3>
+ <table><tr><td>緊急救護</td><td><b>119</b></td><td>長照</td><td><b>1966</b></td></tr>
+ <tr><td>照顧者專線（平日 9–18）</td><td><b>0800-507-272</b></td><td>社會福利</td><td><b>1957</b></td></tr>
+ <tr><td>防詐騙</td><td><b>165</b></td><td>我的護理師</td><td>＿＿＿＿＿＿</td></tr></table>
+ <h3>5. 我想問護理師</h3>
+ ${(G.own.length?G.own.map(v=>`<p class="ask">□ ${esc(v)}</p>${tipBox(v)}`).join(''):'')}<p class="ask">□</p><p class="ask">□</p>
+ <p class="small">CareGap 衛教原型。內容尚未經專業審核，照護方法請以醫師、護理師指示為準。資格與金額以主管機關公告為準。</p>
+ </div>
+ <button class="go" id="print">🖨️ 列印</button><button id="back">回到結果</button>`);
+ $('#nm').value=G.name||'';$('#nm').oninput=e=>G.name=e.target.value;
+ $('#print').onclick=()=>print();$('#back').onclick=end;
 }
 function end(){
  const all=ITEMS.map(x=>item(x[0])),missed=c=>!G.bag.includes(c.id),first=all.filter(missed);
@@ -247,19 +311,19 @@ function end(){
  const row=c=>`<label class="${missed(c)?'miss':''}"><input type="checkbox"><span><b>${c.i} ${c.n}</b><small>${c.how}</small></span></label>`;
  screen(`<h1>${bad===0?'🏆 做得很好':bad<=3?'👍 過關了':'🌱 再試一次'}</h1>${hud()}${lanes(-1)}
  <div class="todo"><h2>你還沒做的 3 件事</h2>${first.map(row).join('')}
- ${G.own.length?`<h2>我自己寫的</h2>${G.own.map(v=>`<label><input type="checkbox"><span><b>${esc(v)}</b></span></label>`).join('')}`:''}
+ ${G.own.length?`<h2>我自己寫的</h2>${G.own.map(v=>`<label><input type="checkbox"><span><b>${esc(v)}</b>${tipBox(v)}</span></label>`).join('')}`:''}
  <h2>${G.c.n}：看到這些要快做</h2>${G.c.signs.map(s=>`<div class="why">${s}</div>`).join('')}
  ${G.good.length?`<details><summary>遇到的好事（${G.good.length} 件）</summary>${G.good.map(g=>`<p>${g[0]} ${g[1]}</p>`).join('')}</details>`:''}
  <details><summary>我做過的事</summary>${G.log.map((l,n)=>`<p><b>${WHEN[n]}</b><br>${l.rows?l.rows.map(r=>`${r.ok?'👍':'💥'} ${r.e} ${r.t} → ${r.did}`).join('<br>'):l.t}</p>`).join('')}</details>
  <details><summary>全部清單</summary>${all.map(row).join('')}</details></div>
- <button class="go" id="copy">📋 複製清單</button><button id="same">🔁 再玩一次</button><button id="other">👥 換一個病</button>
- <a class="btn" href="stress.html">💰 算我家的錢</a><button id="print">🖨️ 列印</button>
+ <button class="go" id="paper">📄 衛教單（可列印）</button><button id="copy">📋 複製清單</button><button id="same">🔁 再玩一次</button><button id="other">👥 換一個病</button>
+ <a class="btn" href="stress.html">💰 算我家的錢</a>
  <p class="note">緊急打 119・長照 1966・照顧者專線 0800-507-272。不懂就問醫生護理師。</p>`);
  $('#copy').onclick=async e=>{
-  const text=[`${G.c.n}照顧清單`,...all.map(c=>`□ ${c.n}：${c.how}`),'【看到這些要快做】',...G.c.signs,...(G.own.length?['【我自己寫的】',...G.own.map(v=>'□ '+v)]:[])].join('\n');
+  const text=[`${G.c.n}照顧清單`,...all.map(c=>`□ ${c.n}：${c.how}`),'【看到這些要快做】',...G.c.signs,...(G.own.length?['【我自己寫的】',...G.own.map(v=>`□ ${v}\n  → ${advise(v).text}`)]:[])].join('\n');
   try{await navigator.clipboard.writeText(text);e.target.textContent='✅ 已複製'}catch{e.target.textContent='無法複製，請改用列印'}
  };
- $('#print').onclick=()=>{app.querySelectorAll('details').forEach(d=>d.open=true);print()};
+ $('#paper').onclick=sheet;
  $('#same').onclick=()=>{G=fresh(G.c);pack()};
  $('#other').onclick=home;
 }
