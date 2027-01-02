@@ -74,6 +74,10 @@ summary{font-weight:800;font-size:19px;padding:10px 0;cursor:pointer}
 .event.gift{border-color:#b8860b;background:#fff6d5}
 .tip{background:#fff6d5;border-left:6px solid #b8860b;border-radius:8px;padding:6px 10px;margin:6px 0;font-weight:700;text-align:left}
 .tip.red{background:#ffe3da;border-color:var(--no);color:var(--no)}
+.care{background:#ffe3da;border:3px solid var(--no);border-radius:18px;padding:8px 14px;margin:10px 0;font-weight:700}
+.care h2{color:var(--no);margin:2px 0}.care p{margin:4px 0}.care a,.event a{color:var(--ink);font-size:1.15em}
+.art{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 35%;border-radius:14px;border:2px solid var(--ink);margin:6px 0}
+@media print{.art{display:none}}
 .own{width:100%;font:inherit;padding:10px;border:2px dashed var(--ink);border-radius:12px;background:#fff}
 </style></head>
 <body><main id="app"></main><div class="dock" id="dock" hidden></div>
@@ -110,7 +114,7 @@ const CASES=[
 const ITEMS=[['ltc','📋','申請長照','住院時就問護理師'],['home','🛁','裝扶手','裝之前先問長照人員'],['teach','','','請護理師教你一次'],['paper','🧾','拿看病證明','出院前向醫院拿'],['shift','🗓️','排照顧的人','說好誰照顧、誰出錢'],['leave','🏢','問怎麼請假','一年有 7 天照顧假']];
 // 同一時間有好幾條線：長輩身體、你自己、錢與文件、家與工作
 // 情境方向參考公開報導與照顧者團體資料，人物與金額為虛構
-const LANES=[['body','🛏️','長輩'],['self','🫵','你'],['money','💰','錢'],['family','👪','家工']];
+const LANES=[['body','🛏️','長輩'],['self','🫵','你'],['money','💰','存款'],['family','👪','家工']];
 const E=(l,e,t,miss,opts,when,why)=>({l,e,t,miss,opts,when,why});
 const EV=[
  E('self','😵','好幾天睡很少','頭昏，差點跌倒',[o('🤝','請人代班',-.3,15,10,'好好睡一覺'),o('👪','請兄弟姊妹幫一晚',0,10,-5,'有人換班'),o('🗓️','白天補睡',0,10,0,'補回一點'),o('☕','喝咖啡撐',-.1,-20,-10,'更累了',1)]),
@@ -180,12 +184,25 @@ function advise(v){
  return {red:false,text:hit.length?hit.join('；'):'記下來了，回診時拿給護理師看'};
 }
 const tipBox=v=>{if(!v)return '';const a=advise(v);return `<div class="tip${a.red?' red':''}">${a.red?'🚨':'💡'} ${a.text}</div>`};
+// 任一項歸零就結束；體力或心力 30 以下時提醒照顧者資源
+const LOW=30;
+const dead=()=>[[G.m,'💰 存款'],[G.s,'💪 體力'],[G.h,'🧠 心力']].filter(([v])=>v<=0.001).map(x=>x[1]);
+const tel=n=>`<a href="tel:${n.replace(/-/g,'')}">${n}</a>`;
+const care=()=>G.s>LOW&&G.h>LOW?'':`<div class="care" role="alert"><h2>🆘 你快撐不住了</h2>
+ <p>${G.s<=LOW?'體力':''}${G.s<=LOW&&G.h<=LOW?'和':''}${G.h<=LOW?'心力':''}很低了。照顧的人也需要幫忙。</p>
+ <p>🤝 請人代班休息：打 ${tel('1966')}</p>
+ <p>☎️ 照顧者專線：${tel('0800-507-272')}（平日 9–18）</p>
+ ${G.h<=LOW?`<p>🫂 心情很差、晚上也能打：${tel('1925')}（24 小時）</p>`:''}</div>`;
+// 事件配圖：沿用原創插圖；沒有合適的就只顯示圖示
+const ART=[[/沒人來幫|幫忙的人/,'absent'],[/認不出|半夜|睡/,'night'],[/浴室|跌倒/,'bath'],[/手足|家人說/,'family'],[/輪椅|樓/,'stairs'],[/練身體|不想走|去醫院練/,'rehab'],[/公司|辭掉|看病/,'day'],[/好想哭|發燒了/,'tired'],[/錢|付|填|證明/,'bills']];
+const art=title=>{const a=ART.find(([re])=>re.test(title));return a?pic(a[1]):''};
+const pic=n=>`<img class="art" src="assets/story/${n}.jpg" alt="">`;
 const SLOTS=3,$=s=>document.querySelector(s),app=$('#app'),dock=$('#dock');
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 let G;
 const wan=n=>`${Math.round(n*10)/10} 萬`;
 const item=id=>{const [,i,n,how]=ITEMS.find(x=>x[0]===id);return id==='teach'?{id,i:G.c.teach[0],n:G.c.teach[1],how}:{id,i,n,how}};
-const hud=()=>`<div class="hud">${[['💰 錢',wan(G.m),G.m*10],['💪 體力',G.s,G.s],['🧠 心力',G.h,G.h]].map(([n,v,p])=>`<div class="${p<35?'low':''}">${n} ${v}<i><b style="width:${Math.max(0,Math.min(100,p))}%"></b></i></div>`).join('')}</div>`;
+const hud=()=>`<div class="hud">${[['💰 存款',wan(G.m),G.m*10],['💪 體力',G.s,G.s],['🧠 心力',G.h,G.h]].map(([n,v,p])=>`<div class="${p<35?'low':''}">${n} ${v}<i><b style="width:${Math.max(0,Math.min(100,p))}%"></b></i></div>`).join('')}</div>`;
 const apply=(m=0,s=0,h=0)=>{G.m=Math.max(0,G.m+m);G.s=Math.max(0,Math.min(100,G.s+s));G.h=Math.max(0,Math.min(100,G.h+h))};
 function screen(html,bar=''){app.innerHTML=html;dock.innerHTML=bar;dock.hidden=!bar;scrollTo(0,0)}
 const fresh=c=>({c,m:10,s:100,h:100,bag:[],log:[],carry:[],seen:new Set(),own:[],good:[]});
@@ -197,14 +214,14 @@ function home(){
 }
 // 銜接：急性病房 → PAC → 回家
 function bridge(){
- screen(`<h1>${G.c.i} ${G.c.who}</h1>
+ screen(`${pic('hosp')}<h1>${G.c.i} ${G.c.who}</h1>
  ${[['🚑','阿嬤病情穩定了'],['🏥','到復健病房：'+G.c.now],['🗓️','醫生說：7 天後回家'],['🙋','照顧阿嬤的人：你']].map(([i,t],n)=>`<div class="step" style="animation-delay:${n*.35}s"><span>${i}</span>${t}</div>`).join('')}
  <button class="go" id="next">開始準備</button>`);
  $('#next').onclick=pack;
 }
 function pack(){
  const cards=ITEMS.map(x=>item(x[0])),bag=[];
- screen(`${hud()}${lanes(0)}<h2>回家前，選 ${SLOTS} 件事做</h2>
+ screen(`${hud()}${lanes(0)}${pic('hosp')}<h2>回家前，選 ${SLOTS} 件事做</h2>
  <div class="grid">${cards.map((c,n)=>`<button data-n="${n}" aria-pressed="false"><span>${c.i}</span>${c.n}</button>`).join('')}</div>`,
  `<div>${'<span class="slot"></span>'.repeat(SLOTS)}<button class="go" id="run" disabled>回家</button></div>`);
  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
@@ -238,9 +255,9 @@ function node(k){
  const picks=evs.map(()=>new Set()),shown=evs.map(e=>shuffle(e.opts));
  // 學過照護技巧，第 1 週的個案事件多一個盾牌選項
  if(k===1&&G.bag.includes('teach')){const n=evs.findIndex(e=>e.l==='body');if(n>-1)shown[n].unshift(o('🛡️','用學過的方法：'+G.c.teach[1].slice(1),0,0,5,'有學過，做得很好'))}
- const cost=p=>[p.m&&`錢${p.m>0?'+':'−'}${Math.abs(p.m)}萬`,p.s<0&&'耗體力',p.s>0&&'回體力'].filter(Boolean).join('・')||'不花錢';
- screen(`${hud()}${lanes(k)}<h2>${WHEN[k]}：一起來了 ${evs.length} 件事</h2><p class="note">可以多選。做越多越累</p>
- ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s"><em>${LANES.find(l=>l[0]===ev.l)[2]}線${G.carry.includes(ev)?'・上次沒處理':ev.why?'・因為'+ev.why:''}</em><h3><span>${ev.e}</span>${ev.t}</h3>
+ const cost=p=>[p.m&&`存款${p.m>0?'+':'−'}${Math.abs(p.m)}萬`,p.s<0&&'耗體力',p.s>0&&'回體力'].filter(Boolean).join('・')||'不花錢';
+ screen(`${hud()}${care()}${lanes(k)}<h2>${WHEN[k]}：一起來了 ${evs.length} 件事</h2><p class="note">可以多選。做越多越累</p>
+ ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s"><em>${LANES.find(l=>l[0]===ev.l)[2]}線${G.carry.includes(ev)?'・上次沒處理':ev.why?'・因為'+ev.why:''}</em>${art(ev.t)}<h3><span>${ev.e}</span>${ev.t}</h3>
  <div class="chips">${shown[n].map((p,j)=>`<button data-e="${n}" data-o="${j}" aria-pressed="false">${p.i} ${p.b}<small>${cost(p)}</small></button>`).join('')}</div></div>`).join('')}
  <input class="own" id="own" maxlength="30" placeholder="✏️ 我家還要…（可以不寫）"><div id="tip" aria-live="polite"></div>`,
  `<div><button class="go" id="run">就這樣做</button></div>`);
@@ -266,8 +283,9 @@ function result(k,evs,picks,own){
  const good=luck();if(good)G.good.push(good);
  G.log[k]={lane,rows};
  const diff=[G.m-before[0],G.s-before[1],G.h-before[2]].map((v,i)=>Math.round(v*10)&&`${['💰','💪','🧠'][i]} ${v>0?'+':'−'}${i?Math.abs(Math.round(v)):wan(Math.abs(v))}`).filter(Boolean).join('　');
+ if(dead().length){G.over=dead();return end()}
  const last=k===WHEN.length-1;
- screen(`${hud()}${lanes(k)}
+ screen(`${hud()}${care()}${lanes(k)}
  ${rows.map((r,n)=>`<div class="event ${r.ok?'ok':'no'}" style="animation-delay:${n*.15}s"><h2>${r.ok?'👍':'💥'} ${r.t}</h2>${r.text}</div>`).join('')}
  ${good?`<div class="event ok gift" style="animation-delay:.4s"><div class="big">${good[0]}</div><h2>好消息：${good[1]}</h2><b>${[good[2]&&`💰 +${wan(good[2])}`,good[3]&&`💪 +${good[3]}`,good[4]&&`🧠 +${good[4]}`].filter(Boolean).join('　')}</b></div>`:''}
  ${own?`<h2>你寫的事</h2>${tipBox(own)}`:''}
@@ -309,7 +327,10 @@ function end(){
  const bad=G.log.flatMap(l=>l.rows||[]).filter(r=>!r.ok).length;
  const esc=v=>v.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
  const row=c=>`<label class="${missed(c)?'miss':''}"><input type="checkbox"><span><b>${c.i} ${c.n}</b><small>${c.how}</small></span></label>`;
- screen(`<h1>${bad===0?'🏆 做得很好':bad<=3?'👍 過關了':'🌱 再試一次'}</h1>${hud()}${lanes(-1)}
+ const lastRows=G.log[G.log.length-1].rows||[];
+ screen(`<h1>${G.over?'💔 遊戲結束':bad===0?'🏆 做得很好':bad<=3?'👍 過關了':'🌱 再試一次'}</h1>${hud()}
+ ${G.over?`<div class="event no"><h2>${G.over.join('、')} 用完了</h2>${pic('tired')}${lastRows.map(r=>`<p>${r.ok?'👍':'💥'} ${r.t}：${r.text}</p>`).join('')}${G.over.includes('💰 存款')?`<p>錢不夠時：找醫院社工，或打 ${tel('1957')}</p>`:''}</div>`:''}
+ ${G.over?'':pic(G.log.flatMap(l=>l.rows||[]).every(r=>r.ok)?'home':'help')}${care()}${lanes(-1)}
  <div class="todo"><h2>你還沒做的 3 件事</h2>${first.map(row).join('')}
  ${G.own.length?`<h2>我自己寫的</h2>${G.own.map(v=>`<label><input type="checkbox"><span><b>${esc(v)}</b>${tipBox(v)}</span></label>`).join('')}`:''}
  <h2>${G.c.n}：看到這些要快做</h2>${G.c.signs.map(s=>`<div class="why">${s}</div>`).join('')}
