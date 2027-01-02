@@ -65,7 +65,7 @@ window.CG = (() => {
     return {months, need12, text};
   }
 
-  const PAGES = [['index.html','首頁'],['decide.html','出院決定單'],['home.html','拍照檢核'],['paths.html','三條路比較'],['blocks.html','積木組合'],['stress.html','壓力測試'],['share.html','家人分擔'],['week.html','一週排班'],['story.html','情境故事'],['resources.html','資源'],['review.html','審查清單']];
+  const PAGES = [['index.html','首頁'],['ask.html','問問題'],['year.html','撐住這一年'],['kit.html','教材包'],['decide.html','出院決定單'],['home.html','拍照檢核'],['paths.html','三條路比較'],['blocks.html','積木組合'],['stress.html','壓力測試'],['share.html','家人分擔'],['week.html','一週排班'],['story.html','情境故事'],['resources.html','資源'],['review.html','審查清單']];
   function nav() {
     const here = location.pathname.split('/').pop() || 'index.html';
     document.head.insertAdjacentHTML('beforeend', '<style>.cg-nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #d8d5cc;font:14px system-ui,"PingFang TC",sans-serif}.cg-nav a{color:#174a7c;text-decoration:none;padding:4px 10px;border-radius:14px}.cg-nav a[aria-current]{background:#174a7c;color:#fff}@media print{.cg-nav{display:none!important}}</style>');
@@ -73,10 +73,10 @@ window.CG = (() => {
     theme();
   }
   // 每頁的主視覺插圖
-  const BANNER = {'blocks.html':['family','圓桌上的家庭會議'],'paths.html':['living','客廳裡討論照顧方式'],'home.html':['bath','浴室裡扶著助行器的阿嬤'],'decide.html':['hosp','病房裡討論出院'],'stress.html':['bills','一家人看著帳單'],'share.html':['family','圓桌上的家庭會議'],'week.html':['night','深夜的照顧'],'resources.html':['day','出門走走'],'review.html':['hosp','請護理師看看']};
+  const BANNER = {'blocks.html':['family','圓桌上的家庭會議'],'paths.html':['living','客廳裡討論照顧方式'],'home.html':['bath','浴室裡扶著助行器的阿嬤'],'decide.html':['hosp','病房裡討論出院'],'stress.html':['bills','一家人看著帳單'],'share.html':['family','圓桌上的家庭會議'],'week.html':['night','深夜的照顧'],'resources.html':['day','出門走走'],'ask.html':['hosp','向醫療團隊提問'],'review.html':['hosp','請護理師看看']};
   function theme() {
     const here = location.pathname.split('/').pop() || 'index.html';
-    document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="assets/theme.css">');
+    document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/motion.css">');
     const b = BANNER[here];
     if (b) document.querySelector('.cg-nav').insertAdjacentHTML('afterend', `<img class="cg-banner" src="assets/art/scene-${b[0]}.svg" alt="${b[1]}">`);
   }
