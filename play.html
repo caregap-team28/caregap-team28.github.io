@@ -101,9 +101,12 @@ summary{font-weight:800;font-size:19px;padding:10px 0;cursor:pointer}
 .mod,.combo{border:3px solid var(--ink);border-radius:16px;padding:6px 10px;margin:8px 0;font-weight:800;text-align:center;background:#e4f0ff;animation:pop .5s}
 .combo{background:var(--sun)}.mod small,.combo small{display:block;font-weight:600}
 @media print{.stage,.mod,.combo,.result{display:none}}
-.own{width:100%;font:inherit;padding:10px;border:2px dashed var(--ink);border-radius:12px;background:#fff}
+.cg-nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff;border-bottom:1px solid #d8d5cc;font-size:14px;font-weight:700}
+.cg-nav a{color:#174a7c;text-decoration:none;padding:4px 10px;border-radius:14px}.cg-nav a[aria-current]{background:#174a7c;color:#fff}
+@media print{.cg-nav{display:none}}
+.own{width:100%;font:inherit;font-size:16px;text-overflow:ellipsis;padding:10px;border:2px dashed var(--ink);border-radius:12px;background:#fff}
 </style></head>
-<body><main id="app"></main><div class="dock" id="dock" hidden></div>
+<body><nav class="cg-nav" aria-label="工具"><a href="index.html">首頁</a><a href="play.html" aria-current="page">CareGap</a><a href="stress.html">財務試算</a><a href="kit.html">資源包</a></nav><main id="app"></main><div class="dock" id="dock" hidden></div>
 <script>
 // 金額單位：萬元。個案、花費與結果都是遊戲假設，照護內容待護理師／個管師確認
 const WHEN=['出院前','第 1 週','第 1 個月','第 2–6 個月','第 7–12 個月'];
@@ -381,7 +384,7 @@ function node(k){
  ${pair?`<div class="combo">⚡ 撞在一起：${pair.n}<small>「${evs[pair.a].t}」＋「${evs[pair.b].t}」<br>兩件都處理好：🧠 +8。兩件都沒處理好：💪 −10、🧠 −10</small></div>`:''}
  ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s"><em>${LANES.find(l=>l[0]===ev.l)[2]}線${G.carry.includes(ev)?'・上次沒處理':ev.why?'・因為'+ev.why:''}</em>${stage(ev.t)}<h3><span>${ev.e}</span>${ev.t}</h3>
  <div class="chips">${shown[n].map((p,j)=>`<button data-e="${n}" data-o="${j}" aria-pressed="false">${p.i} ${p.b}<small>${cost(p)}</small></button>`).join('')}</div></div>`).join('')}
- <input class="own" id="own" maxlength="30" placeholder="✏️ 我家還要…（先記下後面統一匯出）"><div id="tip" aria-live="polite"></div>`,
+ <input class="own" id="own" maxlength="60" aria-label="我家也有的情況，想問護理師（統一匯出）" placeholder="✏️ 我家也有的情況，想問護理師（統一匯出）"><div id="tip" aria-live="polite"></div>`,
  `<div><button class="go" id="run">就這樣做</button></div>`);
  app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{
   const set=picks[+b.dataset.e],j=+b.dataset.o;set.has(j)?set.delete(j):set.add(j);
@@ -467,22 +470,22 @@ function end(){
  ${G.over?`<div class="event no"><h2>${G.over.join('、')} 用完了</h2>${pic('tired')}${lastRows.map(r=>`<p>${mark(r)} ${r.t}<br>${r.text}</p>`).join('')}${G.over.includes('💰 存款')?`<p>錢不夠時：找醫院社工，或打 ${tel('1957')}</p>`:''}</div>`:''}
  ${G.over?'':pic(G.log.flatMap(l=>l.rows||[]).every(r=>r.ok&&!r.mix)?'home':'help')}${care()}${lanes(-1)}
  <div class="todo"><h2>你還沒做的 3 件事</h2>${first.map(row).join('')}
- ${G.own.length?`<h2>我家還要…（${G.own.length} 件）</h2>${G.own.map(v=>`<label><input type="checkbox"><span><b>${esc(v)}</b>${tipBox(v)}</span></label>`).join('')}`:''}
+ ${G.own.length?`<h2>我家也有的情況，想問護理師（${G.own.length} 件）</h2>${G.own.map(v=>`<label><input type="checkbox"><span><b>${esc(v)}</b>${tipBox(v)}</span></label>`).join('')}`:''}
  <h2>${G.c.n}：看到這些要快做</h2>${G.c.signs.map(s=>`<div class="why">${s}</div>`).join('')}
  ${G.good.length?`<details><summary>遇到的好事（${G.good.length} 件）</summary>${G.good.map(g=>`<p>${g[0]} ${g[1]}</p>`).join('')}</details>`:''}
  <details><summary>我做過的事</summary>${G.log.map((l,n)=>`<p><b>${WHEN[n]}</b><br>${l.rows?l.rows.map(r=>`${mark(r)} ${r.e} ${r.t} → ${r.did}`).join('<br>'):l.t}</p>`).join('')}</details>
  <details><summary>全部清單</summary>${all.map(row).join('')}</details></div>
- ${G.own.length?'<button class="go" id="export">📤 匯出我家還要…</button>':''}<button class="go" id="paper">📄 衛教單（可列印）</button><button id="copy">📋 複製清單</button><button id="same">🔁 再玩一次</button><button id="other">👥 換一個病</button>
- <a class="btn" href="stress.html">💰 算我家的錢</a>
+ ${G.own.length?'<button class="go" id="export">📤 匯出想問護理師的事</button>':''}<button class="go" id="paper">📄 衛教單（可列印）</button><button id="copy">📋 複製清單</button><button id="same">🔁 再玩一次</button><button id="other">👥 換一個病</button>
+ <a class="btn" href="stress.html">💰 財務試算</a>
  <p class="note">緊急打 119・長照 1966・照顧者專線 0800-507-272。不懂就問醫生護理師。</p>`);
  $('#copy').onclick=async e=>{
-  const text=[`${G.c.n}照顧清單`,...all.map(c=>`□ ${c.n}：${c.how}`),'【看到這些要快做】',...G.c.signs,...(G.own.length?['【我家還要…】',...G.own.map(v=>`□ ${v}\n  → ${advise(v).text}`)]:[])].join('\n');
+  const text=[`${G.c.n}照顧清單`,...all.map(c=>`□ ${c.n}：${c.how}`),'【看到這些要快做】',...G.c.signs,...(G.own.length?['【我家也有的情況，想問護理師】',...G.own.map(v=>`□ ${v}\n  → ${advise(v).text}`)]:[])].join('\n');
   try{await navigator.clipboard.writeText(text);e.target.textContent='✅ 已複製'}catch{e.target.textContent='無法複製，請改用列印'}
  };
  $('#paper').onclick=sheet;
  if(G.own.length)$('#export').onclick=async e=>{
-  const text=[`我家還要…（${G.c.n}照顧）`,...G.own.map(v=>`□ ${v}\n  → ${advise(v).text}`)].join('\n');
-  const file=new File(['\ufeff'+text],'我家還要.txt',{type:'text/plain'});
+  const text=[`我家也有的情況，想問護理師（${G.c.n}照顧）`,...G.own.map(v=>`□ ${v}\n  → ${advise(v).text}`)].join('\n');
+  const file=new File(['\ufeff'+text],'想問護理師.txt',{type:'text/plain'});
   // 手機用分享選單，電腦直接下載；文字只由使用者自己送出
   if(navigator.canShare?.({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file]})}catch{}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -491,5 +494,7 @@ function end(){
  $('#same').onclick=()=>{G=fresh(G.c);pack()};
  $('#other').onclick=home;
 }
+// 玩到一半點選單會清掉進度，先問一次
+document.querySelector('.cg-nav').onclick=e=>{if(e.target.closest('a')&&G?.log.length&&!$('#paper')&&!$('.sheet')&&!confirm('離開會清掉這一局，確定嗎？'))e.preventDefault()};
 home();
 </script></body></html>

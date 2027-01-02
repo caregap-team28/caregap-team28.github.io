@@ -6,7 +6,7 @@
 <div class="card" id="pac"><h2>我家適用嗎？</h2><p>給急性後期照護（PAC）的家庭，共六類。</p><label for="dx">這次住院的原因</label><select id="dx"><option value="">請選擇</option></select><div id="pacOut" aria-live="polite"></div></div>
 <div class="bento">
 <a class="card wide main" href="play.html"><img src="assets/art/icon-story.svg" alt=""><b>1　CareGap</b><span>選個案闖關，2 分鐘拿到行動清單</span></a>
-<a class="card wide" href="stress.html"><img src="assets/art/icon-stress.svg" alt=""><b>2　壓力測試</b><span>換成你家：錢撐到第幾個月、人手何時不夠</span></a>
+<a class="card wide" href="stress.html"><img src="assets/art/icon-stress.svg" alt=""><b>2　財務試算</b><span>換成你家：錢撐到第幾個月、人手何時不夠</span></a>
 <a class="card wide" href="kit.html"><img src="assets/art/icon-review.svg" alt=""><b>3　帶去討論</b><span>出院資源包：常見問題、求助電話和官方資源</span></a>
 </div>
 <p class="note">學生團隊原型，尚未經臨床人員審定。不是醫療、財務或資格判定。資料不上傳、不儲存。插圖為本專案原創角色，故事場景由 ChatGPT 生成。</p>
@@ -20,7 +20,7 @@ dx.addEventListener('change', () => {
   const p = CG.PAC.find(x => x.id === dx.value);
   document.getElementById('pacOut').innerHTML = p
     ? `<p><b>PAC 收案條件</b></p><ul>${p.who.map(w => `<li>${w}</li>`).join('')}</ul><p><b>照護期間：</b>${p.days}</p><p class="warn">符合條件不等於一定收案，由醫院急性後期照護團隊評估。出院前向出院準備小組或個管師確認。</p><p class="note">依據：全民健康保險急性後期整合照護計畫（109 年 4 月 10 日修正）附件 1。</p>`
-    : dx.value === 'other' ? '<p class="warn">不在 PAC 六類裡。仍可以做下面的壓力測試；長照服務請撥 1966 詢問。</p>' : '';
+    : dx.value === 'other' ? '<p class="warn">不在 PAC 六類裡。仍可以做下面的財務試算；長照服務請撥 1966 詢問。</p>' : '';
 });
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
