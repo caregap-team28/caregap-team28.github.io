@@ -53,7 +53,7 @@ html body .bento a.wide.main{background:var(--coral);border-color:var(--coral)}
 .more-tools a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;color:var(--ink)}
 
 /* 進場動畫：新出現的內容依序浮上來 */
-html body main>*{animation:cg-in .5s cubic-bezier(.2,.8,.2,1) backwards}
+html body main>*{animation:none}
 html body main>*:nth-child(2){animation-delay:.06s}html body main>*:nth-child(3){animation-delay:.12s}html body main>*:nth-child(4){animation-delay:.18s}html body main>*:nth-child(n+5){animation-delay:.24s}
 html body main>.hud{animation:none}
 polyline[fill=none]:not([stroke-dasharray]){stroke-dasharray:2400;animation:cg-draw 1.2s ease-out backwards}
