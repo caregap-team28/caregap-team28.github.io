@@ -114,7 +114,7 @@ const stale=()=>Date.now()-new Date(CHECKED)>180*864e5?'<p class="card warn">資
 const copay=()=>{const q=QUOTA[P.level];return Math.floor(Math.min(P.use,q)*RATE[P.who]/100)+Math.max(0,P.use-q)};
 
 function home(){
- app.innerHTML=`<h1 class="title">撐住這一年</h1>${scene('home',80,START)}<p><b>CareGap</b> 讓剛結束 PAC 的家庭，在花錢之前，先看見每個照顧選擇對存款、收入和體力的影響。</p><p class="note">適用：髖部骨折，急性後期照護（PAC）中或剛結束的家庭。</p>${stale()}
+ app.innerHTML=`<h1 class="title">撐住這一年</h1>${art('home','陪阿嬤撕完這 12 頁日曆。')}<p><b>CareGap</b> 讓剛結束 PAC 的家庭，在花錢之前，先看見每個照顧選擇對存款、收入和體力的影響。</p><p class="note">適用：髖部骨折，急性後期照護（PAC）中或剛結束的家庭。</p>${stale()}
  <div class="card"><h2>看看哪個月錢可能不夠</h2><p>把照顧事件和金額排進 12 個月，畫出你家的存款曲線。</p>
  <button class="primary" id="play" style="width:100%;font-size:22px">▶ 開始遊戲</button>
  <button id="mine" style="width:100%">填我家的事件</button>
@@ -528,9 +528,19 @@ function chart(){
  ${h.map(p=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="6" fill="#ff8a4c" stroke="#23202b" stroke-width="2"/>`).join('')}
  ${[0,3,6,9,12].map(m=>`<text x="${x(m)}" y="170" font-size="14" text-anchor="middle">${m}月</text>`).join('')}</svg>`;
 }
+// 故事插圖（阿嬤的日曆）
+const STORY={home:'清晨的陽台：阿嬤扶著助行器澆花，女兒端著杯子，橘貓伸懶腰',tired:'深夜餐桌：阿嬤把一碗熱紅豆湯推給累到趴下的女兒',help:'雨天傍晚：鄰居端著熱湯、照顧服務員收著傘站在門口'};
+const art=(k,cap,cls='')=>`<figure class="story ${cls}"><img src="assets/story/${k}.jpg" alt="${STORY[k]}" width="1200" height="800">${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+// 過了一段日子：撕下一張日曆
+function tear(months){
+ if(!months||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.querySelectorAll('.tear').forEach(x=>x.remove());
+ const d=document.createElement('div');d.className='tear';d.setAttribute('aria-hidden','true');d.textContent=`過了 ${months} 個月`;
+ document.body.appendChild(d);setTimeout(()=>d.remove(),1150);
+}
 function turn(){
  const s=G.stages[G.i];
- app.innerHTML=bar()+scene(kindOf(s.title),G.st,G.s)+`<div class="card"><span class="tag">${s.when}・第 ${G.i+1} 件事</span><h2>${s.title}</h2>${(l=>l?talk('長輩',l[0])+talk('你',l[1],true):'')(LINES[s.title])}${G.i===0?'<p class="note">教學關：早申請通常比較有利。</p>':''}${G.st<50?'<p class="warn">照顧者體力偏低。低於 30 就算撐不住，這一局會結束。</p>':''}${G.i===6?'<p class="warn">缺錢時常遇到「保證高報酬」邀約，先撥 165 查證。</p>':''}
+ app.innerHTML=bar()+(G.st<50||s.title==='主要照顧者快撐不住'?art('tired','阿嬤沒多說什麼，只把湯推過來。',G.st<50?'dim':''):scene(kindOf(s.title),G.st,G.s))+`<div class="card"><span class="tag">${s.when}・第 ${G.i+1} 件事</span><h2>${s.title}</h2>${(l=>l?talk('長輩',l[0])+talk('你',l[1],true):'')(LINES[s.title])}${G.i===0?'<p class="note">教學關：早申請通常比較有利。</p>':''}${G.st<50?'<p class="warn">照顧者體力偏低。低於 30 就算撐不住，這一局會結束。</p>':''}${G.i===6?'<p class="warn">缺錢時常遇到「保證高報酬」邀約，先撥 165 查證。</p>':''}
  ${s.options.map((o,i)=>`<button class="choice pick" data-i="${i}"><span class="k">${'ABC'[i]}</span><span>${o.t}<span class="chips">${chips(hint(s,o.t).replace(/存款 −/g,'存款約 −').replace(/收入 −/g,'收入約 −'))}</span></span></button>${moreInfo(o.t)}`).join('')}</div>
  <details class="card"><summary>存款走勢與本局假設</summary>${chart()}<p class="note">起始存款 ${f(START)}；長照第 ${P.level} 級、${P.who}；每月想用服務 ${f(P.use)}、其他照顧支出 ${f(OTHER)}、家人投入 ${f(FAMILY)}。每月生活結餘 ${f(living())}，另有隨機生活事件。金額每局會浮動。除長照額度與自付比率外皆為虛構。存款用完，或照顧者體力低於 30，都算沒撐住。只鋪止滑墊後是否跌倒為隨機（假設 30%）。</p></details>`;
  document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>choose(+b.dataset.i));scrollTo(0,0);
@@ -564,7 +574,7 @@ function choose(i){
  app.innerHTML=bar()+scene(kindOf(s.title),G.st,G.s,{before:Math.max(0,Math.min(8,Math.ceil(before/START*8))),shake:G.s-before<=-40000||G.st<40,family:/家庭會議|請其他家人/.test(o.t)})+`<div class="card" role="status"><span class="tag">你選了</span><h2>${o.t}</h2><p>${o.say}</p>${G.quote&&G.quote.real!==G.quote.usual?`<p class="warn">這次實際花了 <b>${f(G.quote.real)}</b> 元，比一般估價${G.quote.real>G.quote.usual?'多':'少'} ${f(Math.abs(G.quote.real-G.quote.usual))} 元。</p>`:''}${react(G.s-before,G.st)}
  ${lines.map((l,i)=>`<div class="delta" style="animation-delay:${i*.15}s"><span>${l[0]}</span><b class="${l[1]<0?'neg':'pos'}">${l[1]>0?'+':''}${f(l[1])}</b></div>`).join('')}
  <p><button class="primary" id="next" style="width:100%">${end?'看這一年的結局':'下一件事 →'}</button></p></div>${book}${aidCard(kindOf(s.title))}<div class="card">${chart()}</div><p><button class="primary" id="next2" style="width:100%">${end?'看這一年的結局':'下一件事 →'}</button></p>`;
- $('#next').onclick=$('#next2').onclick=end?result:turn;scrollTo(0,0);
+ $('#next').onclick=$('#next2').onclick=()=>{tear(s.m);(end?result:turn)()};scrollTo(0,0);
 }
 // 同一組事件和運氣，只換掉某幾步的選擇，重新算到同一個時間點
 function replay(picks){
@@ -657,7 +667,7 @@ function summary(){
  $('#printSum').onclick=()=>print();$('#backResult').onclick=result;scrollTo(0,0);
 }
 function result(){
- app.innerHTML=scene('home',G.st,G.s)+ending()+`
+ app.innerHTML=(G.failed||G.collapsed?art('help','門打開了。照顧，不必一個人扛。'):art('home','日曆撕完這幾頁，早上的陽光還是照進來。'))+ending()+`
  ${reviewCards()}
  <div class="card"><h2>這一年的收支</h2><table><tr><td>生活結餘收入</td><td>+${f(G.sum.inc)}</td></tr><tr><td>照顧支出缺口</td><td>−${f(G.sum.gap)}</td></tr><tr><td>隨機生活事件</td><td>${G.sum.life>0?'+':''}${f(G.sum.life)}</td></tr></table><p class="note">每次照顧選擇的一次性費用另外計算。</p></div>
  <div class="card"><p>剩餘存款 <b>${f(G.s)}</b>｜未償債務 <b>${f(G.debt+G.loan)}</b>｜每月缺口 <b>${f(gapNow(G.month+1))}</b></p>${chart()}
