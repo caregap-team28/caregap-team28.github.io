@@ -131,6 +131,7 @@ button.beat{animation-duration:2s}button.beat:after{display:none}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row3>*{margin:6px 0!important;padding:10px 2px!important;font-size:15px!important}
 .opt span:empty,.step span:empty,.sit h3 span:empty,.grid span:empty,.big:empty{display:none}
 .grid button{min-height:60px}
+.story{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:4px 16px;margin:8px 0;font-size:18px;line-height:1.7}.story p{margin:10px 0}
 </style></head>
 <body><nav class="cg-nav" aria-label="工具"><a href="index.html">首頁</a><a href="play.html" aria-current="page">CareGap</a><a href="stress.html">財務試算</a><a href="kit.html">資源包</a><button type="button" id="buzz" aria-pressed="true" aria-label="震動開關">震動開</button></nav><main id="app"></main><div class="dock" id="dock" hidden></div>
 <script>
@@ -350,8 +351,18 @@ function home(){
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{G=fresh(CASES[+b.dataset.c]);bridge()});
 }
 // 銜接：急性病房 → PAC → 回家
+// 情境是虛構故事，用來幫家屬代入
+const STORY={
+ stroke:['她以前最愛煮一桌菜，現在連湯匙都拿不穩。','Ama used to love cooking a full table of dishes. Now she can barely hold a spoon.'],
+ hip:['她以前每天走路去市場，現在一站起來就發抖。','Ama used to walk to the market every day. Now she trembles the moment she stands.'],
+ hf:['她以前爬樓梯不用休息，現在走幾步就要停下來喘。','Ama used to climb stairs without a break. Now she stops to catch her breath after a few steps.'],
+ frail:['她以前總叫你多吃一點，現在換她一口飯吞很久。','Ama always told you to eat more. Now a single mouthful takes her a long time.'],
+ neuro:['她以前一刻也閒不下來，現在連翻身都要等人幫忙。','Ama never could sit still. Now she has to wait for someone just to turn over.'],
+ burn:['她以前最愛下廚，現在看到熱鍋就怕。','Ama used to love her kitchen. Now a hot pan frightens her.']
+};
 function bridge(){
  screen(`${pic('hosp')}<h1>${G.c.i} ${G.c.who}</h1><p class="lead">${G.c.now}</p>
+ <div class="story"><p>${STORY[G.c.id][0]}</p><p>她拉著你的手，小聲說：「我想回家。」</p><p>你笑著說好。走出病房才想到：<br><b>工作怎麼辦？錢夠嗎？晚上誰顧？</b></p><p>會慌很正常。先在這裡練一次。</p></div>
  <div class="step"><span></span>倒數 7 天！你是主要照顧者</div>
  <button class="go" id="next">接下任務</button>`);
  $('#next').onclick=pack;

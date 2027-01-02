@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>出院資源包｜CareGap</title><link rel="stylesheet" href="assets/app.css">
-<style>.faq summary{font-weight:800;cursor:pointer}.faq figure{margin:8px 0;text-align:center}.phones a{display:inline-block;margin:4px 10px 4px 0;font-weight:800}
-@media print{.cg-nav,.noprint{display:none!important}main{padding:0}html body .faq{margin:6px 0;padding:8px 10px;font-size:13px;break-inside:avoid}.faq img{width:90px;height:90px}}</style></head>
+<style>.faq summary{font-weight:800;cursor:pointer}.faq figure{margin:8px 0;text-align:center}.phones a{display:inline-block;margin:4px 10px 4px 0;font-weight:800}</style></head>
 <body><main>
 <h1>出院資源包</h1><p class="note">常見問題和可以找的資源。點問題看回答。查閱日期 2027-01-02，金額和資格以主管機關公告為準。緊急請打 119。</p>
 <div class="card phones"><h2>先記這幾支電話</h2><a href="tel:1966">長照 1966</a><a href="tel:0800507272">照顧者 0800-507-272</a><a href="tel:1957">福利 1957</a><a href="tel:165">反詐騙 165</a></div>
-<p class="noprint"><button class="primary" id="print">列印資源包</button></p>
 <h2>出院前</h2>
 <details class="card faq"><summary>急性後期照護（PAC）是什麼？我家適用嗎？</summary><p>急性期穩定後，健保在復健黃金期提供的整合照護。收案分六類，符合條件仍要由醫院團隊評估。</p><p class="note">資源：<a href="index.html#pac">查六類收案條件</a>｜<a href="https://www.nhi.gov.tw/ch/dl-44097-0e4152da5acf46b5ae01e93d5390a839-1.pdf" target="_blank" rel="noopener noreferrer">健保署 PAC 計畫</a></p></details>
 <details class="card faq"><summary>長照什麼時候可以申請？</summary><p>不用等出院。住院中就找出院準備小組，返家後可撥 1966。</p><p class="note">資源：<a href="https://1966.gov.tw/LTC/cp-6533-70777-207.html" target="_blank" rel="noopener noreferrer">1966 出院準備銜接長照</a></p><figure><img src="assets/qr/discharge.png" alt="QR code：申請長照（1966）" width="110" height="110"><figcaption class="note">掃碼看官方網頁</figcaption></figure></details>
@@ -26,7 +24,5 @@
 <section class="card" style="text-align:center"><h2>想算自己家的缺口</h2><p><a href="stress.html">做財務試算</a></p><img src="assets/qr/site.png" alt="QR code：CareGap 網站" width="130" height="130"><p class="note">caregap-team28.github.io｜學生團隊原型，尚未經臨床人員審定</p></section>
 </main>
 <script src="assets/core.js"></script>
-<script>CG.nav();document.getElementById('print').onclick=()=>print();
-// 列印時把答案全部打開
-addEventListener('beforeprint',()=>document.querySelectorAll('.faq').forEach(d=>d.open=true));</script><script src="assets/i18n.js"></script>
+<script>CG.nav();</script><script src="assets/i18n.js"></script>
 </body></html>
