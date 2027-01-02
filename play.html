@@ -30,6 +30,7 @@ button[disabled]{opacity:.45}
 .event{margin:14px 0;padding:18px 12px;text-align:center;background:#fff;border:4px solid var(--ink);border-radius:24px}
 .event .big{font-size:72px;line-height:1.2}
 .event.ok{border-color:var(--ok);background:#eefaf0;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.event.mix{border-color:#b8860b;background:#fff6d5;animation:pop .45s}
 .event.no{border-color:var(--no);background:#fff0ea;animation:shake .45s}
 .loss{font-size:20px;font-weight:800;color:var(--no)}
 @keyframes pop{from{opacity:0;scale:.7}}
@@ -63,7 +64,7 @@ summary{font-weight:800;font-size:19px;padding:10px 0;cursor:pointer}
 .step span{font-size:32px}
 .lanes{display:grid;grid-template-columns:52px repeat(5,1fr);gap:3px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px;font-size:12px;font-weight:700;text-align:center;align-items:center}
 .lanes i{display:block;height:18px;border-radius:6px;background:#eee8da;font-style:normal;line-height:18px}
-.lanes i.ok{background:#bfe6c9}.lanes i.no{background:#ffc9b5}.lanes .now{outline:3px solid var(--sun);border-radius:6px}
+.lanes i.ok{background:#bfe6c9}.lanes i.mix{background:#ffe6a8}.lanes i.no{background:#ffc9b5}.lanes .now{outline:3px solid var(--sun);border-radius:6px}
 .sit{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:10px;margin:12px 0;animation:pop .4s backwards}
 .sit h3{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:19px}.sit h3 span{font-size:34px}
 .sit em{display:inline-block;font-style:normal;font-size:12px;font-weight:800;background:var(--sun);border-radius:8px;padding:1px 8px}
@@ -133,27 +134,32 @@ const CASES=[
  week:[{t:'傷口好癢，一直抓',e:'😣',opts:[o('📞','問護理師',-.2,-5,0,'擦藥膏，睡得著了'),o('🌿','敷草藥',-1.5,-10,-20,'傷口發炎了',1),o('✋','抓一下沒關係',-1,-10,-15,'抓破了',1)]}],
  month:{t:'阿嬤不想穿緊身衣',e:'🥵',opts:[o('🗓️','分幾次穿',0,-10,-5,'疤比較平'),o('🗄️','收起來',-1.2,-5,-15,'手更伸不直',1),o('😠','每天吵架',0,-10,-25,'大家都好累',1)]}}
 ];
-const ITEMS=[['ltc','📋','申請長照','住院時就問護理師'],['home','🛁','裝扶手','裝之前先問長照人員'],['teach','','','請護理師教你一次'],['paper','🧾','拿看病證明','出院前向醫院拿'],['shift','🗓️','排照顧的人','說好誰照顧、誰出錢'],['leave','🏢','問怎麼請假','一年有 7 天照顧假']];
+const ITEMS=[['ltc','📋','申請長照','住院時就問護理師'],['home','🛁','裝扶手','裝之前先問長照人員'],['teach','','','請護理師教你一次'],['paper','🧾','拿看病證明','出院前向醫院拿'],['shift','🗓️','排照顧的人','說好誰照顧、誰出錢'],['leave','🏢','問怎麼請假','一年 7 天，通常沒薪水']];
 // 同一時間有好幾條線：長輩身體、你自己、錢與文件、家與工作
 // 情境方向參考公開報導與照顧者團體資料，人物與金額為虛構
 const LANES=[['body','🛏️','長輩'],['self','🫵','你'],['money','💰','存款'],['family','👪','家工']];
 const E=(l,e,t,miss,opts,when,why)=>({l,e,t,miss,opts,when,why});
+// not／only：不適用、只適用的個案（腳不能動就不該出現走路、自己站的情節）
+const fits=e=>!e.not?.includes(G.c.id)&&(!e.only||e.only.includes(G.c.id));
+const walk=e=>({...e,not:['neuro']}),bed=e=>({...e,only:['neuro']});
 const EV=[
  E('self','😵','好幾天睡很少','頭昏，差點跌倒',[o('🤝','請人代班',-.3,15,10,'好好睡一覺'),o('👪','請兄弟姊妹幫一晚',0,10,-5,'有人換班'),o('🗓️','白天補睡',0,10,0,'補回一點'),o('☕','喝咖啡撐',-.1,-20,-10,'更累了',1)]),
  E('self','😶','好想哭，好久沒見朋友','心情很差，什麼都不想做',[o('☎️','打電話聊聊',0,0,20,'有人懂你'),o('🏥','看心理醫生',-.1,-5,20,'醫生幫你'),o('☕','找朋友聊',-.1,0,10,'輕鬆一下'),o('🤐','忍著',0,0,-15,'心更難過',1)]),
- E('self','💭','想辭掉工作','突然辭職，沒薪水了',[o('🏢','先問能不能請假',0,0,5,'工作還在'),o('📊','算錢夠用多久',0,-5,5,'想清楚了'),o('☎️','找人商量',0,0,10,'慢慢想'),o('✍️','明天就辭職',-3,10,-10,'沒薪水了',1)]),
+ E('self','💭','想辭掉工作','突然辭職，沒薪水了',[o('🏢','先問能不能請假',0,0,5,'工作還在。但照顧假通常沒薪水'),o('📊','算錢夠用多久',0,-5,5,'想清楚了'),o('☎️','找人商量',0,0,10,'慢慢想'),o('✍️','明天就辭職',-3,10,-10,'沒薪水了',1)]),
  E('money','📄','好多表要填','太晚交，幫忙晚到',[o('🧑‍💼','請護理師幫忙列出來',0,-5,10,'一次辦好'),o('👪','請家人分著辦',0,0,0,'有人幫忙'),o('📅','自己跑一趟',0,-15,-5,'辦好了，好累')]),
  E('money','🧻','尿布錢越來越多','月底錢不夠',[o('📒','記下花多少',0,-5,5,'知道錢花去哪'),o('🔎','問政府有沒有幫忙',0,-5,5,'省到錢了'),o('📦','大家一起買',.2,-5,0,'省一點'),o('💳','刷卡慢慢還',-.8,0,-10,'要多還很多錢',1)]),
  E('money','💸','突然要付 2 萬','先欠著，很緊張',[o('🧑‍💼','找社工或打 1957',-1,-5,0,'有人幫一些'),o('🧾','查保險能不能賠',-.8,-5,0,'保險賠一些'),o('👪','請家人一起付',-1,0,-5,'少付一半'),o('🏦','跟地下錢莊借',-4,0,-20,'欠越來越多',1)]),
  E('family','🙄','家人說：有事再叫我','都是你在做',[o('📊','拿帳單一起分',0,-5,5,'說好誰做什麼'),o('📝','請他做一件事',0,5,10,'他帶阿嬤看病'),o('😡','在群組罵人',0,0,-20,'沒人理你',1)]),
- E('family','🎒','小孩有事，阿嬤也要看病','兩邊都沒顧到',[o('🚐','請人陪阿嬤看病',-.4,0,5,'有人陪了'),o('👪','請家人接小孩',0,0,0,'小孩有人接'),o('🏢','請照顧假',-.2,0,0,'請到假了'),o('🏃','自己跑兩邊',0,-25,-10,'累垮',1)]),
+ E('family','🎒','小孩有事，阿嬤也要看病','兩邊都沒顧到',[o('🚐','請人陪阿嬤看病',-.4,0,5,'有人陪了'),o('👪','請家人接小孩',0,0,0,'小孩有人接'),o('🏢','請照顧假',-.2,0,0,'請到假了，這天沒薪水'),o('🏃','自己跑兩邊',0,-25,-10,'累垮',1)]),
  E('family','⏳','幫忙的人兩週後才來','兩週沒人幫，好累',[o('📞','問長照人員怎麼辦',0,-5,5,'先有人幫一下'),o('💸','花錢請人幾天',-1.5,10,0,'這幾天有人顧'),o('🗓️','家人輪流兩週',0,-10,0,'撐過了')]),
- E('body','😔','阿嬤不想練身體','越躺越沒力氣',[o('👂','問她為什麼',0,-5,0,'她說怕痛'),o('🧑‍⚕️','告訴老師',0,0,5,'老師換方法'),o('🎯','一天多走一步',0,-5,5,'多走了幾步'),o('😤','罵阿嬤',0,0,-20,'她更不動',1)]),
+ walk(E('body','😔','阿嬤不想練身體','越躺越沒力氣',[o('👂','問她為什麼',0,-5,0,'她說怕痛'),o('🧑‍⚕️','告訴老師',0,0,5,'老師換方法'),o('🎯','一天多走一步',0,-5,5,'多走了幾步'),o('😤','罵阿嬤',0,0,-20,'她更不動',1)])),
+ bed(E('body','😔','阿嬤不想做復健','關節越來越硬',[o('👂','問她為什麼',0,-5,0,'她說怕痛'),o('🧑‍⚕️','告訴治療師',0,0,5,'治療師換方法'),o('🤲','照治療師教的幫她活動',0,-5,5,'關節比較不緊'),o('💪','用力硬拉',0,-5,-15,'拉痛了，她不肯做',1)])),
  E('body','💊','藥太多，阿嬤吃錯了','身體不舒服，去急診',[o('🗃️','用藥盒分好',-.1,0,5,'一看就知道'),o('🧑‍⚕️','請藥師看看',0,-5,5,'藥變少變清楚'),o('⏰','手機設鬧鐘提醒',0,0,0,'提醒有用')]),
  E('family','🚪','回家了，沒人來幫','第一週就累倒',[o('☎️','現在打 1966',-.3,-5,0,'開始安排了'),o('💸','花錢請人照顧',-2.5,10,0,'有人幫，但很貴'),o('💪','都自己做',0,-30,-15,'累倒了',1)],'noltc','沒先找長照'),
- E('body','🚿','阿嬤在浴室跌倒','傷更重了',[o('🏥','去看醫生',-1.5,-10,-10,'早點治好'),o('🛁','裝扶手',-1,-5,0,'不容易再跌'),o('🩹','貼藥布',-2,-10,-15,'拖太久，更嚴重',1)],'nohome','沒裝扶手'),
+ walk(E('body','🚿','阿嬤在浴室跌倒','傷更重了',[o('🏥','去看醫生',-1.5,-10,-10,'早點治好'),o('🛁','裝扶手',-1,-5,0,'不容易再跌'),o('🩹','貼藥布',-2,-10,-15,'拖太久，更嚴重',1)],'nohome','沒裝扶手')),
+ bed(E('body','🚿','抱阿嬤洗澡時滑了一下','兩個人都受傷',[o('🏥','去看醫生',-1.5,-10,-10,'早點治好'),o('🪑','裝扶手、用洗澡椅',-1,-5,0,'移位比較穩'),o('💪','下次更用力抱',0,-25,-10,'你的腰受傷了',1)],'nohome','沒裝扶手')),
  E('self','🤒','你發燒了，沒人代替','撐到去急診',[o('🤝','請人代班',-.3,15,10,'有人代班'),o('👪','家人開會',0,5,-5,'有人幫了'),o('💊','吃藥硬撐',-.2,-20,-10,'病好得慢',1)],'noshift','沒排好誰照顧'),
- E('family','🏢','要看病，公司不讓請假','扣錢又被罵',[o('📄','查照顧假',0,0,5,'請到假了'),o('🚕','花錢請人陪看病',-.6,0,0,'工作保住'),o('🔻','改做半天班',-2.5,10,-10,'錢少很多',1)],'noleave','沒先問請假'),
+ E('family','🏢','要看病，公司不讓請假','扣錢又被罵',[o('📄','請照顧假',-.2,0,5,'公司不能拒絕。但這天沒薪水'),o('🚕','花錢請人陪看病',-.6,0,0,'工作保住'),o('🔻','改做半天班',-2.5,10,-10,'錢少很多',1)],'noleave','沒先問請假'),
  E('money','🧾','保險少一張證明','錢沒拿到',[o('🏃','回醫院拿',-.1,-10,-5,'多跑一次，拿到了'),o('📞','問能不能寄來',-.1,0,0,'不用跑'),o('🤑','花錢找人代辦',-1.5,0,-15,'被收很多錢',1)],'nopaper','出院前沒拿證明')
 ];
 // 個案專屬事件：沒做任何有用的事，就會惡化
@@ -178,7 +184,7 @@ const GOOD=[
 // 每一站約 7 成機率遇到一件；有做的準備比較容易抽到
 function luck(){
  if(Math.random()>.7)return null;
- const can=GOOD.filter(g=>(!g[5]||G.bag.includes(g[5]))&&!G.seen.has(g[1]));
+ const can=GOOD.filter(g=>!(G.c.id==='neuro'&&/走了幾步|站得穩/.test(g[1]))&&(!g[5]||G.bag.includes(g[5]))&&!G.seen.has(g[1]));
  const g=shuffle(can.flatMap(x=>x[5]?[x,x,x]:[x]))[0];
  if(g){G.seen.add(g[1]);apply(g[2],g[3],g[4])}
  return g;
@@ -216,7 +222,7 @@ const care=()=>G.s>LOW&&G.h>LOW?'':`<div class="care" role="alert"><h2>🆘 你�
  <p>☎️ 照顧者專線：${tel('0800-507-272')}（平日 9–18）</p>
  ${G.h<=LOW?`<p>🫂 心情很差、晚上也能打：${tel('1925')}（24 小時）</p>`:''}</div>`;
 // 事件配圖：沿用原創插圖；沒有合適的就只顯示圖示
-const ART=[[/喝湯|兩口飯|滷肉/,'eat'],[/公斤/,'weigh'],[/皮膚/,'turn'],[/傷口|緊身衣/,'skin'],[/藥太多/,'pills'],[/沒人來幫|幫忙的人/,'absent'],[/認不出|半夜|睡/,'night'],[/浴室|跌倒/,'bath'],[/手足|家人說/,'family'],[/輪椅|樓/,'stairs'],[/練身體|不想走|去醫院練/,'rehab'],[/公司|辭掉|看病/,'day'],[/好想哭|發燒了/,'tired'],[/錢|付|填|證明/,'bills']];
+const ART=[[/喝湯|兩口飯|滷肉/,'eat'],[/公斤/,'weigh'],[/皮膚/,'turn'],[/傷口|緊身衣/,'skin'],[/藥太多/,'pills'],[/沒人來幫|幫忙的人/,'absent'],[/認不出|半夜|睡/,'night'],[/浴室|跌倒|洗澡/,'bath'],[/手足|家人說/,'family'],[/輪椅|樓/,'stairs'],[/練身體|做復健|不想走|去醫院練/,'rehab'],[/公司|辭掉|看病/,'day'],[/好想哭|發燒了/,'tired'],[/錢|付|填|證明/,'bills']];
 // 角色舞台：[角色, 水平位置%, 高度%, 動作]。依事件標題挑一組
 const STAGES=[
  [/喝湯|兩口飯/,['ama_shout',34,78,'shake'],['girl_stand',72,84],'咳咳！吞不下去…','🥣'],
@@ -232,9 +238,9 @@ const STAGES=[
  [/尿布|萬|保險/,['son_low',30,82,'droop'],['girl_stand',70,84,'shake'],'錢從哪裡來？','💸'],
  [/家人說/,['son_low',28,82],['girl_load',70,86,'shake'],'「有事再叫我。」','📱'],
  [/兩週後|沒人來幫/,['girl_load',34,86,'trudge'],['ama_angry',74,82],'只剩我一個？','🗓️'],
- [/不想練|不想走|緊身衣/,['ama_angry',36,84,'shake'],['girl_stand',74,84],'我不要！','💢'],
+ [/不想練|不想做|不想走|緊身衣/,['ama_angry',36,84,'shake'],['girl_stand',74,84],'我不要！','💢'],
  [/藥太多/,['ama_shout',34,78,'shake'],['page_hi',72,54,'jump'],'這顆是早上還晚上？','💊'],
- [/浴室/,['ama_shout',36,76,'fall'],['son_panic',74,82,'shake'],'哎唷！','💦'],
+ [/浴室|洗澡/,['ama_shout',36,76,'fall'],['son_panic',74,82,'shake'],'哎唷！','💦'],
  [/皮膚|傷口/,['ama_angry',36,82,'shake'],['girl_stand',72,84],'好癢、紅紅的…','❗'],
  [/輪椅/,['ama_angry',32,82],['son_panic',72,82,'shake'],'樓梯下不去！','🦽'],
  [/練身體/,['ama_angry',34,80],['son_low',72,80],'怎麼去醫院？','🚐']
@@ -330,11 +336,11 @@ function ride(){
 // 同一時間最多 3 件：上次沒處理的、因準備不足引發的、再隨機補滿
 function draw(k){
  const fresh=e=>!G.seen.has(e.t);
- const due=EV.filter(e=>e.when&&!G.bag.includes(e.when.slice(2))&&fresh(e));
+ const due=EV.filter(e=>fits(e)&&e.when&&!G.bag.includes(e.when.slice(2))&&fresh(e));
  const own=k===1?[caseEvent(G.c.week[0])]:k===2?[caseEvent(G.c.month)]:[];
  const list=[...G.carry,...own];
  const size=G.carry.length>1||Math.random()<.4?3:2;
- for(const e of [...shuffle(due).slice(0,k===1?1:2),...shuffle(EV.filter(e=>!e.when&&fresh(e)))]){
+ for(const e of [...shuffle(due).slice(0,k===1?1:2),...shuffle(EV.filter(e=>fits(e)&&!e.when&&fresh(e)))]){
   if(list.length>=Math.max(size,own.length+G.carry.length))break;
   if(!list.some(x=>x.l===e.l))list.push(e);
  }
@@ -342,7 +348,7 @@ function draw(k){
 }
 function lanes(now){
  return `<div class="lanes"><span></span>${['出院前','第1週','1個月','2–6月','7–12月'].map((w,n)=>`<span class="${n===now?'now':''}">${w}</span>`).join('')}
- ${LANES.map(([id,i,n])=>`<span>${i}${n}</span>${WHEN.map((_,k)=>{const v=G.log[k]?.lane?.[id];return `<i class="${v===1?'ok':v===0?'no':''}">${v===1?'✓':v===0?'!':''}</i>`}).join('')}`).join('')}</div>`;
+ ${LANES.map(([id,i,n])=>`<span>${i}${n}</span>${WHEN.map((_,k)=>{const v=G.log[k]?.lane?.[id];return `<i class="${v===1?'ok':v===.5?'mix':v===0?'no':''}">${v===1?'✓':v===.5?'△':v===0?'!':''}</i>`}).join('')}`).join('')}</div>`;
 }
 function node(k){
  const evs=draw(k);evs.forEach(e=>G.seen.add(e.t));
@@ -372,18 +378,20 @@ function result(k,evs,picks,own,mod,pair){
  if(own)G.own.push(own);
  evs.forEach((ev,n)=>{
   picks[n].forEach(p=>apply(p.m<0?p.m*(mod?.x||1):p.m,p.s-3-(mod?.s||0),p.h)); // 每多做一件事都要花時間
-  const ok=picks[n].some(p=>!p.bad);
+  const good=picks[n].filter(p=>!p.bad),harm=picks[n].filter(p=>p.bad),ok=good.length>0,mix=ok&&harm.length>0;
   if(!ok){apply(-.5,-10,-10-(ev.l==='body'&&mod?.cold||0));if(!G.carry.includes(ev))next.push(ev)}
-  lane[ev.l]=ok&&lane[ev.l]!==0?1:0;
-  const text=picks[n].length?picks[n].map(p=>p.r).join('；')+(ok?'':'；'+ev.miss):ev.miss;
-  rows.push({ok,e:ev.e,t:ev.t,text,did:picks[n].map(p=>p.b).join('、')||'沒處理'});
+  const v=!ok?0:mix?.5:1;
+  lane[ev.l]=ev.l in lane?Math.min(lane[ev.l],v):v;
+  const join=a=>a.map(p=>p.r).join('；');
+  const text=mix?`✔ ${join(good)}<br>✘ ${join(harm)}`:picks[n].length?join(picks[n])+(ok?'':'；'+ev.miss):ev.miss;
+  rows.push({ok,mix,e:ev.e,t:ev.t,text,did:picks[n].map(p=>p.b).join('、')||'沒處理'});
  });
  G.carry=next.slice(0,1);
  let chain='';
  if(pair){
-  const a=rows[pair.a].ok,b=rows[pair.b].ok;
-  if(a&&b){apply(0,0,8);chain='⚡ 兩件都接住了：🧠 +8'}
-  else if(!a&&!b){apply(0,-10,-10);chain='⚡ 兩件一起漏掉：💪 −10、🧠 −10'}
+  const pure=r=>r.ok&&!r.mix,a=rows[pair.a],b=rows[pair.b];
+  if(pure(a)&&pure(b)){apply(0,0,8);chain='⚡ 兩件都接住了：🧠 +8'}
+  else if(!a.ok&&!b.ok){apply(0,-10,-10);chain='⚡ 兩件一起漏掉：💪 −10、🧠 −10'}
  }
  const good=luck();if(good)G.good.push(good);
  G.log[k]={lane,rows};
@@ -391,7 +399,7 @@ function result(k,evs,picks,own,mod,pair){
  if(dead().length){G.over=dead();return end()}
  const last=k===WHEN.length-1;
  screen(`${hud()}${care()}${lanes(k)}
- ${rows.map((r,n)=>`<div class="event ${r.ok?'ok':'no'}" style="animation-delay:${n*.15}s"><div class="result">${art(r.t)}<img class="react actor-img" src="assets/chars/${r.ok?'page_jump':'son_panic'}.png" alt=""></div><h2>${r.ok?'👍':'💥'} ${r.t}</h2>${r.text}</div>`).join('')}
+ ${rows.map((r,n)=>`<div class="event ${r.mix?'mix':r.ok?'ok':'no'}" style="animation-delay:${n*.15}s"><div class="result">${art(r.t)}<img class="react actor-img" src="assets/chars/${r.mix?'page_hi':r.ok?'page_jump':'son_panic'}.png" alt=""></div><h2>${mark(r)} ${r.t}</h2>${r.mix?'<b>有幫到，也有扣分</b><br>':''}${r.text}</div>`).join('')}
  ${chain?`<div class="combo">${chain}</div>`:''}
  ${good?`<div class="event ok gift" style="animation-delay:.4s"><div class="big">${good[0]}</div><h2>好消息：${good[1]}</h2><b>${[good[2]&&`💰 +${wan(good[2])}`,good[3]&&`💪 +${good[3]}`,good[4]&&`🧠 +${good[4]}`].filter(Boolean).join('　')}</b></div>`:''}
  ${own?`${advise(own).red?tipBox(own):''}<p class="note">📝 已記下（共 ${G.own.length} 件），最後一起匯出</p>`:''}
@@ -399,6 +407,7 @@ function result(k,evs,picks,own,mod,pair){
  <button class="go" id="next">${last?'看我的清單':'往下走：'+WHEN[k+1]}</button>`);
  $('#next').onclick=()=>last?end():node(k+1);
 }
+const mark=r=>r.mix?'⚠️':r.ok?'👍':'💥';
 // 衛教單：一張 A4，給家屬帶回家、和護理師一起看
 function sheet(){
  const esc=v=>v.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
@@ -413,6 +422,7 @@ function sheet(){
  ${ITEMS.map(x=>item(x[0])).map(c=>`<tr class="${G.bag.includes(c.id)?'':'miss'}"><td>□</td><td>${c.i} ${c.n}${G.bag.includes(c.id)?'':' ★'}</td><td>${c.how}</td></tr>`).join('')}</table>
  <p class="small">★ 是你在遊戲裡還沒做的事，請先做。</p>
  <p>🚐 <b>出院交通</b>（提早 3–7 天預約）：復康巴士多需身心障礙證明；長照交通車需長照等級；無障礙計程車要先訂。訂車電話：＿＿＿＿＿＿</p>
+ <p>💸 <b>容易漏算的錢</b>：家庭照顧假併入事假，通常不給薪（一年 7 天，可用小時請，公司不能拒絕）。交通、尿布耗材也要算。</p>
  <h3>2. 看到這些要快做</h3>
  <div class="warns">${box('🔴 馬上打 119',red,'red')}${box('🟡 快去看醫生或找護理師',yellow,'yellow')}</div>
  <h3>3. 照顧的人也要休息</h3>
@@ -431,18 +441,18 @@ function sheet(){
 }
 function end(){
  const all=ITEMS.map(x=>item(x[0])),missed=c=>!G.bag.includes(c.id),first=all.filter(missed);
- const bad=G.log.flatMap(l=>l.rows||[]).filter(r=>!r.ok).length;
+ const bad=G.log.flatMap(l=>l.rows||[]).filter(r=>!r.ok||r.mix).length;
  const esc=v=>v.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
  const row=c=>`<label class="${missed(c)?'miss':''}"><input type="checkbox"><span><b>${c.i} ${c.n}</b><small>${c.how}</small></span></label>`;
  const lastRows=G.log[G.log.length-1].rows||[];
  screen(`<h1>${G.over?'💔 遊戲結束':bad===0?'🏆 做得很好':bad<=3?'👍 過關了':'🌱 再試一次'}</h1>${hud()}
- ${G.over?`<div class="event no"><h2>${G.over.join('、')} 用完了</h2>${pic('tired')}${lastRows.map(r=>`<p>${r.ok?'👍':'💥'} ${r.t}：${r.text}</p>`).join('')}${G.over.includes('💰 存款')?`<p>錢不夠時：找醫院社工，或打 ${tel('1957')}</p>`:''}</div>`:''}
- ${G.over?'':pic(G.log.flatMap(l=>l.rows||[]).every(r=>r.ok)?'home':'help')}${care()}${lanes(-1)}
+ ${G.over?`<div class="event no"><h2>${G.over.join('、')} 用完了</h2>${pic('tired')}${lastRows.map(r=>`<p>${mark(r)} ${r.t}<br>${r.text}</p>`).join('')}${G.over.includes('💰 存款')?`<p>錢不夠時：找醫院社工，或打 ${tel('1957')}</p>`:''}</div>`:''}
+ ${G.over?'':pic(G.log.flatMap(l=>l.rows||[]).every(r=>r.ok&&!r.mix)?'home':'help')}${care()}${lanes(-1)}
  <div class="todo"><h2>你還沒做的 3 件事</h2>${first.map(row).join('')}
  ${G.own.length?`<h2>我家還要…（${G.own.length} 件）</h2>${G.own.map(v=>`<label><input type="checkbox"><span><b>${esc(v)}</b>${tipBox(v)}</span></label>`).join('')}`:''}
  <h2>${G.c.n}：看到這些要快做</h2>${G.c.signs.map(s=>`<div class="why">${s}</div>`).join('')}
  ${G.good.length?`<details><summary>遇到的好事（${G.good.length} 件）</summary>${G.good.map(g=>`<p>${g[0]} ${g[1]}</p>`).join('')}</details>`:''}
- <details><summary>我做過的事</summary>${G.log.map((l,n)=>`<p><b>${WHEN[n]}</b><br>${l.rows?l.rows.map(r=>`${r.ok?'👍':'💥'} ${r.e} ${r.t} → ${r.did}`).join('<br>'):l.t}</p>`).join('')}</details>
+ <details><summary>我做過的事</summary>${G.log.map((l,n)=>`<p><b>${WHEN[n]}</b><br>${l.rows?l.rows.map(r=>`${mark(r)} ${r.e} ${r.t} → ${r.did}`).join('<br>'):l.t}</p>`).join('')}</details>
  <details><summary>全部清單</summary>${all.map(row).join('')}</details></div>
  ${G.own.length?'<button class="go" id="export">📤 匯出我家還要…</button>':''}<button class="go" id="paper">📄 衛教單（可列印）</button><button id="copy">📋 複製清單</button><button id="same">🔁 再玩一次</button><button id="other">👥 換一個病</button>
  <a class="btn" href="stress.html">💰 算我家的錢</a>
