@@ -80,21 +80,25 @@ window.CG = (() => {
     return {months, need12, text};
   }
 
-  const PAGES = [['index.html','首頁'],['ask.html','問問題'],['year.html','撐住這一年'],['kit.html','教材包'],['decide.html','出院決定單'],['home.html','拍照檢核'],['paths.html','三條路比較'],['blocks.html','積木組合'],['stress.html','壓力測試'],['share.html','家人分擔'],['week.html','一週排班'],['story.html','情境故事'],['resources.html','資源'],['review.html','審查清單']];
-  const MAIN = ['index.html','year.html','stress.html','kit.html'];   // 主線；其他收在首頁「更多工具」
+  const PAGES = [['index.html','首頁'],['year.html','撐住這一年'],['stress.html','壓力測試'],['kit.html','教材包']];
+  const PAC = [
+    {id:'stroke', name:'腦中風', who:['急性發作一個月內（部分特殊情況 40 天內）','醫療穩定，中度至中重度功能障礙（mRS 3–4）','團隊判斷有積極復健潛能'], days:'3–6 週為原則，展延一次，最多 12 週'},
+    {id:'burn', name:'燒燙傷', who:['急性期治療後，日常生活無法自理（巴氏量表 80 分以下），或傷口超過兩個月復原不良','醫療穩定，有復健意願與潛能'], days:'住院模式最長 3 個月（有重建手術可再延 1 個月）；日間模式 3 個月，可申請延長'},
+    {id:'nerve', name:'創傷性神經損傷', who:['年滿 18 歲，發病 60 天內','中度功能障礙（巴氏量表 40–70 分），醫療穩定','有排除條件，例如脊髓損傷、長期呼吸器依賴、末期疾病'], days:'3–6 週為原則，展延一次，最多 12 週'},
+    {id:'fracture', name:'脆弱性骨折（髖、脊椎、膝、骨盆）', who:['年滿 18 歲，發病或術後一個月內','住院手術後功能下降（巴氏量表 40–70 分）','醫療穩定、有復健潛能、本人同意'], days:'1–2 週為原則，展延一次，最多 3 週'},
+    {id:'heart', name:'心臟衰竭', who:['年滿 18 歲，因急性惡化住院','左心室射出分率 40% 以下且 Stage C–D（高於 40% 由心臟科認定）','醫療穩定，經評估可出院'], days:'門診個案管理模式，期滿 6 個月'},
+    {id:'frail', name:'衰弱高齡', who:['75 歲以上，且有帕金森氏症、失智症、慢性阻塞性肺病或第三期以上慢性腎臟病','住院超過 72 小時，治療完成一個月內仍功能下降','臨床衰弱量表 5–7 分、能配合治療、本人同意'], days:'2–3 週為原則，展延一次，最多 4 週'}
+  ];
   function nav() {
     const here = location.pathname.split('/').pop() || 'index.html';
     document.head.insertAdjacentHTML('beforeend', '<style>.cg-nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #d8d5cc;font:14px system-ui,"PingFang TC",sans-serif}.cg-nav a{color:#174a7c;text-decoration:none;padding:4px 10px;border-radius:14px}.cg-nav a[aria-current]{background:#174a7c;color:#fff}@media print{.cg-nav{display:none!important}}</style>');
-    document.body.insertAdjacentHTML('afterbegin', `<nav class="cg-nav" aria-label="工具">${PAGES.filter(([u]) => MAIN.includes(u) || u === here).map(([u,n]) => `<a href="${u}" ${u === here ? 'aria-current="page"' : ''}>${n}</a>`).join('')}<a href="index.html#more">更多工具</a></nav>`);
+    document.body.insertAdjacentHTML('afterbegin', `<nav class="cg-nav" aria-label="工具">${PAGES.map(([u,n]) => `<a href="${u}" ${u === here ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`);
     theme();
   }
-  // 每頁的主視覺插圖
-  const BANNER = {'blocks.html':['family','圓桌上的家庭會議'],'paths.html':['living','客廳裡討論照顧方式'],'home.html':['bath','浴室裡扶著助行器的阿嬤'],'decide.html':['hosp','病房裡討論出院'],'stress.html':['bills','一家人看著帳單'],'share.html':['family','圓桌上的家庭會議'],'week.html':['night','深夜的照顧'],'resources.html':['day','出門走走'],'ask.html':['hosp','向醫療團隊提問'],'review.html':['hosp','請護理師看看']};
   function theme() {
     const here = location.pathname.split('/').pop() || 'index.html';
     document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/motion.css">');
-    const b = BANNER[here];
-    if (b) document.querySelector('.cg-nav').insertAdjacentHTML('afterend', `<img class="cg-banner" src="${here === 'stress.html' ? 'assets/story/bills.jpg' : `assets/art/scene-${b[0]}.svg`}" alt="${b[1]}">`);
+    if (here === 'stress.html') document.querySelector('.cg-nav').insertAdjacentHTML('afterend', '<img class="cg-banner" src="assets/story/bills.jpg" alt="一家人圍著餐桌看帳單">');
   }
   function download(name, text, type) {
     const a = document.createElement('a');
@@ -102,5 +106,5 @@ window.CG = (() => {
     a.download = name; a.click(); URL.revokeObjectURL(a.href);
   }
   const copy = t => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject();
-  return {esc, fmt, parseMoney, widthCm, runway, simulate, hours, split, nav, download, copy, CHECKED: '2027-01-01'};
+  return {esc, fmt, parseMoney, widthCm, runway, simulate, hours, PAC, split, nav, download, copy, CHECKED: '2027-01-01'};
 })();
