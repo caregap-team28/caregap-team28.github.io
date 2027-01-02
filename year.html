@@ -81,6 +81,9 @@ details.more ul{margin:6px 0;padding-left:20px}
 .letter{background:#fff4d9;border:3px solid #23202b;border-radius:14px;padding:14px 18px;margin:10px 0}
 @media print{@page{size:A4;margin:10mm}.sum{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;font-size:11.5px;line-height:1.4}.sum h2{font-size:17px}.sum table{font-size:11px}.sum td,.sum th{padding:3px 5px}.sum small{font-size:10px}.sum .note{font-size:10px}.sum p,.sum ol{margin:4px 0}body:has(.sum) footer,body:has(.sum) body>p,body:has(.sum) .noprint{display:none!important}main{padding:0}}
 .sum{overflow-x:auto}.sum table{font-size:14px}
+.draw{perspective:800px;margin:8px 0}.draw>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 14px;border-radius:16px;background:#fff;border:2px solid #a8330f;animation:flip .6s cubic-bezier(.2,.8,.2,1) backwards}
+.draw small{grid-column:1/-1;color:#4a5468}.draw b{font-size:20px;color:#a8330f}.draw>.gain{border-color:#1c6b35}.draw>.gain b{color:#1c6b35}
+@keyframes flip{from{opacity:0;transform:rotateY(90deg)}}
 </style>
 <link rel="stylesheet" href="assets/motion.css">
 </head>
@@ -304,7 +307,7 @@ const FALL_RATE=0.3;
 const freshState=(stages,luck)=>({sum:{inc:0,gap:0,life:0},seen:new Set(),stages,luck,i:0,month:0,s:START,st:100,extra:0,debt:0,loan:0,ltcFrom:5,risk:false,fell:false,collapsed:0,picks:[],hist:[[0,START]],log:[],failed:0});
 function startGame(){
  G=freshState(draw(),null);
- G.luck={fall:Math.random()<FALL_RATE,q:G.stages.map(()=>between(.85,1.2)),m:Array.from({length:13},()=>({inc:between(.85,1.15),gap:between(-.25,.35),e:lifeEvent()}))};
+ G.luck={order:G.stages.map(s=>shuffle(s.options.map((_,i)=>i))),fall:Math.random()<FALL_RATE,q:G.stages.map(()=>between(.85,1.2)),m:Array.from({length:13},()=>({inc:between(.85,1.15),gap:between(-.25,.35),e:lifeEvent()}))};
  turn();
 }
 // 每月生活收支與隨機事件（全部是假設值）
@@ -322,6 +325,9 @@ function lifeEvent(){
  let e;do e=pool[Math.floor(Math.random()*pool.length)];while(G.seen.has(e[0])&&G.seen.size<pool.length);
  G.seen.add(e[0]);return [e[0],vary(e[1],.8,1.25)];
 }
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// 這段時間遇到的意外，翻成卡片
+const eventCards=ledger=>ledger.filter(r=>r.e).map((r,n)=>`<div class="draw"><div class="${r.e[1]<0?'lose':'gain'}" style="animation-delay:${.15+n*.45}s"><small>第 ${r.month} 個月・${r.e[1]<0?'突發狀況':'意外好消息'}</small><span>${r.e[0]}</span><b>${r.e[1]>0?'+':''}${f(r.e[1])}</b></div></div>`).join('');
 // 金額浮動：同一件事，每局價格不同
 const between=(a,b)=>a+Math.random()*(b-a);
 const round100=n=>Math.round(n/100)*100;
@@ -508,7 +514,7 @@ function tear(months){
 function turn(){
  const s=G.stages[G.i];
  app.innerHTML=bar()+(G.st<50||s.title==='主要照顧者快撐不住'?art('tired','阿嬤沒多說什麼，只把湯推過來。',G.st<50?'dim':''):scene(kindOf(s.title),G.st,G.s))+`<div class="card"><span class="tag">${s.when}・第 ${G.i+1} 件事</span><h2>${s.title}</h2>${(l=>l?talk('長輩',l[0])+talk('你',l[1],true):'')(LINES[s.title])}${G.i===0?'<p class="note">教學關：早申請通常比較有利。</p>':''}${G.st<50?'<p class="warn">照顧者體力偏低。低於 30 就算撐不住，這一局會結束。</p>':''}${G.i===6?'<p class="warn">缺錢時常遇到「保證高報酬」邀約，先撥 165 查證。</p>':''}
- ${s.options.map((o,i)=>`<button class="choice pick" data-i="${i}"><span class="k">${'ABC'[i]}</span><span>${o.t}<span class="chips">${chips(hint(s,o.t).replace(/存款 −/g,'存款約 −').replace(/收入 −/g,'收入約 −'))}</span></span></button>${moreInfo(o.t)}`).join('')}</div>
+ ${G.luck.order[G.i].map((i,n)=>{const o=s.options[i];return `<button class="choice pick" data-i="${i}"><span class="k">${'ABC'[n]}</span><span>${o.t}<span class="chips">${chips(hint(s,o.t).replace(/存款 −/g,'存款約 −').replace(/收入 −/g,'收入約 −'))}</span></span></button>${moreInfo(o.t)}`}).join('')}</div>
  <details class="card"><summary>存款走勢與本局假設</summary>${chart()}<p class="note">起始存款 ${f(START)}；長照第 ${P.level} 級、${P.who}；每月想用服務 ${f(P.use)}、其他照顧支出 ${f(OTHER)}、家人投入 ${f(FAMILY)}。每月生活結餘 ${f(living())}，另有隨機生活事件。金額每局會浮動。除長照額度與自付比率外皆為虛構。存款用完，或照顧者體力低於 30，都算沒撐住。只鋪止滑墊後是否跌倒為隨機（假設 30%）。</p></details>`;
  document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>choose(+b.dataset.i));scrollTo(0,0);
 }
@@ -538,7 +544,7 @@ function choose(i){
  const {s,o,before,lines,ledger}=applyChoice(i);
  const book=ledger.length?`<div class="card"><h2>📒 這段時間的存摺</h2><table><tr><th>月</th><th>生活結餘</th><th>照顧支出</th><th>生活事件</th><th>存款</th></tr>${ledger.map(r=>`<tr><td>${r.month}</td><td style="color:#1c6b35">+${f(r.inc)}</td><td style="color:#a8330f">${r.gap?'−'+f(r.gap):'0'}</td><td>${r.e?r.e[0]+'<br><b style="color:'+(r.e[1]<0?'#a8330f':'#1c6b35')+'">'+(r.e[1]>0?'+':'')+f(r.e[1])+'</b>':'平安無事'}</td><td><b>${f(r.s)}</b></td></tr>`).join('')}</table></div>`:'';
  const end=G.failed||G.collapsed||G.i===G.stages.length;
- app.innerHTML=bar()+scene(kindOf(s.title),G.st,G.s,{before:Math.max(0,Math.min(8,Math.ceil(before/START*8))),shake:G.s-before<=-40000||G.st<40,family:/家庭會議|請其他家人/.test(o.t)})+`<div class="card" role="status"><span class="tag">你選了</span><h2>${o.t}</h2><p>${o.say}</p>${G.quote&&G.quote.real!==G.quote.usual?`<p class="warn">這次實際花了 <b>${f(G.quote.real)}</b> 元，比一般估價${G.quote.real>G.quote.usual?'多':'少'} ${f(Math.abs(G.quote.real-G.quote.usual))} 元。</p>`:''}${react(G.s-before,G.st)}
+ app.innerHTML=bar()+scene(kindOf(s.title),G.st,G.s,{before:Math.max(0,Math.min(8,Math.ceil(before/START*8))),shake:G.s-before<=-40000||G.st<40,family:/家庭會議|請其他家人/.test(o.t)})+eventCards(ledger)+`<div class="card" role="status"><span class="tag">你選了</span><h2>${o.t}</h2><p>${o.say}</p>${G.quote&&G.quote.real!==G.quote.usual?`<p class="warn">這次實際花了 <b>${f(G.quote.real)}</b> 元，比一般估價${G.quote.real>G.quote.usual?'多':'少'} ${f(Math.abs(G.quote.real-G.quote.usual))} 元。</p>`:''}${react(G.s-before,G.st)}
  ${lines.map((l,i)=>`<div class="delta" style="animation-delay:${i*.15}s"><span>${l[0]}</span><b class="${l[1]<0?'neg':'pos'}">${l[1]>0?'+':''}${f(l[1])}</b></div>`).join('')}
  <p><button class="primary" id="next" style="width:100%">${end?'看這一年的結局':'下一件事 →'}</button></p></div>${book}${aidCard(kindOf(s.title))}<div class="card">${chart()}</div><p><button class="primary" id="next2" style="width:100%">${end?'看這一年的結局':'下一件事 →'}</button></p>`;
  $('#next').onclick=$('#next2').onclick=()=>{tear(s.m);(end?result:turn)()};scrollTo(0,0);

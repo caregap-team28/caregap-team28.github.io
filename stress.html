@@ -3,8 +3,12 @@
 <body><main>
 <style>#sum{position:sticky;top:0;z-index:30;display:block;width:100%;box-sizing:border-box;text-align:left;border:0;border-radius:14px;padding:10px 14px;margin:0 0 10px;font:inherit;color:#fff;background:#14213d;box-shadow:0 6px 18px rgba(20,33,61,.25);cursor:pointer}
 #sum b{display:block;font-size:17px}#sum span{font-size:13px}#sum.bad{background:#a8330f}#sum.ok{background:#1c6b35}input[aria-invalid="true"]{border:2px solid #a8330f!important;background:#fff4f1}
+#water{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;height:32px;margin-top:6px;align-items:end;border-bottom:2px solid rgba(255,255,255,.6)}
+#water i{display:block;height:0;background:#9fe3f0;border-radius:4px 4px 0 0;transition:height .7s cubic-bezier(.2,.8,.2,1),background-color .4s}
+#water i.dry{background:#ffd166}#sum small{display:block;font-size:11px;opacity:.85}#sum.nodata #water,#sum.nodata small{display:none}
+@media (prefers-reduced-motion:reduce){#water i{transition:none}}
 @media print{#sum{display:none!important}}</style>
-<button type="button" id="sum" class="mini" aria-live="polite"></button>
+<button type="button" id="sum" class="mini" aria-live="polite"><b></b><span></span><div id="water" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>水位：第 1–12 個月的存款，黃色是不夠</small></button>
 <h1>撐得過這一年嗎？</h1><p class="note">看兩件事：錢撐到第幾個月、人手從第幾個月不夠。下面是示範數字，請改成你家的。金額可寫「2.6萬」。</p><p class="note">給急性後期照護（PAC）家庭：腦中風、燒燙傷、創傷性神經損傷、脆弱性骨折、心臟衰竭、衰弱高齡。<a href="index.html#pac">看收案條件</a></p>
 <p class="warn" id="fromGame" hidden>剛才的遊戲是虛構家庭。這一步換成你家的數字。</p>
 <div class="card"><h2>你家的底</h2><div class="grid">
@@ -19,8 +23,8 @@
 <div><label for="who">身分別</label><select id="who"><option value="16">一般戶（自付 16%）</option><option value="5">老人津貼第二款或身障生活補助（5%）</option><option value="0">低收、中低收入戶等（0%）</option></select></div></div>
 <label for="ltc">每月長照服務自付金額</label><input id="ltc">
 <p class="note">先帶入「額度用滿」的自付金額；有照顧計畫或帳單請改成實際數字。超過額度的部分全額自付，請加在「其他照顧支出」。上面的服務時數只用來算人手。額度引用民間整理，請向 1966 確認；自付比率依<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0070059" target="_blank" rel="noopener noreferrer">長照服務申請及給付辦法</a>。</p>
-<label for="rate">缺口自費請人，每小時多少</label><input id="rate" value="200">
-<p class="note">200 元是示範假設，請改成你家問到的價格。</p>
+<label for="rate">缺口自費請人，每小時多少</label><input id="rate" value="350">
+<p class="note">預設 350 元。看護業者公開的鐘點行情約 300–500 元（非官方統計，依地區和病況不同），請改成你家問到的價格。</p>
 <label><input type="checkbox" id="fill" checked style="width:auto"> 缺的時數花錢請人補（算進存款）</label></div>
 <div class="card"><h2>萬一發生</h2><div id="events"></div></div>
 <div class="card" aria-live="polite"><div id="result"></div></div>
@@ -51,7 +55,13 @@ $('#events').innerHTML = EV.map(e => {
 new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (['save','income','once','cost'].includes(k) && /^\d+$/.test(v)) $('#' + k).value = v; });
 
 const NAMES = {save:'可動用存款', income:'每月能拿出', once:'第一個月一次性支出', cost:'每月其他照顧支出', ltc:'長照服務自付金額', rate:'缺口每小時自費', need:'需要有人照顧時數', family:'家人時數', service:'服務時數'};
-function say(cls, title, detail = '') { const el = $('#sum'); el.className = 'mini ' + cls; el.innerHTML = `<b>${title}</b><span>${detail}</span>`; }
+function say(cls, title, detail = '', series = null) {
+  const el = $('#sum'); el.className = 'mini ' + cls + (series ? '' : ' nodata');
+  el.querySelector('b').textContent = title; el.querySelector('span').textContent = detail;
+  if (!series) return;
+  const full = Math.max(1, ...series, (CG.parseMoney($("#save").value) || 0) - (CG.parseMoney($("#once").value) || 0));
+  $$('#water i').forEach((bar, i) => { bar.className = series[i] < 0 ? 'dry' : ''; bar.style.height = series[i] < 0 ? '7px' : Math.max(2, Math.round(series[i] / full * 30)) + 'px'; });
+}
 $('#sum').onclick = () => $('#result').scrollIntoView({behavior:'smooth', block:'center'});
 
 function run() {
@@ -101,7 +111,7 @@ function draw(a, b, ha, hb, fill, fillCost) {
     : fill && hb.firstGap ? (b.firstShort ? '花錢請人補人手，錢會不夠。' : '花錢請人補得起，但要先找得到人。')
     : b.firstShort && hb.firstGap ? '錢和人手都會出現缺口。' : b.firstShort ? '人手排得出來，錢會不夠。' : '錢撐得住，人手會不夠。';
   const top = Math.max(1, ...hb.series);
-  say(b.firstShort || (!fill && hb.firstGap) ? 'bad' : 'ok', verdict, `錢：${status(b)}｜人手：${hs(hb)}${fillCost ? `｜補人力一年多 ${CG.fmt(fillCost)} 元` : ''}　看明細 ↓`);
+  say(b.firstShort || (!fill && hb.firstGap) ? 'bad' : 'ok', verdict, `錢：${status(b)}｜人手：${hs(hb)}${fillCost ? `｜補人力一年多 ${CG.fmt(fillCost)} 元` : ''}　看明細 ↓`, b.series);
   $('#result').innerHTML = `<h2>${verdict}</h2><h3>錢</h3><div class="stats"><div class="stat">照原計畫<b>${status(a)}</b>年底 ${CG.fmt(a.end)}</div><div class="stat">加上勾選事件<b>${status(b)}</b>年底 ${CG.fmt(b.end)}</div></div>
   ${fill && hb.maxGap ? `<p class="warn">缺的時數花錢請人補，一年約多花 <b>${CG.fmt(fillCost)}</b> 元，已算進「加上勾選事件」的存款。</p>` : ''}
   <h3>人手</h3><div class="stats"><div class="stat">照原計畫<b>${hs(ha)}</b>${hd(ha)}</div><div class="stat">加上勾選事件<b>${hs(hb)}</b>${hd(hb)}</div></div>
