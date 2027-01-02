@@ -132,8 +132,45 @@ button.beat{animation-duration:2s}button.beat:after{display:none}
 .opt span:empty,.step span:empty,.sit h3 span:empty,.grid span:empty,.big:empty{display:none}
 .grid button{min-height:60px}
 .story{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:4px 16px;margin:8px 0;font-size:18px;line-height:1.7}.story p{margin:10px 0}
-#read{display:block;width:auto;margin:0 0 8px auto;padding:6px 14px;font-size:16px;border-width:2px;border-radius:20px;box-shadow:none}#read[aria-pressed="true"]{background:#ffd166}
 .fb{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 16px;margin:10px 0;text-align:left}.fb p{margin:8px 0;font-weight:700}.fb .note{font-weight:500}
+/* 道具欄：三格顯示名稱，出發鈕另起一行 */
+.dock>div{flex-wrap:wrap}.slot{flex:1 1 28%;min-width:0;height:auto;min-height:38px;padding:2px 4px;font-size:15px;font-weight:800;text-align:center;line-height:1.25}
+.dock .slot~button{flex:1 0 100%}main:has(+.dock .slot){padding-bottom:180px}html[lang=en] .slot{font-size:12px;line-height:1.15}
+/* 任務卡 */
+.mission{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 14px;margin:8px 0}.mission h2{margin:0 0 4px}.mission p{margin:4px 0;font-size:18px;font-weight:700}.mission b{color:var(--no)}
+/* 精簡頁首：時間軸一列、本關狀況收合、字體鈕收進工具列 */
+.tl{margin:2px 0 6px}.tl summary{list-style:none;padding:0;font-size:12px}.tl summary::-webkit-details-marker{display:none}
+.tl .line{margin:4px 0 0}.tl .line:before{top:13px}.tl .line b{width:28px;height:28px;font-size:15px}.tl .line .mid b{background:#ffe6a8}
+.tl summary small{display:block;text-align:right;color:#4a5468;font-weight:700;text-decoration:underline}.tl .lanes{margin-top:4px}
+.info{margin:4px 0}.info summary{font-size:16px;background:#fff6d5;border-radius:10px;padding:6px 10px}
+.bar{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.bar button{display:block;width:auto;margin:0;padding:6px 14px;font-size:16px;border-width:2px;border-radius:20px;box-shadow:none}
+body.playing:not(.fsopen) .cg-nav .cg-fs{display:none}
+.sit h3{margin-bottom:2px}
+.rules{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 14px;margin:6px 0}.rules[hidden]{display:none}.rules h3{margin:8px 0 0;font-size:17px;color:var(--no)}.rules p{margin:2px 0 6px}.rules button{font-size:16px;padding:8px}
+.bar #rulebtn{margin-left:auto}.mission button{margin:8px 0 4px;padding:6px;font-size:17px}.bar{flex-wrap:wrap;gap:6px}.bar button{padding:6px 8px;font-size:15px;white-space:nowrap}
+/* 新手教學 */
+.coach .shade{position:fixed;z-index:30;background:rgba(20,33,61,.62)}
+.coach .ring{position:fixed;z-index:31;border:4px solid var(--sun);border-radius:16px;pointer-events:none;animation:ring 1.2s infinite alternate}@keyframes ring{to{box-shadow:0 0 0 6px rgba(255,209,102,.5)}}
+.coach .bubble{position:fixed;z-index:32;left:10px;right:10px;max-width:420px;margin:auto;max-height:62vh;overflow:auto;background:var(--bg);border:3px solid var(--ink);border-radius:20px;padding:8px 12px}
+.coach .who{display:flex;gap:10px;align-items:center}.coach .who img{width:56px;height:56px;object-fit:contain;flex:none}.coach p{margin:4px 0;font-size:18px;font-weight:800}.coach .tapme{text-align:center;font-size:15px;color:#8a4b00}
+.coach .go{width:100%;min-height:56px;margin:6px 0}.coach .tfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}.coach .tfoot button{margin:0;min-height:56px;font-size:15px}
+/* 亮區很高時 */
+.coach .bubble.mini{padding:4px 10px}.coach .mini .who img,.coach .mini .tapme{display:none}.coach .mini p{font-size:16px;margin:2px 0}.coach .mini .go{min-height:48px;margin:4px 0}.coach .mini .tfoot button{min-height:40px;padding:2px 12px}
+html[data-fs="1"] .coach p{font-size:20px}html[data-fs="2"] .coach p{font-size:22px}
+@media (prefers-reduced-motion:reduce){.coach .ring{animation:none}}
+@media print{.coach{display:none}}
+/* 突發卡與數值跳動 */
+.flip{background:#fff;border:3px dashed var(--ink);border-radius:20px;padding:18px 14px;margin:10px 0;text-align:center;font-size:20px;font-weight:800;min-height:190px}.flip.open{border-style:solid;animation:flip .5s}.flip em{font-style:normal;font-size:15px;background:var(--sun);border-radius:8px;padding:2px 10px}.flip.good{background:#e3f4e6;border-color:var(--ok)}.flip.bad{background:#ffe3da;border-color:var(--no)}.flip.shield{background:#e4f0ff}.flip.mod{background:#fff6d5}
+@keyframes flip{from{transform:rotateY(90deg)}}
+.hud div{position:relative}.delta{position:absolute;right:-4px;top:-12px;z-index:2;border-radius:10px;padding:0 7px;font-size:15px;color:#fff;animation:pop .6s}.delta.up{background:var(--ok)}.delta.down{background:var(--no)}
+.max{margin:4px 0;text-align:center;font-size:14px;font-weight:800;color:#4a5468}.lucky{margin:4px 0;font-weight:900;color:var(--ok)}.todo small.ask{color:#174a7c;font-weight:800}
+.items button{display:block;width:100%;margin:8px 0;padding:10px 12px;text-align:left;font-size:18px}.items i{font-style:normal;color:#b8860b;margin-left:8px;letter-spacing:2px}.items em{float:right;font-style:normal;font-size:13px;border:2px solid var(--ink);border-radius:8px;padding:0 6px}.items small{display:block;font-size:15px;font-weight:600;color:#4a5468}.items small.star{color:#8a4b00;font-weight:900}.items button[aria-pressed=true]{background:var(--sun)}.items button.full{opacity:.45}
+.left{margin:0 0 4px;width:100%;text-align:center;font-size:18px;font-weight:900}.left b{letter-spacing:4px}main:has(+.dock .left){padding-bottom:180px}
+.hand{text-align:center;font-weight:800;line-height:2.2}.hand>span+span{display:inline-block;border:2px solid var(--ink);border-radius:10px;padding:0 8px;margin:0 3px;background:#fff;line-height:1.5}.hand .used{opacity:.4;text-decoration:line-through}.perk{background:#e3f4e6;border-radius:14px;padding:8px 12px;margin:8px 0;font-weight:800}.perk p{margin:2px 0}.flip .miss{font-size:16px;color:#8a2a12}.go small{display:block;font-size:15px}
+/* 衛教卡 */
+.ecard{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;margin:8px 0 0;text-align:left}.ecard h4{margin:0;font-size:15px;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}.ecard em{font-style:normal;font-size:12px;background:#fff6d5;border:1px solid #b8860b;border-radius:8px;padding:0 6px}.ecard h5{margin:4px 0;font-size:17px}.ecard p{margin:4px 0;font-weight:700}.ecard p b{display:block;font-size:13px;color:#4a5468}.ecard a{color:#174a7c}.ecard a[href^=tel]{font-weight:900;font-size:1.1em}.ecard .src{font-size:12px;font-weight:600}.ecard summary{font-size:16px;min-height:44px;line-height:44px}
+html[lang=en] .ecard .zh{display:none}html:not([lang=en]) .ecard .en{display:none}
+@media print{.ecard{break-inside:avoid}}
 </style></head>
 <body><nav class="cg-nav" aria-label="工具"><a href="index.html">首頁</a><a href="play.html" aria-current="page">CareGap</a><a href="stress.html">財務試算</a><a href="kit.html">資源包</a><button type="button" id="buzz" aria-pressed="true" aria-label="震動開關">震動開</button></nav><main id="app"></main><div class="dock" id="dock" hidden></div>
 <script>
@@ -143,28 +180,28 @@ const o=(i,b,m,s,h,r,bad)=>({i,b,m,s,h,r,bad});
 const CASES=[
 {id:'stroke',i:'',n:'中風',who:'阿嬤中風了',now:'右手右腳沒力，喝水會嗆到',
  teach:['','學餵飯'],signs:['嘴歪、手沒力、話說不清：打 119','常嗆到、發燒：看醫生'],
- week:[{t:'喝湯嗆到了',e:'',opts:[o('','問護理師怎麼煮',-.1,-5,-5,'湯變稠，好吞多了'),o('','用吸管喝',0,0,-10,'水衝太快，又嗆到',1),o('','過幾天再看',-1.5,-15,-20,'嗆到肺，發燒住院',1)]}],
+ week:[{t:'喝湯嗆到了',e:'',opts:[o('','問護理師怎麼煮',-.1,-5,-5,'湯變稠，好吞多了'),o('','用吸管喝',0,0,-10,'水衝太快，又嗆到',1),o('','請語言治療師評估',-.4,-3,8,'知道她能吃多稠')]}],
  month:{t:'每週要去醫院練身體',e:'',opts:[o('','叫長照車',-.3,-5,0,'車子準時來接'),o('','自己叫車',-1.2,5,3,'車錢花很多'),o('','不去了',0,-10,-15,'手腳更沒力',1)]}},
 {id:'hip',i:'',n:'髖部骨折',who:'阿嬤跌倒，骨頭斷了',now:'開刀後，怕站起來',
  teach:['','學扶阿嬤'],signs:['又跌倒、痛到站不起來：打 119','小腿又腫又痛：看醫生'],
- week:[{t:'阿嬤半夜自己上廁所',e:'',opts:[o('','床邊放便盆椅',-.3,-5,0,'不用走很遠'),o('','我不睡，聽著',0,-30,-15,'好幾天沒睡，好累',1),o('','叫阿嬤忍一忍',-1,-10,-20,'阿嬤又滑倒',1)]}],
- month:{t:'阿嬤怕痛，不想走',e:'',opts:[o('','請老師來家裡教',-.4,0,5,'慢慢練，敢走了'),o('','讓她一直坐',0,-20,-10,'腳沒力，更難扶',1),o('','逼她走',0,-10,-25,'兩個人都哭了',1)]}},
+ week:[{t:'阿嬤半夜自己上廁所',e:'',opts:[o('','床邊放便盆椅',-.3,-5,0,'不用走很遠'),o('','我不睡，聽著',0,-30,-15,'好幾天沒睡，好累',1),o('','睡前先陪她上廁所',0,-10,3,'半夜比較少起來')]}],
+ month:{t:'阿嬤怕痛，不想走',e:'',opts:[o('','請老師來家裡教',-.4,0,5,'慢慢練，敢走了'),o('','讓她一直坐',0,-20,-10,'腳沒力，更難扶',1),o('','請治療師調整走法',0,-8,5,'改小步走，比較不痛')]}},
 {id:'hf',i:'',n:'心臟衰竭',who:'阿嬤心臟不好',now:'走一下就喘，腳會腫',
  teach:['','學量體重'],signs:['喘到躺不下：打 119','幾天就變重、腳腫：打給醫院'],
- week:[{t:'鄰居送來一鍋滷肉',e:'',opts:[o('','吃一小口',0,0,-5,'吃到了，沒吃太鹹'),o('','難得嘛，吃個飽',-1.2,-15,-20,'太鹹了，喘到去急診',1),o('','全部丟掉',0,0,-15,'阿嬤生氣不吃',1)]}],
- month:{t:'三天重了 2 公斤',e:'',opts:[o('','打給醫院護理師',-.1,-5,0,'早點改藥，沒住院'),o('','不准喝水',-1,-10,-15,'頭暈，去醫院',1),o('','變胖很好啊',-1.8,-20,-25,'是身體積水，住院了',1)]}},
+ week:[{t:'鄰居送來一鍋滷肉',e:'',opts:[o('','吃一小口',0,0,-5,'吃到了，沒吃太鹹'),o('','難得嘛，吃個飽',-0.7,-15,-20,'太鹹了，喘到去急診',1),o('','收起來，另煮清淡的',-0.2,-8,3,'有熱菜吃，也不太鹹')]}],
+ month:{t:'三天重了 2 公斤',e:'',opts:[o('','打給醫院護理師',-.1,-5,0,'早點改藥，沒住院'),o('','不准喝水',-0.6,-10,-15,'頭暈，去醫院',1),o('','帶體重紀錄回門診',-0.2,-12,6,'醫生看紀錄調藥')]}},
 {id:'frail',i:'',n:'衰弱高齡',who:'阿嬤很老，生病後很虛',now:'吃很少，一直睡',
  teach:['','學煮軟的飯'],signs:['叫不醒、亂說話：打 119','吃不下、一直變瘦：看醫生'],
- week:[{t:'阿嬤只吃兩口飯',e:'',opts:[o('','多吃幾次，加蛋和豆',-.2,-10,0,'慢慢吃回來了'),o('','買很貴的營養品',-1.5,0,-10,'花很多錢，她不喝',1),o('','餓了自然會吃',-1,-10,-20,'更沒力，回醫院',1)]}],
- month:{t:'半夜認不出人',e:'',opts:[o('','馬上看醫生',-.3,-10,-5,'是生病了，早點治好'),o('','先去收驚',-.5,-10,-20,'拖太久，更嚴重',1),o('','睡飽就好',-1.5,-15,-25,'隔天去急診',1)]}},
+ week:[{t:'阿嬤只吃兩口飯',e:'',opts:[o('','多吃幾次，加蛋和豆',-.2,-10,0,'慢慢吃回來了'),o('','買很貴的營養品',-0.9,0,-10,'花很多錢，她不喝',1),o('','請語言治療師看吞嚥',-0.3,-5,6,'知道該煮多軟')]}],
+ month:{t:'半夜認不出人',e:'',opts:[o('','馬上看醫生',-.3,-10,-5,'是生病了，早點治好'),o('','先去收驚',-0.3,-10,-20,'拖太久，更嚴重',1),o('','開燈陪她，請醫護評估',0,-15,3,'她安定下來，也找到原因')]}},
 {id:'neuro',i:'',n:'神經損傷',who:'阿嬤車禍，傷到背',now:'腳不能動，要人幫忙翻身',
  teach:['','學翻身'],signs:['頭很痛、叫不太醒：打 119','皮膚紅紅不消：找護理師'],
- week:[{t:'屁股皮膚紅紅的',e:'',opts:[o('','翻身，問護理師',-.2,-15,0,'紅印不見了'),o('','擦藥用力按',-.8,-5,-15,'皮破了',1),o('','過幾天再看',-2,-20,-20,'傷口變深，要治療',1)]}],
- month:{t:'輪椅出不了家門',e:'',opts:[o('','問政府能不能幫忙裝',-.6,-5,0,'裝了斜坡，出得去了'),o('','家人用背的',0,-35,-10,'你的腰扭傷了',1),o('','乾脆不出門',-.3,0,-25,'阿嬤不說話了',1)]}},
+ week:[{t:'屁股皮膚紅紅的',e:'',opts:[o('','翻身，問護理師',-.2,-15,0,'紅印不見了'),o('','擦藥用力按',-0.5,-5,-15,'皮破了',1),o('','請護理師到家看',-.4,-3,8,'教你怎麼翻身')]}],
+ month:{t:'輪椅出不了家門',e:'',opts:[o('','問政府能不能幫忙裝',-.6,-5,0,'裝了斜坡，出得去了'),o('','家人用背的',0,-35,-10,'你的腰扭傷了',1),o('','問爬梯機租借',-0.3,-5,3,'先出得了門')]}},
 {id:'burn',i:'',n:'燒燙傷',who:'阿嬤被熱油燙傷',now:'傷口要換藥，手伸不直',
  teach:['','學換藥'],signs:['傷口紅腫、流膿、發燒：看醫生','很喘、叫不太醒：打 119'],
- week:[{t:'傷口好癢，一直抓',e:'',opts:[o('','問護理師',-.2,-5,0,'擦藥膏，睡得著了'),o('','敷草藥',-1.5,-10,-20,'傷口發炎了',1),o('','抓一下沒關係',-1,-10,-15,'抓破了',1)]}],
- month:{t:'阿嬤不想穿緊身衣',e:'',opts:[o('','分幾次穿',0,-10,-5,'疤比較平'),o('','收起來',-1.2,-5,-15,'手更伸不直',1),o('','每天吵架',0,-10,-25,'大家都好累',1)]}}
+ week:[{t:'傷口好癢，一直抓',e:'',opts:[o('','問護理師',-.2,-5,0,'擦藥膏，睡得著了'),o('','敷草藥',-0.9,-10,-20,'傷口發炎了',1),o('','冷敷、擦潤膚油',-0.1,-8,3,'比較不癢了')]}],
+ month:{t:'阿嬤不想穿緊身衣',e:'',opts:[o('','分幾次穿',0,-10,-5,'疤比較平'),o('','收起來',-0.7,-5,-15,'手更伸不直',1),o('','回燒傷門診調整',-0.3,-8,5,'改了尺寸，比較肯穿')]}}
 ];
 const ITEMS=[['ltc','','申請長照','住院時就問護理師'],['home','','裝扶手','裝之前先問長照人員'],['teach','','','請護理師教你一次'],['paper','','開診斷書','出院前向醫院拿'],['shift','','排誰來顧','講好誰顧、誰出錢'],['leave','','問公司請假','一年 7 天，通常沒薪水']];
 // 同一時間有好幾條線：長輩身體、你自己、錢與文件、家與工作
@@ -175,12 +212,12 @@ const E=(l,e,t,miss,opts,when,why)=>({l,e,t,miss,opts,when,why});
 const fits=e=>!e.not?.includes(G.c.id)&&(!e.only||e.only.includes(G.c.id));
 const walk=e=>({...e,not:['neuro']}),bed=e=>({...e,only:['neuro']});
 const EV=[
- E('self','','好幾天睡很少','頭昏，差點跌倒',[o('','請人代班',-.3,15,10,'好好睡一覺'),o('','請兄弟姊妹幫一晚',0,15,-12,'有人換班'),o('','白天補睡',0,8,-8,'補回一點'),o('','喝咖啡撐',-.1,-20,-10,'更累了',1)]),
+ E('self','','好幾天睡很少','頭昏，差點跌倒',[o('','請人代班',-.3,15,10,'好好睡一覺'),o('','請兄弟姊妹幫一晚',0,15,-12,'有人換班'),o('','白天補睡',0,8,-8,'補回一點'),o('','喝咖啡撐',-0.1,-20,-10,'更累了',1)]),
  E('self','','好想哭，好久沒見朋友','心情很差，什麼都不想做',[o('','打電話聊聊',0,-3,6,'有人懂你'),o('','看心理醫生',-.2,-8,30,'醫生幫你'),o('','找朋友聊',-.2,8,15,'輕鬆一下'),o('','忍著',0,0,-15,'心更難過',1)]),
- E('self','','想辭掉工作','突然辭職，沒薪水了',[o('','先問能不能請假',-.3,10,5,'工作還在。但照顧假通常沒薪水'),o('','算錢夠用多久',0,-8,15,'想清楚了'),o('','找人商量',0,-3,6,'慢慢想'),o('','明天就辭職',-3,10,-10,'沒薪水了',1)]),
+ E('self','','想辭掉工作','突然辭職，沒薪水了',[o('','先問能不能請假',-.3,10,5,'工作還在。但照顧假通常沒薪水'),o('','算錢夠用多久',0,-8,15,'想清楚了'),o('','找人商量',0,-3,6,'慢慢想'),o('','明天就辭職',-1.8,10,-10,'沒薪水了',1)]),
  E('money','','好多表要填','太晚交，幫忙晚到',[o('','請護理師幫忙列出來',0,-8,10,'一次辦好'),o('','請家人分著辦',0,-3,-8,'有人幫忙'),o('','自己跑一趟',.2,-15,-5,'當天送件，補助早下來')]),
- E('money','','尿布錢越來越多','月底錢不夠',[o('','記下花多少',.1,-8,3,'知道錢花去哪'),o('','問政府有沒有幫忙',.3,-15,3,'省到錢了'),o('','大家一起買',.2,-8,-5,'省一點'),o('','刷卡慢慢還',-.8,0,-10,'要多還很多錢',1)]),
- E('money','','突然要付 2 萬','先欠著，很緊張',[o('','找社工或打 1957',-1,-5,8,'有人幫一些'),o('','查保險能不能賠',-.8,-10,-3,'保險賠一些'),o('','請家人一起付',-1,0,-5,'少付一半'),o('','跟地下錢莊借',-4,0,-20,'欠越來越多',1)]),
+ E('money','','尿布錢越來越多','月底錢不夠',[o('','記下花多少',.1,-8,3,'知道錢花去哪'),o('','問政府有沒有幫忙',.3,-15,3,'省到錢了'),o('','大家一起買',.2,-8,-5,'省一點'),o('','刷卡慢慢還',-0.5,0,-10,'要多還很多錢',1)]),
+ E('money','','突然要付 2 萬','先欠著，很緊張',[o('','找社工或打 1957',-1,-5,8,'有人幫一些'),o('','查保險能不能賠',-.8,-10,-3,'保險賠一些'),o('','請家人一起付',-1,0,-5,'少付一半'),o('','跟地下錢莊借',-2.4,0,-20,'欠越來越多',1)]),
  E('family','','家人說：有事再叫我','都是你在做',[o('','拿帳單一起分',.3,-10,-8,'說好誰做什麼'),o('','請他做一件事',0,8,-3,'他帶阿嬤看病'),o('','在群組罵人',0,0,-20,'沒人理你',1)]),
  E('family','','小孩有事，阿嬤也要看病','兩邊都沒顧到',[o('','請人陪阿嬤看病',-.5,8,0,'有人陪了'),o('','請家人接小孩',0,-8,-5,'小孩有人接'),o('','請照顧假',-.3,-3,8,'請到假了，這天沒薪水'),o('','自己跑兩邊',0,-25,-10,'累垮',1)]),
  E('family','','幫忙的人兩週後才來','兩週沒人幫，好累',[o('','問長照人員怎麼辦',-.2,-5,3,'先有人幫一下'),o('','花錢請人幾天',-1.5,10,0,'這幾天有人顧'),o('','家人輪流兩週',0,-18,6,'撐過了')]),
@@ -188,11 +225,11 @@ const EV=[
  bed(E('body','','阿嬤不想做復健','關節越來越硬',[o('','問她為什麼',0,-8,8,'她說怕痛'),o('','告訴治療師',-.3,0,5,'治療師換方法'),o('','照治療師教的幫她活動',0,0,2,'關節比較不緊'),o('','用力硬拉',0,-5,-15,'拉痛了，她不肯做',1)])),
  E('body','','藥太多，阿嬤吃錯了','身體不舒服，去急診',[o('','用藥盒分好',-.1,0,3,'一看就知道'),o('','請藥師看看',0,-8,10,'藥變少變清楚'),o('','手機設鬧鐘提醒',0,0,-2,'提醒有用')]),
  E('family','','回家了，沒人來幫','第一週就累倒',[o('','現在打 1966',-.3,-5,0,'開始安排了'),o('','花錢請看護',-2.5,10,0,'有人幫，但很貴'),o('','都自己做',0,-30,-15,'累倒了',1)],'noltc','沒先找長照'),
- walk(E('body','','阿嬤在浴室跌倒','傷更重了',[o('','去看醫生',-.5,-10,5,'早點治好'),o('','裝扶手',-1,-5,-5,'不容易再跌'),o('','貼藥布',-2,-10,-15,'拖太久，更嚴重',1)],'nohome','沒裝扶手')),
+ walk(E('body','','阿嬤在浴室跌倒','傷更重了',[o('','去看醫生',-.5,-10,5,'早點治好'),o('','裝扶手',-1,-5,-5,'不容易再跌'),o('','貼藥布',-1.2,-10,-15,'拖太久，更嚴重',1)],'nohome','沒裝扶手')),
  bed(E('body','','抱阿嬤洗澡時滑了一下','兩個人都受傷',[o('','去看醫生',-.5,-10,5,'早點治好'),o('','裝扶手、用洗澡椅',-1,-5,-5,'移位比較穩'),o('','下次更用力抱',0,-25,-10,'你的腰受傷了',1)],'nohome','沒裝扶手')),
- E('self','','你發燒了，沒人代替','撐到去急診',[o('','請人代班',-.3,15,10,'有人代班'),o('','家人開會',0,5,-5,'有人幫了'),o('','吃藥硬撐',-.2,-20,-10,'病好得慢',1)],'noshift','沒排好誰照顧'),
- E('family','','要看病，公司不讓請假','扣錢又被罵',[o('','請照顧假',-.2,0,5,'公司不能拒絕。但這天沒薪水'),o('','花錢請人陪看病',-.6,8,0,'工作保住'),o('','改做半天班',-2.5,10,-10,'錢少很多',1)],'noleave','沒先問請假'),
- E('money','','保險少一張證明','錢沒拿到',[o('','回醫院拿',.1,-12,-3,'拿到了，錢早下來'),o('','問能不能寄來',0,0,-5,'不用跑'),o('','花錢找人代辦',-1.5,0,-15,'被收很多錢',1)],'nopaper','出院前沒拿證明')
+ E('self','','你發燒了，沒人代替','撐到去急診',[o('','請人代班',-.3,15,10,'有人代班'),o('','家人開會',0,5,-5,'有人幫了'),o('','吃藥硬撐',-0.1,-20,-10,'病好得慢',1)],'noshift','沒排好誰照顧'),
+ E('family','','要看病，公司不讓請假','扣錢又被罵',[o('','請照顧假',-.2,0,5,'公司不能拒絕。但這天沒薪水'),o('','花錢請人陪看病',-.6,8,0,'工作保住'),o('','改做半天班',-1.5,10,-10,'錢少很多',1)],'noleave','沒先問請假'),
+ E('money','','保險少一張證明','錢沒拿到',[o('','回醫院拿',.1,-12,-3,'拿到了，錢早下來'),o('','問能不能寄來',0,0,-5,'不用跑'),o('','花錢找人代辦',-0.9,0,-15,'被收很多錢',1)],'nopaper','出院前沒拿證明')
 ];
 // 個案專屬事件：沒做任何有用的事，就會惡化
 const caseEvent=x=>E('body',x.e,x.t,'沒有做，變更糟了',x.opts);
@@ -213,14 +250,31 @@ const GOOD=[
  ['','照你學的做，阿嬤進步了',0,5,15,'teach'],
  ['','主管說：有事可以早走',0,5,10,'leave']
 ];
-// 每一站約 7 成機率遇到一件；有做的準備比較容易抽到
-function luck(){
- if(Math.random()>.7)return null;
- const can=GOOD.filter(g=>!(G.c.id==='neuro'&&/走了幾步|站得穩/.test(g[1]))&&(!g[5]||G.bag.includes(g[5]))&&!G.seen.has(g[1]));
- const g=shuffle(can.flatMap(x=>x[5]?[x,x,x]:[x]))[0];
- if(g){G.seen.add(g[1]);apply(g[2],g[3],g[4])}
- return g;
+// 突發卡：每關翻一張。壞事 [名稱, 說明, 存款, 體力, 心力, 可擋道具, 擋下時的話]。機率與數字是遊戲假設
+const BAD=[
+ ['你閃到腰','抱阿嬤時用錯力',-0.2,-15,-3,'teach','請護理師教時順便學了扶法，沒受傷'],
+ ['請假太多，薪水被扣','臨時要陪診',-1,0,-6,'leave','先問過假怎麼請，沒被扣'],
+ ['補助晚一個月下來','少一張證明要補',-0.8,-5,-3,'paper','證明早就開好，準時下來'],
+ ['替手臨時不能來','今晚只剩你一個',0,-15,-8,'shift','排班表有備案，有人頂上'],
+ ['你累到睡過頭','阿嬤的事全擠在一起',0,-10,-10,'ltc','長照人員剛好來幫忙'],
+ ['阿嬤在房間滑了一下','嚇出一身汗',-0.3,-8,-10,'home','手抓到扶手，沒事'],
+ ['熱水器壞了','換新的要一筆錢',-0.8,-3,-3,'',''],
+ ['親戚說你顧得不好','聽了很難受',0,0,-12,'','']
+];
+function card(){
+ const fresh=n=>!G.seen.has(n),neuro=G.c.id==='neuro';
+ const good=shuffle(GOOD.filter(g=>fresh(g[1])&&!(neuro&&/走了幾步|站得穩/.test(g[1]))&&(!g[5]||G.bag.includes(g[5]))));
+ const bad=shuffle(BAD.filter(x=>fresh(x[0])&&!(neuro&&/滑了一下/.test(x[0]))));
+ const mod=shuffle(MODS.filter(m=>fresh(m.n)));
+ const r=Math.random();
+ let c;
+ if(r<.45&&bad.length){const [n,d,m,sv,h,sh,st]=bad[0];c={kind:'bad',n,d,fx:[m,sv,h],sh,st}}
+ else if(r<.8&&good.length){const g=good[0];c={kind:'good',n:g[1],d:'好事發生了',fx:[g[2],g[3],g[4]]}}
+ else{const m=mod[0]||MODS[0];c={kind:'mod',n:m.n,d:m.d,fx:m.now,mod:m}}
+ G.seen.add(c.n);G.good.push([KIND[c.kind],c.n]);
+ return c;
 }
+const KIND={good:'好運卡',bad:'突發狀況',shield:'擋下來了！',mod:'生活插曲'};
 // 小提醒：依關鍵字回固定句子（不是 AI），文字不會傳出手機。內容待護理師審核
 const DANGER=[/想死|不想活|自殺|活不下去/,'先打 1925 安心專線（24 小時）。有立即危險打 119'];
 const URGENT=[/叫不醒|沒反應|昏|喘不過|很喘|不能呼吸|胸痛|嘴歪|話說不清|抽搐|流很多血|吐血/,'這可能很危險，馬上打 119'];
@@ -297,15 +351,15 @@ const MODS=[
  {i:'',n:'連假，家人在家',d:'有人分擔：體力先回 10',now:[0,10,0]},
  {i:'',n:'寒流來了',d:'阿嬤的事沒顧好，心力多扣 8',cold:8}
 ];
-const COMBOS={'body+self':'阿嬤有狀況，你也快不行','body+money':'照顧和花錢一起來','body+family':'阿嬤和家裡同時出事','money+self':'又缺錢又缺體力','family+self':'家裡的事全壓在你身上','family+money':'為了錢和分工快吵起來'};
-const combo=evs=>{
- const pairs=[];
- evs.forEach((a,i)=>evs.slice(i+1).forEach((b,j)=>{const n=COMBOS[[a.l,b.l].sort().join('+')];if(n)pairs.push({a:i,b:i+1+j,n})}));
- return shuffle(pairs)[0]||null;
-};
 const art=title=>{const a=ART.find(([re])=>re.test(title));return a?pic(a[1]):''};
 const pic=n=>`<img class="art" src="assets/story/${n}.jpg" alt="">`;
-const SLOTS=3,$=s=>document.querySelector(s),app=$('#app'),dock=$('#dock');
+// 出院前只有 5 點準備時間。大道具常駐、每關有效；小道具擋一次。點數和加成是遊戲假設
+const POINTS=5,COST={"ltc":3,"home":2,"shift":2,"teach":1,"paper":1,"leave":1},USE={"ltc":"累倒時有人幫，可叫長照車","home":"擋阿嬤滑倒、跌倒","shift":"家人幫忙更叫得動，擋替手不來","teach":"擋一次閃到腰，第 1 週多一招","paper":"擋一次補助晚下來，每關省一點錢","leave":"擋一次扣薪，每關省一點錢"},SPECIAL={"stroke":["teach","她喝水會嗆，學過才敢餵"],"hip":["home","開刀後最怕再跌一次"],"hf":["teach","每天量體重，早點發現不對"],"frail":["shift","她吃很少、一直睡，要有人盯"],"neuro":["ltc","翻身和移位很需要人手"],"burn":["teach","傷口要天天換藥"]};
+const BIG=id=>COST[id]>1;
+const PERK={ltc:[0,6,3],home:[0,4,3],shift:[0,4,5]},BONUS=[0,3,3];
+const perks=()=>G.bag.flatMap(id=>{const v=[0,1,2].map(i=>(PERK[id]?.[i]||0)+(SPECIAL[G.c.id][0]===id?BONUS[i]:0));return v.some(Boolean)?[{id,v}]:[]});
+const gain=([m,s,h],sign='')=>[m&&`<span>存款</span> ${sign}${wan(Math.abs(m))}`,s&&`<span>體力</span> ${sign}${Math.abs(s)}`,h&&`<span>心力</span> ${sign}${Math.abs(h)}`].filter(Boolean).join('　');
+const $=s=>document.querySelector(s),app=$('#app'),dock=$('#dock');
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 let G;
 const wan=n=>`${Math.round(n*10)/10} 萬`;
@@ -321,32 +375,100 @@ const BUZZ={tap:12,pick:25,go:45,start:[40,70,60],ok:[30,60,30],mix:[70,50,70],n
 let mute=false;
 const buzz=k=>{if(!mute)navigator.vibrate?.(BUZZ[k])};
 const quake=c=>{app.classList.remove('quake','quake-big');void app.offsetWidth;app.classList.add(c)};
-function screen(html,bar=''){hush();app.innerHTML=html;dock.innerHTML=bar;dock.hidden=!bar;scrollTo(0,0);addReader();feel()}
-// 朗讀：用瀏覽器內建的語音，按了才唸；唸的是畫面上看得到的字
-const TTS=window.speechSynthesis;
-const READ='h1,h2,h3,p,.mod,.combo,.tip,.event,.care,.todo label,[data-n],[data-c],[data-r],[data-e]';
-function hush(){TTS?.cancel();const b=document.querySelector('#read');if(b){b.textContent='唸給我聽';b.setAttribute('aria-pressed','false')}}
-// 中文只唸文字：標點和符號不唸，改在那裡斷句停頓（小數點、時間、% 保留）
-const zhSay=s=>s.replace(/(\d),(?=\d{3})/g,'$1').replace(/（(\d+)\/(\d+)）/g,' 第$1個 共$2個 ').replace(/(\d)\s*[–~～]\s*(?=\d)/g,'$1到').replace(/(\d)-(?=\d)/g,'$1 ')
- .replace(/−/g,'減').replace(/\+/g,'加').split(/(?:(?!(?<=\d)[.:](?=\d))(?![%％])[\p{P}\p{S}\n])+/u);
-function addReader(){
- if(!TTS||app.querySelector('.sheet,#shareImg,.start'))return;
- app.insertAdjacentHTML('afterbegin','<button type="button" id="read" aria-pressed="false">唸給我聽</button>');
- $('#read').onclick=e=>{
-  const b=e.currentTarget;
-  if(b.getAttribute('aria-pressed')==='true')return hush();
-  TTS.cancel();
-  const en=window.CGLang?.()==='en',lang=en?'en-US':'zh-TW';
-  const voice=TTS.getVoices().find(v=>v.lang.replace('_','-')===lang);
-  const parts=[...app.querySelectorAll(READ)].filter(x=>x.offsetParent&&!x.parentElement.closest(READ))
-   .flatMap(x=>en?x.innerText.replace(/[✓✔✘□★⭐☆△]/g,'').replace(/−/g,' minus ').split(/\n|(?<=[.!?] )/):zhSay(x.innerText)).map(v=>v.trim()).filter(Boolean);
-  if(!parts.length)return;
-  b.textContent='停止朗讀';b.setAttribute('aria-pressed','true');
-  // 一句一句排隊，長段落才不會唸到一半停掉
-  parts.forEach((v,i)=>{const u=new SpeechSynthesisUtterance(v);u.lang=lang;if(voice)u.voice=voice;u.rate=.9;if(i===parts.length-1)u.onend=hush;TTS.speak(u)});
- };
+function screen(html,bar=''){$('.tour')?.remove();app.inert=false;document.body.classList.remove('playing','fsopen');app.innerHTML=html;dock.innerHTML=bar;dock.hidden=!bar;scrollTo(0,0);addBar();feel()}
+// 工具列：字體大小、遊戲規則
+function addBar(){
+ if(app.querySelector('.sheet,#shareImg,.start'))return;
+ document.body.classList.add('playing');
+ app.insertAdjacentHTML('afterbegin',`<div class="bar"><button type="button" id="fsbtn" aria-expanded="false">字體大小</button><button type="button" id="rulebtn" aria-expanded="false">遊戲規則</button></div><div class="rules" id="rules" hidden><h2>遊戲規則</h2>${HOWTO.map(([t,d])=>`<h3>${t}</h3><p>${d}</p>`).join('')}<button type="button" id="again">再看一次教學</button></div>`);
+ $('#fsbtn').onclick=e=>e.currentTarget.setAttribute('aria-expanded',document.body.classList.toggle('fsopen'));
+ $('#rulebtn').onclick=e=>{const r=$('#rules');r.hidden=!r.hidden;e.currentTarget.setAttribute('aria-expanded',!r.hidden)};
+ $('#again').onclick=tour;
 }
-addEventListener('pagehide',()=>TTS?.cancel());
+// 新手教學：小日曆帶路，直接蓋在真正的畫面上，只有亮起的地方能點。練習局不算分，結束後回到原本的畫面
+const seenTour=()=>{try{return localStorage.getItem('cg-tour')==='1'}catch{return false}};
+const TOUR=[
+ {say:['嗨，我是小日曆！','你要陪阿嬤回家過一年。'],btn:'好'},
+ {at:'.hud',say:['這是存款、體力、心力。','任何一條歸零就結束。'],btn:'懂了'},
+ {at:'.tl',say:['這一年分成 4 關。'],btn:'下一步'},
+ {at:'[data-n="0"]',say:['你有 5 點準備時間。','點亮著的大道具。'],tap:1},
+ {at:'[data-n="2"]',say:['下面是剩下的點數。','再點這個小道具。'],tap:1},
+ {at:'[data-n="3"]',say:['最後 1 點，點這個。'],tap:1},
+ {at:'#run',say:['5 點用完了，出發！'],tap:1},
+ {at:'#flip',say:['每關先翻一張突發卡。','翻開看看。'],tap:1},
+ {at:'#use',say:['遇到壞事了！','打出你的小道具。'],tap:1},
+ {at:'#card',say:['擋下來了。','這裡寫你省了什麼。'],btn:'下一步'},
+ {at:'#face',say:['接著處理阿嬤的事。'],tap:1},
+ {at:'.sit:not([hidden]) .chips',say:['點一個做法。','小字是它的代價。'],tap:'[data-o]'},
+ {at:'#run',say:['按這裡出招。'],tap:1},
+ {at:'.hud',say:['看上面的數字。','剛剛扣了和補了多少。'],btn:'下一步'},
+ {ask:'哪三條歸零會結束？',opts:['道具、點數、卡片','存款、體力、心力'],ok:1,at:'.hud',why:['看上面這三條。','任何一條歸零就結束。']},
+ {ask:'小道具什麼時候用？',opts:['遇到對的壞事，自己打出','每一關自動用掉'],ok:0,why:['遇到對的壞事時，','按「打出道具擋下」。']},
+ {say:['準備好了！'],btn:'正式開始',end:1}
+];
+function tour(){
+ if($('.coach'))return;
+ const first=!seenTour(),saved={G,app:[...app.childNodes],dock:[...dock.childNodes],hidden:dock.hidden,body:document.body.className,y:scrollY};
+ const box=document.createElement('div');box.className='coach';
+ box.innerHTML='<i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="shade"></i><i class="ring"></i><div class="bubble" role="dialog" aria-label="新手教學"></div>';
+ document.body.append(box);document.body.style.paddingBottom='360px';
+ const shades=[...box.querySelectorAll('.shade')],ring=box.querySelector('.ring'),bub=box.querySelector('.bubble');
+ G=fresh(CASES[0]);G.demo=true;G.cond={cert:true,lift:true};pack();
+ let n=0,wrong=false,timer;
+ const target=()=>TOUR[n].at&&(!TOUR[n].ask||wrong)?$(TOUR[n].at):null;
+ const place=()=>{
+  const el=target(),W=innerWidth,H=innerHeight,r=el&&el.getBoundingClientRect();
+  const x=r?Math.max(0,r.left-4):0,y=r?Math.max(0,r.top-4):0,w=r?Math.min(W-x,r.width+8):0,h=r?r.height+8:0;
+  [[0,0,W,r?y:H],[0,y+h,W,r?Math.max(0,H-y-h):0],[0,y,x,h],[x+w,y,Math.max(0,W-x-w),h]].forEach(([l,t,wd,ht],i)=>Object.assign(shades[i].style,{left:l+'px',top:t+'px',width:wd+'px',height:ht+'px'}));
+  Object.assign(ring.style,{display:r?'':'none',left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  // 泡泡放在空間比較大的那一邊，不蓋住亮起的地方
+  const bh=bub.offsetHeight,below=r?H-y-h:0,nav=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--navh'))||46;
+  bub.style.top=(!r?Math.max(nav,(H-bh)/2):below>=bh+12?Math.min(H-bh-8,y+h+10):y-nav>=bh+12?y-bh-10:H-bh-8)+'px';
+ };
+ const bring=()=>{
+  const el=target();if(!el||el.closest('#dock')){place();return}
+  const nav=document.querySelector('nav')?.offsetHeight||46,r=el.getBoundingClientRect(),room=innerHeight-nav;
+  bub.classList.toggle('mini',r.height+bub.offsetHeight+24>room);
+  scrollBy({top:r.top-nav-Math.max(8,Math.min(60,(room-r.height-bub.offsetHeight)/2)),behavior:'instant'});place();
+ };
+ const close=()=>{
+  clearInterval(timer);removeEventListener('click',guard,true);removeEventListener('keydown',keys,true);box.remove();document.body.style.paddingBottom='';
+  try{localStorage.setItem('cg-tour','1')}catch{}
+  G=saved.G;app.replaceChildren(...saved.app);dock.replaceChildren(...saved.dock);dock.hidden=saved.hidden;document.body.className=saved.body;scrollTo(0,saved.y);
+ };
+ const go=m=>{n=m;wrong=false;draw()};
+ const draw=()=>{
+  const p=TOUR[n],back=n>0&&!p.tap&&!TOUR[n-1].tap&&!p.ask&&!p.end;
+  const lines=(wrong?p.why:p.say||[p.ask]).map(v=>`<p>${v}</p>`).join('');
+  const btns=p.ask&&!wrong?p.opts.map((o,i)=>`<button type="button" class="go" data-a="${i}">${o}</button>`).join(''):p.tap?'<p class="tapme">點亮起來的地方</p>':`<button type="button" class="go" data-next>${p.end&&!first?'回到遊戲':wrong?'知道了':p.btn}</button>`;
+  bub.innerHTML=`<div class="who"><img src="assets/chars/${p.end?'page_jump':'page_hi'}.png" alt="小日曆"><div aria-live="polite">${lines}</div></div>${btns}<div class="tfoot"><span>${n+1}/${TOUR.length}</span>${back?'<button type="button" data-back>上一步</button>':''}${p.end?'':'<button type="button" data-skip>跳過教學</button>'}</div>`;
+  bub.querySelector('[data-next]')?.addEventListener('click',()=>p.end?close():go(n+1));
+  bub.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(+b.dataset.a===p.ok)go(n+1);else{wrong=true;draw()}});
+  bub.querySelector('[data-back]')?.addEventListener('click',()=>go(n-1));
+  bub.querySelector('[data-skip]')?.addEventListener('click',close);
+  bub.classList.remove('mini');bring();const at=n;setTimeout(()=>box.isConnected&&n===at&&bring(),450);(bub.querySelector('[data-next],[data-a]')||target()?.querySelector('button')||target())?.focus({preventScroll:true});
+ };
+ // 只有泡泡和亮起的地方可以點
+ const guard=e=>{
+  if(bub.contains(e.target))return;
+  const p=TOUR[n],el=target();
+  if(e.target.closest('nav'))return;
+  if(!p.tap||!el||!el.contains(e.target)||(typeof p.tap==='string'&&!e.target.closest(p.tap))){e.preventDefault();e.stopImmediatePropagation();return}
+  setTimeout(()=>go(n+1),60);
+ };
+ const keys=e=>{
+  if(e.key==='Escape'){close();return}
+  if(e.key!=='Tab')return;
+  const el=target(),list=[...(el?el.matches('button')?[el]:el.querySelectorAll('button'):[]),...bub.querySelectorAll('button')];
+  if(!list.length)return;e.preventDefault();
+  list[(list.indexOf(document.activeElement)+(e.shiftKey?-1:1)+list.length)%list.length].focus();
+ };
+ addEventListener('click',guard,true);addEventListener('keydown',keys,true);
+ timer=setInterval(()=>box.isConnected&&place(),150);
+ draw();
+}
+// 遊戲規則：數字對應下面的程式，改參數時要一起改
+const HOWTO=[['目標','一年後，存款、體力、心力都沒歸零就成功。任何一項歸零，遊戲結束。'],['開始','存款 10 萬、體力 100、心力 100。'],['道具','出發前有 5 點，要用完。大道具每關有效，小道具擋一次。每種病況有一個特別好用。'],['關卡','共 4 關：第 1 週、第 1 個月、第 2–6 個月、第 7–12 個月。每關先翻突發卡，再處理 2 到 3 件事。'],['選做法','一件事最多選兩個做法。每做一件都要花時間和體力。「不一定成」的做法可能失敗。做對偶爾特別順利，體力和心力 +5。沒處理的事會扣分，可能再來。'],['突發卡','有好有壞。抽到壞事，手上有對應的道具，就按「打出道具擋下」。大道具和特別好用的道具，每關會回體力或心力。照顧本身也會慢慢花錢、耗力。']];
 // 看畫面上出現什麼結果，決定怎麼震
 function feel(){
  app.classList.remove('quake','quake-big');
@@ -362,7 +484,7 @@ addEventListener('click',e=>{
  buzz(b.id==='go'?'start':b.id==='run'?'go':b.matches('[data-e],[data-n],[data-c],[data-r],.actor')?'pick':'tap');
 },true);
 let START=10; // 開局存款（萬），玩家自己選
-const fresh=c=>({c,out:{},m:START,m0:START,s:100,h:100,bag:[],log:[],carry:[],seen:new Set(),own:[],good:[],did:[],skipped:0,mods:shuffle(MODS),cond:{cert:Math.random()<.35,lift:Math.random()<.5}});
+const fresh=c=>({c,out:{},m:START,m0:START,s:100,h:100,bag:[],log:[],carry:[],seen:new Set(),cards:new Set(),own:[],good:[],did:[],skipped:0,mods:shuffle(MODS),cond:{cert:Math.random()<.35,lift:Math.random()<.5}});
 // 開場：一顆會心跳的大按鈕
 function start(){
  const who=(n,x,h,a,say)=>`<button type="button" class="actor ${a}" data-say="${say}" style="left:${x}%;height:${h}%" aria-label="點角色聽他說話"><img src="assets/chars/${n}.png" alt=""></button>`;
@@ -372,10 +494,12 @@ function start(){
  $('#go').onclick=home;
 }
 function home(){
- screen(`<img class="banner" src="assets/story/home.jpg" alt="阿嬤回到家"><h2>選一個關卡</h2>
+ screen(`<img class="banner" src="assets/story/home.jpg" alt="阿嬤回到家"><div class="mission"><h2>任務卡</h2><p><b>你是：</b><span>女兒，阿嬤的主要照顧者</span></p><p><b>要做：</b><span>陪阿嬤回家過一年</span></p><p><b>成功：</b><span>一年後，存款、體力、心力都沒歸零</span></p><button type="button" id="see">看遊戲規則</button></div><h2>選一個關卡</h2>
  <div class="grid">${CASES.map((c,n)=>`<button data-c="${n}"><span>${c.i}</span>${c.n}</button>`).join('')}</div>
  <p class="note">故事和錢是假設的</p>`);
+ $('#see').onclick=()=>{if($('#rules').hidden)$('#rulebtn').click();$('#rules').scrollIntoView({block:'center'})};
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{G=fresh(CASES[+b.dataset.c]);bridge()});
+ if(!seenTour())tour();
 }
 // 銜接：急性病房 → PAC → 回家
 // 情境是虛構故事，用來幫家屬代入
@@ -395,17 +519,23 @@ function bridge(){
 }
 function pack(){
  const cards=ITEMS.map(x=>item(x[0])),bag=[];
- screen(`${hud()}${lanes(0)}<h2>出發前，挑 ${SLOTS} 個道具</h2><div class="mod">${condText()}</div>
- <div class="grid">${cards.map((c,n)=>`<button data-n="${n}" aria-pressed="false"><span>${c.i}</span>${c.n}</button>`).join('')}</div>`,
- `<div>${'<span class="slot"></span>'.repeat(SLOTS)}<button class="go" id="run" disabled>出發！</button></div>`);
+ const left=()=>POINTS-bag.reduce((n,c)=>n+COST[c.id],0);
+ screen(`${hud()}${lanes(0)}<h2>出發前，分配 5 點準備時間</h2><div class="mod">${condText()}</div>
+ <p class="max">大道具每關都有用，小道具擋一次</p>
+ <div class="items">${cards.map((c,n)=>`<button data-n="${n}" aria-pressed="false"><b>${c.n}</b><i>${'●'.repeat(COST[c.id])}</i><em>${BIG(c.id)?'大道具':'小道具'}</em><small>${USE[c.id]}</small>${SPECIAL[G.c.id][0]===c.id?`<small class="star"><span>這次特別好用</span>：<span>${SPECIAL[G.c.id][1]}</span></small>`:''}</button>`).join('')}</div>`,
+ `<div><p class="left"><span>剩下點數</span> <b id="left">●●●●●</b></p><button class="go" id="run" disabled>出發！</button></div>`);
+ const draw=()=>{
+  $('#left').textContent='●'.repeat(left())+'○'.repeat(POINTS-left());
+  app.querySelectorAll('[data-n]').forEach(b=>{const c=cards[+b.dataset.n],on=bag.includes(c);b.setAttribute('aria-pressed',on);b.classList.toggle('full',!on&&COST[c.id]>left())});
+  $('#run').disabled=left()>0;
+ };
  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
   const c=cards[+b.dataset.n],at=bag.indexOf(c);
-  if(at>-1)bag.splice(at,1);else if(bag.length<SLOTS)bag.push(c);else return;
-  b.setAttribute('aria-pressed',at<0);
-  dock.querySelectorAll('.slot').forEach((e,n)=>e.textContent=bag[n]?.i||'');
-  $('#run').disabled=bag.length<SLOTS;
+  if(at>-1)bag.splice(at,1);else if(COST[c.id]<=left())bag.push(c);else return;
+  draw();
  });
- $('#run').onclick=()=>{G.bag=bag.map(c=>c.id);G.log=[{t:'帶了 '+bag.map(c=>c.n).join('、'),lane:{}}];ride()};
+ draw();
+ $('#run').onclick=()=>{G.bag=bag.map(c=>c.id);G.used=[];G.log=[{t:'帶了 '+bag.map(c=>c.n).join('、'),lane:{}}];G.demo?node(1):ride()};
 }
 // 出院那天怎麼回家：資格不符一定叫不到；其他風險抽籤，不一定發生。機率與扣分是遊戲假設，各縣市規定不同
 // risk=[遇到時的情況, 事先怎麼做, 機率, 做好準備後的機率, 準備項目, 存款, 體力, 心力]
@@ -462,51 +592,77 @@ function draw(k){
  return list.slice(0,3);
 }
 function lanes(now){
- return `<div class="lanes"><span></span>${['出院前','第1週','1個月','2–6月','7–12月'].map((w,n)=>`<span class="${n===now?'now':''}">${w}</span>`).join('')}
- ${LANES.map(([id,i,n])=>`<span>${i}${n}</span>${WHEN.map((_,k)=>{const v=G.log[k]?.lane?.[id];return `<i class="${v===1?'ok':v===.5?'mix':v===0?'no':''}">${v===1?'✓':v===.5?'△':v===0?'!':''}</i>`}).join('')}`).join('')}</div>`;
+ const ST=['出院前','第1週','1個月','2–6月','7–12月'];
+ // 平常只看一列進度；點開才看四條線。結算頁直接展開
+ const dots=ST.map((w,n)=>{const v=Object.values(G.log[n]?.lane||{}),m=v.length?Math.min(...v):-1;return `<span class="${n===now?'now':m===1?'good':m===0?'bad':m>0?'mid':''}"><b>${m===1?'✓':m===0?'!':m>0?'△':n+1}</b>${w}</span>`}).join('');
+ return `<details class="tl"${now<0?' open':''}><summary><div class="line">${dots}</div><small>看詳細</small></summary><div class="lanes"><span></span>${ST.map((w,n)=>`<span class="${n===now?'now':''}">${w}</span>`).join('')}
+ ${LANES.map(([id,i,n])=>`<span>${i}${n}</span>${WHEN.map((_,k)=>{const v=G.log[k]?.lane?.[id];return `<i class="${v===1?'ok':v===.5?'mix':v===0?'no':''}">${v===1?'✓':v===.5?'△':v===0?'!':''}</i>`}).join('')}`).join('')}</div></details>`;
 }
 // 固定開銷 [存款, 體力, 心力]：照顧本身就會花錢、耗力。做過的出院準備可以減少。數字是遊戲假設
-const UP=[null,[-.5,-9,-6],[-1.1,-13,-9],[-2.8,-16,-12],[-2.8,-16,-12]];
-const CUT={leave:[.25,0,0],paper:[.15,0,0],ltc:[0,.25,0],shift:[0,.2,.25],home:[0,.1,0],teach:[0,0,.25]};
+const UP=[null,[-1.15,-11,-9],[-2.2,-14,-12],[-3.95,-18,-15],[-4.55,-20,-17]];
+const CUT={leave:[.16,0,.05],paper:[.12,0,0],ltc:[.28,.25,0],shift:[.23,.2,.2],home:[.17,.15,0],teach:[.1,0,.25]};
 const upkeep=k=>UP[k].map((v,i)=>{const left=v*(1-G.bag.reduce((n,id)=>n+(CUT[id]?.[i]||0),0));return i?Math.round(left):Math.round(left*10)/10});
-const upkeepText=([m,s,h])=>`存款 −${wan(-m)}　體力 −${Math.round(-s*.7)}　心力 −${-h}`;
 // 靠別人幫忙不一定叫得到；出院前先做對應的準備，成功率高很多。機率是遊戲假設
 const MAYBE={'請兄弟姊妹幫一晚':'shift','請家人分著辦':'shift','請他做一件事':'shift','拿帳單一起分':'shift','請家人接小孩':'shift','家人輪流兩週':'shift','問政府有沒有幫忙':'ltc','大家一起買':'shift'};
 const attempt=p=>!MAYBE[p.b]||Math.random()>=(G.bag.includes(MAYBE[p.b])?.1:.5)?p:{...p,m:0,s:-8,h:-10,bad:1,r:'這次沒成：'+(MAYBE[p.b]==='ltc'?'資格或時間不合':'家人也抽不出空')};
 function node(k){
- const evs=draw(k);evs.forEach(e=>G.seen.add(e.t));
+ // 練習局固定抽到「補助晚下來」，示範打出道具
+ const c=G.demo?{kind:'bad',n:BAD[2][0],d:BAD[2][1],fx:BAD[2].slice(2,5),sh:BAD[2][5],st:BAD[2][6]}:card();
+ screen(`${hud()}${lanes(k)}<h2>${WHEN[k]}</h2><div class="flip" id="card"><p>這一關會發生什麼？</p><button class="go" id="flip">翻開突發卡</button></div>`);
+ const hand=()=>G.bag.length?`<p class="hand"><span>手上道具</span>：${G.bag.map(id=>`<span class="${G.used.includes(id)?'used':''}">${item(id).n}</span>`).join('')}</p>`:'';
+ $('#card').insertAdjacentHTML('afterend',hand());
+ $('#flip').onclick=()=>{
+  const before=[G.m,G.s,G.h],can=c.sh&&G.bag.includes(c.sh);
+  const help=perks();help.forEach(x=>apply(...x.v));
+  if(c.fx&&!can)apply(...c.fx);
+  if(dead().length){G.over=dead();return end()}
+  $('.hud').outerHTML=hud();pop(before);$('.hand')?.remove();
+  const perk=help.length?`<div class="perk"><b>常駐道具幫忙</b>${help.map(x=>`<p><span>${item(x.id).n}</span>：${gain(x.v,'+')}</p>`).join('')}</div>`:'';
+  const miss=c.sh&&!can?`<p class="miss"><span>帶了這個就擋得住</span>：<span>${item(c.sh).n}</span></p>`:'';
+  const go=()=>{$('#face').onclick=()=>play(k,c.mod)};
+  $('#card').outerHTML=`<div class="flip open ${c.kind}" id="card"><em>${KIND[c.kind]}</em><h2>${c.n}</h2><p>${c.d}</p>${miss}</div>${perk}${can?`<button class="go" id="use">打出道具擋下<small>${item(c.sh).n}</small></button>`:'<button class="go" id="face">面對挑戰</button>'}`;
+  if(!can)return go();
+  $('#use').onclick=()=>{
+   const [m,sv,h]=c.fx;if(!BIG(c.sh))G.used.push(c.sh);G.good.push([KIND.shield,c.n]);
+   $('#card').outerHTML=`<div class="flip open shield" id="card"><em>${KIND.shield}</em><h2>${c.n}</h2><p>${c.st}</p><p><span>省下</span>：${gain([m,Math.round(sv*.7),h])}</p></div>`;
+   $('#use').outerHTML='<button class="go" id="face">面對挑戰</button>';go();
+  };
+ };
+}
+// 三格上方跳出這次的 + / −
+function pop(before){
+ [G.m-before[0],G.s-before[1],G.h-before[2]].forEach((v,i)=>{v=i?Math.round(v):Math.round(v*10)/10;const box=app.querySelector('.hud').children[i];if(v&&box)box.insertAdjacentHTML('beforeend',`<b class="delta ${v>0?'up':'down'}">${v>0?'+':'−'}${Math.abs(v)}</b>`)});
+}
+function play(k,mod){
+ const evs=G.demo?[caseEvent(G.c.week[0])]:draw(k);evs.forEach(e=>G.seen.add(e.t));
  const picks=evs.map(()=>new Set()),shown=evs.map(e=>shuffle(e.opts));
- const mod=Math.random()<.65?G.mods.pop():null,pair=combo(evs);
- if(mod?.now)apply(...mod.now);
- if(dead().length){G.over=dead();return end()}
  // 學過照護技巧，第 1 週的個案事件多一個盾牌選項
  if(k===1&&G.bag.includes('teach')){const n=evs.findIndex(e=>e.l==='body');if(n>-1)shown[n].unshift(o('','用學過的方法：'+G.c.teach[1].slice(1),0,0,5,'有學過，做得很好'))}
  const price=m=>Math.round((m<0?m*(mod?.x||1):m)*100)/100;
  const cost=p=>[p.m&&`存款${p.m>0?'+':'−'}${Math.abs(price(p.m))}萬`,p.s<0&&'耗體力',p.s>0&&'回體力',p.h>0&&'補心力',MAYBE[p.b]&&'不一定成'].filter(Boolean).join('・')||'不花錢';
  screen(`${hud()}${care()}${lanes(k)}<h2 id="step"></h2>
- <div class="tip">本關消耗：${upkeepText(upkeep(k))}</div>
- ${mod?`<div class="mod">${mod.i} ${mod.n}<small>${mod.d}</small></div>`:''}
- ${pair?`<div class="combo">連環挑戰：${pair.n}<small>全解有獎勵，全漏會重傷</small></div>`:''}
- ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s">${G.carry.includes(ev)?'<em>漏網之魚</em>':ev.why?`<em>因為${ev.why}</em>`:''}${stage(ev.t)}<h3><span>${ev.e}</span>${ev.t}</h3>
- <div class="chips">${shown[n].map((p,j)=>`<button data-e="${n}" data-o="${j}" aria-pressed="false">${p.i} ${p.b}<small>${cost(p)}</small></button>`).join('')}</div></div>`).join('')}
+ ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s">${G.carry.includes(ev)?'<em>漏網之魚</em>':ev.why?`<em>因為${ev.why}</em>`:''}<h3><span>${ev.e}</span>${ev.t}</h3>${stage(ev.t)}
+ <p class="max">最多選 2 個</p><div class="chips">${shown[n].map((p,j)=>`<button data-e="${n}" data-o="${j}" aria-pressed="false">${p.i} ${p.b}<small>${cost(p)}</small></button>`).join('')}</div></div>`).join('')}
  <details class="more" id="ask"><summary>想問護理師</summary><input class="own" id="own" maxlength="60" aria-label="想問護理師的事" placeholder="寫下你家的狀況"><div id="tip" aria-live="polite"></div></details>`,
  `<div><button class="go" id="run">就這樣做</button></div>`);
  app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{
   const set=picks[+b.dataset.e],j=+b.dataset.o;set.has(j)?set.delete(j):set.add(j);
-  b.setAttribute('aria-pressed',set.has(j));
+  if(set.size>2)set.delete(set.values().next().value); // 一件事最多做兩個：逼出取捨
+  b.parentNode.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',set.has(+x.dataset.o)));
  });
  $('#own').oninput=e=>{const v=e.target.value.trim(),a=v&&advise(v);$('#tip').innerHTML=a&&a.red?tipBox(v):''}; // 危險字詞當場提醒，其他最後一起看
  const sits=[...app.querySelectorAll('.sit')];let at=0;
- const show=()=>{hush();sits.forEach((e,n)=>e.hidden=n!==at);const end=at===sits.length-1;$('#step').textContent=`第 ${k} 關・${WHEN[k]}（${at+1}/${sits.length}）`;$('#ask').hidden=!end;$('#run').textContent=end?'出招！':'下一個挑戰';scrollTo(0,0)};
+ const show=()=>{sits.forEach((e,n)=>e.hidden=n!==at);const end=at===sits.length-1;$('#step').textContent=`第 ${k} 關・${WHEN[k]}（${at+1}/${sits.length}）`;$('#ask').hidden=!end;$('#run').textContent=end?'出招！':'下一個挑戰';scrollTo(0,0)};
  show();
- $('#run').onclick=()=>at<sits.length-1?(at++,show()):result(k,evs,picks.map((set,n)=>[...set].map(j=>shown[n][j])),$('#own').value.trim(),mod,pair);
+ $('#run').onclick=()=>at<sits.length-1?(at++,show()):result(k,evs,picks.map((set,n)=>[...set].map(j=>shown[n][j])),$('#own').value.trim(),mod);
 }
-function result(k,evs,picks,own,mod,pair){
+function result(k,evs,picks,own,mod){
  const before=[G.m,G.s,G.h],lane={},rows=[],next=[];
  if(own)G.own.push(own);
  evs.forEach((ev,n)=>{
   picks[n]=picks[n].map(attempt);
-  picks[n].forEach(p=>apply(p.m<0?p.m*(mod?.x||1):p.m,p.s-3-(mod?.s||0),p.h)); // 每多做一件事都要花時間
+  picks[n].forEach(p=>apply(p.m<0?p.m*(mod?.x||1):p.m,p.s-2-(mod?.s||0),p.h)); // 每多做一件事都要花時間
+  const lucky=picks[n].some(p=>!p.bad)&&Math.random()<.15;if(lucky)apply(0,5,5);
   const good=picks[n].filter(p=>!p.bad),harm=picks[n].filter(p=>p.bad),ok=good.length>0,mix=ok&&harm.length>0;
   if(!ok){apply(-.5,-10,-10-(ev.l==='body'&&mod?.cold||0));if(!G.carry.includes(ev))next.push(ev)}
   const v=!ok?0:mix?.5:1;
@@ -514,29 +670,19 @@ function result(k,evs,picks,own,mod,pair){
   const join=a=>a.map(p=>p.r).join('；');
   const text=mix?`✔ ${join(good)}<br>✘ ${join(harm)}`:picks[n].length?join(picks[n])+(ok?'':'；'+ev.miss):ev.miss;
   G.did.push(...picks[n]);if(!picks[n].length)G.skipped++;
-  rows.push({ok,mix,e:ev.e,t:ev.t,text,did:picks[n].map(p=>p.b).join('、')||'沒處理'});
+  rows.push({lucky,ok,mix,e:ev.e,t:ev.t,text,did:picks[n].map(p=>p.b).join('、')||'沒處理'});
  });
  G.carry=next.slice(0,1);
- let chain='';
- if(pair){
-  const pure=r=>r.ok&&!r.mix,a=rows[pair.a],b=rows[pair.b];
-  if(pure(a)&&pure(b)){apply(0,0,8);chain='兩件都接住了：心力 +8'}
-  else if(!a.ok&&!b.ok){apply(0,-10,-10);chain='兩件一起漏掉：體力 −7、心力 −10'}
- }
+ rows.forEach(r=>{if(CARDS[r.t])G.cards.add(r.t)});
  apply(...upkeep(k));
- const good=dead().length?null:luck();if(good)G.good.push(good);
  G.log[k]={lane,rows};
- const diff=[G.m-before[0],G.s-before[1],G.h-before[2]].map((v,i)=>Math.round(v*10)&&`${['存款','體力','心力'][i]} ${v>0?'+':'−'}${i?Math.abs(Math.round(v)):wan(Math.abs(v))}`).filter(Boolean).join('　');
  if(dead().length){G.over=dead();return end()}
  const last=k===WHEN.length-1;
  screen(`${hud()}${care()}${lanes(k)}
- ${rows.map((r,n)=>`<div class="event ${r.mix?'mix':r.ok?'ok':'no'}" style="animation-delay:${n*.15}s">${n?'':`<div class="result">${art(r.t)}<img class="react actor-img" src="assets/chars/${r.mix?'page_hi':r.ok?'page_jump':'son_panic'}.png" alt=""></div>`}<h2>${mark(r)} ${r.t}</h2><b>${r.mix?'驚險過關':r.ok?'挑戰成功':'挑戰失敗'}</b><br>${r.text}</div>`).join('')}
- ${chain?`<div class="combo">${chain}</div>`:''}
- ${good?`<div class="event ok gift" style="animation-delay:.4s"><div class="big">${good[0]}</div><h2>撿到寶物：${good[1]}</h2><b>${[good[2]&&`存款 +${wan(good[2])}`,good[3]&&`體力 +${good[3]}`,good[4]&&`心力 +${good[4]}`].filter(Boolean).join('　')}</b></div>`:''}
+ ${rows.map((r,n)=>`<div class="event ${r.mix?'mix':r.ok?'ok':'no'}" style="animation-delay:${n*.15}s">${n?'':`<div class="result">${art(r.t)}<img class="react actor-img" src="assets/chars/${r.mix?'page_hi':r.ok?'page_jump':'son_panic'}.png" alt=""></div>`}<h2>${mark(r)} ${r.t}</h2><b>${r.mix?'驚險過關':r.ok?'挑戰成功':'挑戰失敗'}</b><br>${r.text}${r.lucky?'<p class="lucky">特別順利！</p>':''}${cardHTML(r.t)}</div>`).join('')}
  ${own?`${advise(own).red?tipBox(own):''}<p class="note">已記下（共 ${G.own.length} 件），最後一起匯出</p>`:''}
- <div class="tip">本關消耗：${upkeepText(upkeep(k))}<br>道具越齊，消耗越少</div>
- <p class="loss" style="text-align:center">${diff?'本關結算：'+diff:''}</p>
  <button class="go" id="next">${last?'看戰績':'下一關：'+WHEN[k+1]}</button>`);
+ pop(before);
  $('#next').onclick=()=>last?end():node(k+1);
 }
 const mark=r=>r.mix?'':r.ok?'':'';
@@ -570,6 +716,12 @@ function sheet(){
  </div>
  <button class="go" id="print">列印</button><button id="back">回到結果</button>`);
  $('#nm').value=G.name||'';$('#nm').oninput=e=>G.name=e.target.value;
+ $('#print').onclick=()=>print();$('#back').onclick=end;
+}
+// 本局收集的衛教卡：重看、列印
+function cardsPage(){
+ screen(`<div class="sheet"><h2>本局收集的衛教卡</h2>${[...G.cards].map(t=>cardHTML(t,true)).join('')}</div>
+ <button class="go" id="print">列印</button><button id="back">回到結果</button>`);
  $('#print').onclick=()=>print();$('#back').onclick=end;
 }
 // 分享結果：把重點畫成一張圖（一頁），給家人看
@@ -630,26 +782,31 @@ function feedback(){
  if(harm>=2)out.push('有幾個做法讓情況變糟。不確定時先問護理師，不要等幾天再看。');
  else if(G.skipped>=2)out.push('有些事沒處理，會累積到下一關。先處理阿嬤身體的事。');
  return `<div class="fb"><h2>給你的回饋</h2>${out.map(v=>`<p>${v}</p>`).join('')}
- <p><span>你向別人求助的次數</span>：${asked}</p>${miss?`<p><span>下次先帶這個道具</span>：<span>${miss.n}</span></p>`:''}</div>`;
+ ${miss?`<p><span>下次先帶這個道具</span>：<span>${miss.n}</span></p>`:''}</div>`;
 }
+const WHO={ltc:'問：1966（平日上班時間）',home:'問：長照人員，打 1966',teach:'問：病房護理師，出院前',paper:'問：出院準備護理師',shift:'問：家人，開一次會',leave:'問：公司人資'};
+const ticks=()=>{try{return JSON.parse(localStorage.getItem('cg-todo'))||[]}catch{return []}};
 function end(){
  const all=ITEMS.map(x=>item(x[0])),missed=c=>!G.bag.includes(c.id),first=all.filter(missed);
  const bad=G.log.flatMap(l=>l.rows||[]).filter(r=>!r.ok||r.mix).length;
  const esc=v=>v.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
- const row=c=>`<label class="${missed(c)?'miss':''}"><input type="checkbox"><span><b>${c.i} ${c.n}</b><small>${c.how}</small></span></label>`;
+ const done=ticks();
+ const row=c=>`<label class="${missed(c)?'miss':''}"><input type="checkbox" data-todo="${c.id}"${done.includes(c.id)?' checked':''}><span><b>${c.i} ${c.n}</b><small>${c.how}</small><small class="ask">${WHO[c.id]}</small></span></label>`;
  const lastRows=G.log[G.log.length-1].rows||[];
  screen(`<h1>${G.over?'闖關失敗':bad===0?'完美通關':bad<=3?'成功通關':'驚險通關'}</h1><p class="lead" aria-label="星等">${'⭐'.repeat(G.over?0:bad===0?3:bad<=3?2:1).padEnd(3,'☆')}</p>${hud()}${feedback()}
  ${G.over?`<div class="event no"><h2>${G.over.join('、')} 用完了</h2>${pic('tired')}${lastRows.map(r=>`<p>${mark(r)} ${r.t}<br>${r.text}</p>`).join('')}${G.over.includes('存款')?`<p>錢不夠時：找醫院社工，或打 ${tel('1957')}</p>`:''}</div>`:''}
  ${G.over?'':pic(G.log.flatMap(l=>l.rows||[]).every(r=>r.ok&&!r.mix)?'home':'help')}${care()}${lanes(-1)}
- <div class="todo"><h2>現實任務：回家前做這 3 件</h2>${first.map(row).join('')}
+ <div class="todo"><h2>現實任務：回家前還要做這些</h2>${first.map(row).join('')}
  ${G.own.length?`<h2>我家也有的情況，想問護理師（${G.own.length} 件）</h2>${G.own.map(v=>`<label><input type="checkbox"><span><b>${esc(v)}</b>${tipBox(v)}</span></label>`).join('')}`:''}
  <details><summary>看到這些要快做</summary>${G.c.signs.map(s=>`<div class="why">${s}</div>`).join('')}</details>
  <details><summary>闖關紀錄</summary>${G.good.map(g=>`<p>${g[0]} ${g[1]}</p>`).join('')}${G.log.map((l,n)=>`<p><b>${WHEN[n]}</b><br>${l.rows?l.rows.map(r=>`${mark(r)} ${r.e} ${r.t} → ${r.did}`).join('<br>'):l.t}</p>`).join('')}</details></div>
- ${G.own.length?'<button class="go" id="export">匯出想問護理師的事</button>':''}<button class="go" id="paper">衛教單（可列印）</button><button class="go" id="share">分享結果</button>
+ ${G.own.length?'<button class="go" id="export">匯出想問護理師的事</button>':''}${G.cards.size?`<button class="go" id="cards"><span>本局收集的衛教卡</span> (${G.cards.size})</button>`:''}<button class="go" id="paper">衛教單（可列印）</button><button class="go" id="share">分享結果</button>
  <div class="row3"><button id="same">再挑戰</button><button id="other">換關卡</button><a class="btn" href="stress.html">試算</a></div>
  <p class="note">緊急 119・長照 1966</p>`);
  $('#share').onclick=shareCard;
  $('#paper').onclick=sheet;
+ app.querySelectorAll('[data-todo]').forEach(b=>b.onchange=()=>{const set=new Set(ticks());b.checked?set.add(b.dataset.todo):set.delete(b.dataset.todo);try{localStorage.setItem('cg-todo',JSON.stringify([...set]))}catch{}});
+ if(G.cards.size)$('#cards').onclick=cardsPage;
  if(G.own.length)$('#export').onclick=async e=>{
   const text=[`我家也有的情況，想問護理師（${G.c.n}照顧）`,...G.own.map(v=>`□ ${v}\n  → ${advise(v).text}`)].join('\n');
   const file=new File(['\ufeff'+text],'想問護理師.txt',{type:'text/plain'});
@@ -666,5 +823,5 @@ document.querySelector('.cg-nav').onclick=e=>{if(e.target.closest('a')&&G?.log.l
 $('#buzz').onclick=e=>{mute=!mute;e.target.textContent=mute?'震動關':'震動開';e.target.setAttribute('aria-pressed',!mute);buzz('ok')};
 // 從首頁「點擊進入」來的，直接選個案
 location.hash==='#go'?home():start();
-</script><script src="assets/i18n.js"></script>
+</script><script src="assets/i18n.js"></script><script src="assets/cards.js"></script>
 </body></html>
