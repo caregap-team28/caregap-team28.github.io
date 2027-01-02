@@ -535,5 +535,6 @@ function end(){
 // 玩到一半點選單會清掉進度，先問一次
 document.querySelector('.cg-nav').onclick=e=>{if(e.target.closest('a')&&G?.log.length&&!$('#paper')&&!$('.sheet')&&!confirm('離開會清掉這一局，確定嗎？'))e.preventDefault()};
 $('#buzz').onclick=e=>{mute=!mute;e.target.textContent=mute?'📴 關':'📳 開';e.target.setAttribute('aria-pressed',!mute);buzz('ok')};
-start();
+// 從首頁「點擊進入」來的，直接選個案
+location.hash==='#go'?home():start();
 </script></body></html>
