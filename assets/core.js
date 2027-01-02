@@ -11,6 +11,21 @@ window.CG = (() => {
     return m ? Math.round(+m[1] * (m[2] ? 10000 : 1)) : NaN;
   }
 
+  // 12 個月人力（每週時數）。events: {month, months, need 需求增減, family 家人增減, familyCut 家人少掉的比例, serviceOff 服務中斷}
+  function hours({need = 0, family = 0, service = 0}, events = [], months = 12) {
+    const series = [];
+    for (let m = 1; m <= months; m++) {
+      let n = need, f = family, s = service;
+      for (const e of events) {
+        if (!(m >= e.month && m < e.month + (e.months || 0))) continue;
+        n += e.need || 0; f = f * (1 - (e.familyCut || 0)) + (e.family || 0); if (e.serviceOff) s = 0;
+      }
+      series.push(Math.max(0, Math.round(n - f - s)));
+    }
+    const i = series.findIndex(g => g > 0);
+    return {series, firstGap: i < 0 ? null : i + 1, maxGap: Math.max(...series)};
+  }
+
   // 12 個月現金流。events: {month 起始月, once 一次性支出, monthly 每月多支出, months 持續月數, incomeLoss 每月少收入}
   function simulate({save = 0, income = 0, cost = 0, once = 0}, events = [], months = 12) {
     let bal = save - once, short = bal < 0 ? 1 : 0;
@@ -66,10 +81,11 @@ window.CG = (() => {
   }
 
   const PAGES = [['index.html','首頁'],['ask.html','問問題'],['year.html','撐住這一年'],['kit.html','教材包'],['decide.html','出院決定單'],['home.html','拍照檢核'],['paths.html','三條路比較'],['blocks.html','積木組合'],['stress.html','壓力測試'],['share.html','家人分擔'],['week.html','一週排班'],['story.html','情境故事'],['resources.html','資源'],['review.html','審查清單']];
+  const MAIN = ['index.html','year.html','stress.html','kit.html'];   // 主線；其他收在首頁「更多工具」
   function nav() {
     const here = location.pathname.split('/').pop() || 'index.html';
     document.head.insertAdjacentHTML('beforeend', '<style>.cg-nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #d8d5cc;font:14px system-ui,"PingFang TC",sans-serif}.cg-nav a{color:#174a7c;text-decoration:none;padding:4px 10px;border-radius:14px}.cg-nav a[aria-current]{background:#174a7c;color:#fff}@media print{.cg-nav{display:none!important}}</style>');
-    document.body.insertAdjacentHTML('afterbegin', `<nav class="cg-nav" aria-label="工具">${PAGES.map(([u,n]) => `<a href="${u}" ${u === here ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`);
+    document.body.insertAdjacentHTML('afterbegin', `<nav class="cg-nav" aria-label="工具">${PAGES.filter(([u]) => MAIN.includes(u) || u === here).map(([u,n]) => `<a href="${u}" ${u === here ? 'aria-current="page"' : ''}>${n}</a>`).join('')}<a href="index.html#more">更多工具</a></nav>`);
     theme();
   }
   // 每頁的主視覺插圖
@@ -78,7 +94,7 @@ window.CG = (() => {
     const here = location.pathname.split('/').pop() || 'index.html';
     document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/motion.css">');
     const b = BANNER[here];
-    if (b) document.querySelector('.cg-nav').insertAdjacentHTML('afterend', `<img class="cg-banner" src="assets/art/scene-${b[0]}.svg" alt="${b[1]}">`);
+    if (b) document.querySelector('.cg-nav').insertAdjacentHTML('afterend', `<img class="cg-banner" src="${here === 'stress.html' ? 'assets/story/bills.jpg' : `assets/art/scene-${b[0]}.svg`}" alt="${b[1]}">`);
   }
   function download(name, text, type) {
     const a = document.createElement('a');
@@ -86,5 +102,5 @@ window.CG = (() => {
     a.download = name; a.click(); URL.revokeObjectURL(a.href);
   }
   const copy = t => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject();
-  return {esc, fmt, parseMoney, widthCm, runway, simulate, split, nav, download, copy, CHECKED: '2027-01-01'};
+  return {esc, fmt, parseMoney, widthCm, runway, simulate, hours, split, nav, download, copy, CHECKED: '2027-01-01'};
 })();
