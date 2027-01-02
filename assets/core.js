@@ -3,12 +3,22 @@ window.CG = (() => {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const fmt = n => (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toLocaleString('en-US');
 
-  // 「26,000」「2.6萬」→ 數字；空白 → null；看不懂 → NaN
+  // 「26,000」「2.6萬」「18萬5千」「NT$180,000元整」→ 數字；空白 → null；看不懂 → NaN
   function parseMoney(t) {
-    t = String(t).replace(/[,，\s元]/g, '');
+    t = String(t).normalize('NFKC').replace(/NTD?\$?|\$|[,\s元圓整]/gi, '').replace(/万/g, '萬');
     if (t === '') return null;
-    const m = t.match(/^(\d+(?:\.\d+)?)(萬?)$/);
-    return m ? Math.round(+m[1] * (m[2] ? 10000 : 1)) : NaN;
+    const m = t.match(/^(?:(\d+(?:\.\d+)?)萬)?(?:(\d+(?:\.\d+)?)千)?(\d+(?:\.\d+)?)?$/);
+    // 「18萬5」可能是 18 萬 5 千，不猜
+    if (!m || ((m[1] || m[2]) && m[3] && m[3].length < 3)) return NaN;
+    return Math.round((+m[1] || 0) * 10000 + (+m[2] || 0) * 1000 + (+m[3] || 0));
+  }
+
+  // 每月服務費：(已用服務時數 + 花錢補的缺口時數) × 每小時自付；服務中斷的月份不付（改由該事件的費用支應）
+  function serviceCost({service = 0, rate = 0}, gaps = [], events = [], months = 12) {
+    return Array.from({length: months}, (_, i) => {
+      const off = events.some(e => e.serviceOff && i + 1 >= e.month && i + 1 < e.month + (e.months || 0));
+      return {month: i + 1, once: Math.round(((off ? 0 : service) + (gaps[i] || 0)) * rate * 52 / 12)};
+    });
   }
 
   // 12 個月人力（每週時數）。events: {month, months, need 需求增減, family 家人增減, familyCut 家人少掉的比例, serviceOff 服務中斷}
@@ -106,5 +116,5 @@ window.CG = (() => {
     a.download = name; a.click(); URL.revokeObjectURL(a.href);
   }
   const copy = t => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject();
-  return {esc, fmt, parseMoney, widthCm, runway, simulate, hours, PAC, split, nav, download, copy, CHECKED: '2027-01-01'};
+  return {esc, fmt, parseMoney, widthCm, runway, simulate, hours, serviceCost, PAC, split, nav, download, copy, CHECKED: '2027-01-01'};
 })();
