@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAC 照顧闖關｜CareGap</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CareGap｜PAC 照顧闖關</title>
 <style>
 :root{--ink:#14213d;--bg:#fff8ec;--ok:#1c6b35;--no:#a8330f;--sun:#ffd166}
 *{box-sizing:border-box}
@@ -78,6 +78,30 @@ summary{font-weight:800;font-size:19px;padding:10px 0;cursor:pointer}
 .care h2{color:var(--no);margin:2px 0}.care p{margin:4px 0}.care a,.event a{color:var(--ink);font-size:1.15em}
 .art{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 35%;border-radius:14px;border:2px solid var(--ink);margin:6px 0}
 @media print{.art{display:none}}
+.stage{position:relative;width:100%;aspect-ratio:2/1;overflow:hidden;border:2px solid var(--ink);border-radius:14px;margin:6px 0;background:linear-gradient(#f6dcb4 0 58%,#a9bfa4 58% 74%,#d8a673 74%)}
+.stage.night{background:linear-gradient(#27345a 0 58%,#3c4a5e 58% 74%,#6b5546 74%)}
+.actor{position:absolute;bottom:4%;translate:-50% 0;width:auto;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;animation:enter .6s backwards}
+.actor:active{translate:-50% 0;box-shadow:none}
+.actor img{display:block;height:100%;transform-origin:50% 100%;animation:breathe 2.4s ease-in-out infinite}
+.actor.shake img{animation:jitter .5s linear infinite}.actor.jump img{animation:hop .9s ease-in-out infinite}.actor.trudge img{animation:trudge 1.4s ease-in-out infinite}
+.actor.droop img{animation:droop 3s ease-in-out infinite}.actor.fall img{animation:fall 2.2s ease-in infinite}.actor.walk{animation:walk 3.5s ease-in-out infinite alternate}
+.actor.poke img{animation:hop .35s 2}
+.prop{position:absolute;font-size:28px;top:-14%;animation:drop 2.6s linear infinite;pointer-events:none}
+.say{position:absolute;top:5px;left:50%;translate:-50% 0;max-width:92%;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:1px 10px;font-size:15px;font-weight:800;white-space:nowrap;animation:pop .4s .6s backwards;pointer-events:none}
+@keyframes enter{from{opacity:0;margin-left:-30%}}
+@keyframes breathe{50%{transform:scale(1.02,.97)}}
+@keyframes jitter{25%{transform:translateX(-4px) rotate(-3deg)}75%{transform:translateX(4px) rotate(3deg)}}
+@keyframes hop{0%,100%{transform:scale(1.06,.92)}45%{transform:translateY(-14%) scale(.96,1.05)}}
+@keyframes trudge{25%{transform:rotate(-6deg) translateY(2%)}75%{transform:rotate(6deg) translateY(2%)}}
+@keyframes droop{50%{transform:rotate(5deg) scale(1.02,.92)}}
+@keyframes fall{0%,35%{transform:rotate(0)}55%,85%{transform:rotate(-34deg) translateY(6%)}100%{transform:rotate(0)}}
+@keyframes walk{to{margin-left:18%}}
+@keyframes drop{to{top:104%;rotate:200deg}}
+.result{position:relative}.result .art{animation:zoom 6s ease-out both}.result .react{position:absolute;right:4px;bottom:0;height:46%}
+.result{overflow:hidden;border-radius:14px}@keyframes zoom{from{scale:1.08}}
+.mod,.combo{border:3px solid var(--ink);border-radius:16px;padding:6px 10px;margin:8px 0;font-weight:800;text-align:center;background:#e4f0ff;animation:pop .5s}
+.combo{background:var(--sun)}.mod small,.combo small{display:block;font-weight:600}
+@media print{.stage,.mod,.combo,.result{display:none}}
 .own{width:100%;font:inherit;padding:10px;border:2px dashed var(--ink);border-radius:12px;background:#fff}
 </style></head>
 <body><main id="app"></main><div class="dock" id="dock" hidden></div>
@@ -194,7 +218,55 @@ const care=()=>G.s>LOW&&G.h>LOW?'':`<div class="care" role="alert"><h2>🆘 你�
  <p>☎️ 照顧者專線：${tel('0800-507-272')}（平日 9–18）</p>
  ${G.h<=LOW?`<p>🫂 心情很差、晚上也能打：${tel('1925')}（24 小時）</p>`:''}</div>`;
 // 事件配圖：沿用原創插圖；沒有合適的就只顯示圖示
-const ART=[[/沒人來幫|幫忙的人/,'absent'],[/認不出|半夜|睡/,'night'],[/浴室|跌倒/,'bath'],[/手足|家人說/,'family'],[/輪椅|樓/,'stairs'],[/練身體|不想走|去醫院練/,'rehab'],[/公司|辭掉|看病/,'day'],[/好想哭|發燒了/,'tired'],[/錢|付|填|證明/,'bills']];
+const ART=[[/喝湯|兩口飯|滷肉/,'eat'],[/公斤/,'weigh'],[/皮膚/,'turn'],[/傷口|緊身衣/,'skin'],[/藥太多/,'pills'],[/沒人來幫|幫忙的人/,'absent'],[/認不出|半夜|睡/,'night'],[/浴室|跌倒/,'bath'],[/手足|家人說/,'family'],[/輪椅|樓/,'stairs'],[/練身體|不想走|去醫院練/,'rehab'],[/公司|辭掉|看病/,'day'],[/好想哭|發燒了/,'tired'],[/錢|付|填|證明/,'bills']];
+// 角色舞台：[角色, 水平位置%, 高度%, 動作]。依事件標題挑一組
+const STAGES=[
+ [/喝湯|兩口飯/,['ama_shout',34,78,'shake'],['girl_stand',72,84],'咳咳！吞不下去…','🥣'],
+ [/滷肉/,['ama_shout',32,78,'jump'],['cat_sit',70,46,'jump'],'好香！吃一口就好？','🍲'],
+ [/公斤/,['ama_angry',34,80,'shake'],['page_hi',72,56,'jump'],'腳怎麼腫腫的？','⚖️'],
+ [/半夜/,['ama_shout',26,76,'walk'],['girl_stand',76,82,'droop'],'我自己去就好…','🌙','night'],
+ [/睡很少/,['girl_load',42,86,'trudge'],['cat_lie',78,40],'頭好昏…','💤','night'],
+ [/好想哭/,['girl_stand',44,86,'droop'],['cat_sit',74,42],'好久沒出門了…','🌧️'],
+ [/發燒了/,['girl_load',36,84,'trudge'],['son_panic',72,82,'shake'],'好燙…誰來顧阿嬤？','🤒'],
+ [/辭掉|請假/,['girl_load',42,88,'trudge'],['page_hi',78,52],'公司和家裡，怎麼辦？','💼'],
+ [/小孩有事/,['girl_load',30,86,'walk'],['ama_angry',76,80],'兩邊都在叫我！','🎒'],
+ [/表要填|證明/,['girl_load',40,88,'shake'],['page_hi',76,54,'jump'],'紙好多…','📄'],
+ [/尿布|萬|保險/,['son_low',30,82,'droop'],['girl_stand',70,84,'shake'],'錢從哪裡來？','💸'],
+ [/家人說/,['son_low',28,82],['girl_load',70,86,'shake'],'「有事再叫我。」','📱'],
+ [/兩週後|沒人來幫/,['girl_load',34,86,'trudge'],['ama_angry',74,82],'只剩我一個？','🗓️'],
+ [/不想練|不想走|緊身衣/,['ama_angry',36,84,'shake'],['girl_stand',74,84],'我不要！','💢'],
+ [/藥太多/,['ama_shout',34,78,'shake'],['page_hi',72,54,'jump'],'這顆是早上還晚上？','💊'],
+ [/浴室/,['ama_shout',36,76,'fall'],['son_panic',74,82,'shake'],'哎唷！','💦'],
+ [/皮膚|傷口/,['ama_angry',36,82,'shake'],['girl_stand',72,84],'好癢、紅紅的…','❗'],
+ [/輪椅/,['ama_angry',32,82],['son_panic',72,82,'shake'],'樓梯下不去！','🦽'],
+ [/練身體/,['ama_angry',34,80],['son_low',72,80],'怎麼去醫院？','🚐']
+];
+const POKE={ama:'免啦，我好得很！',girl:'我來就好。',son:'啊要我做什麼？',cat:'喵嗯。',page:'要先偷看一下嗎？'};
+const stage=title=>{
+ const s=STAGES.find(([re])=>re.test(title))||[0,['page_hi',34,60,'jump'],['girl_stand',70,84],'發生事情了！','❓'];
+ const [,a,b,say,prop,night]=s;
+ return `<div class="stage${night?' night':''}">${[a,b].map(([who,x,h,anim],i)=>`<button type="button" class="actor ${anim||''}" data-say="${POKE[who.split('_')[0]]}" style="left:${x}%;height:${h}%;animation-delay:${i*.15}s" aria-label="點角色聽他說話"><img src="assets/chars/${who}.png" alt=""></button>`).join('')}${[12,52,88].map((x,i)=>`<span class="prop" style="left:${x}%;animation-delay:-${i*.9}s">${prop}</span>`).join('')}<span class="say">${say}</span></div>`;
+};
+addEventListener('click',e=>{
+ const a=e.target.closest('.actor');if(!a)return;
+ a.closest('.stage').querySelector('.say').textContent=a.dataset.say;
+ a.classList.remove('poke');void a.offsetWidth;a.classList.add('poke');
+ setTimeout(()=>a.classList.remove('poke'),800);
+});
+// 隨機情況：和事件搭配成不同組合（數字是遊戲假設）
+const MODS=[
+ {i:'🌧️',n:'連下好幾天雨',d:'出門很麻煩：每做一件事多耗 2 體力',s:2},
+ {i:'🗓️',n:'月底，還沒發薪',d:'要花錢的事，貴一半',x:1.5},
+ {i:'🧧',n:'過年到了',d:'紅包和年菜花 0.5 萬，但心情好一點',now:[-.5,0,8]},
+ {i:'🏖️',n:'連假，家人在家',d:'有人分擔：體力先回 10',now:[0,10,0]},
+ {i:'🥶',n:'寒流來了',d:'阿嬤的事沒顧好，心力多扣 8',cold:8}
+];
+const COMBOS={'body+self':'阿嬤有狀況，你也快不行','body+money':'照顧和花錢一起來','body+family':'阿嬤和家裡同時出事','money+self':'又缺錢又缺體力','family+self':'家裡的事全壓在你身上','family+money':'為了錢和分工快吵起來'};
+const combo=evs=>{
+ const pairs=[];
+ evs.forEach((a,i)=>evs.slice(i+1).forEach((b,j)=>{const n=COMBOS[[a.l,b.l].sort().join('+')];if(n)pairs.push({a:i,b:i+1+j,n})}));
+ return shuffle(pairs)[0]||null;
+};
 const art=title=>{const a=ART.find(([re])=>re.test(title));return a?pic(a[1]):''};
 const pic=n=>`<img class="art" src="assets/story/${n}.jpg" alt="">`;
 const SLOTS=3,$=s=>document.querySelector(s),app=$('#app'),dock=$('#dock');
@@ -205,9 +277,9 @@ const item=id=>{const [,i,n,how]=ITEMS.find(x=>x[0]===id);return id==='teach'?{i
 const hud=()=>`<div class="hud">${[['💰 存款',wan(G.m),G.m*10],['💪 體力',G.s,G.s],['🧠 心力',G.h,G.h]].map(([n,v,p])=>`<div class="${p<35?'low':''}">${n} ${v}<i><b style="width:${Math.max(0,Math.min(100,p))}%"></b></i></div>`).join('')}</div>`;
 const apply=(m=0,s=0,h=0)=>{G.m=Math.max(0,G.m+m);G.s=Math.max(0,Math.min(100,G.s+s));G.h=Math.max(0,Math.min(100,G.h+h))};
 function screen(html,bar=''){app.innerHTML=html;dock.innerHTML=bar;dock.hidden=!bar;scrollTo(0,0)}
-const fresh=c=>({c,m:10,s:100,h:100,bag:[],log:[],carry:[],seen:new Set(),own:[],good:[]});
+const fresh=c=>({c,m:10,s:100,h:100,bag:[],log:[],carry:[],seen:new Set(),own:[],good:[],mods:shuffle(MODS)});
 function home(){
- screen(`<img class="banner" src="assets/story/home.jpg" alt="阿嬤回到家"><h1>你家是哪一種？</h1>
+ screen(`<img class="banner" src="assets/story/home.jpg" alt="阿嬤回到家"><h1>CareGap</h1><h2>你家是哪一種？</h2>
  <div class="grid">${CASES.map((c,n)=>`<button data-c="${n}"><span>${c.i}</span>${c.n}</button>`).join('')}</div>
  <p class="note">PAC 復健照護・約 2 分鐘・故事和錢是假設的</p>`);
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{G=fresh(CASES[+b.dataset.c]);bridge()});
@@ -253,11 +325,16 @@ function lanes(now){
 function node(k){
  const evs=draw(k);evs.forEach(e=>G.seen.add(e.t));
  const picks=evs.map(()=>new Set()),shown=evs.map(e=>shuffle(e.opts));
+ const mod=Math.random()<.65?G.mods.pop():null,pair=combo(evs);
+ if(mod?.now)apply(...mod.now);
  // 學過照護技巧，第 1 週的個案事件多一個盾牌選項
  if(k===1&&G.bag.includes('teach')){const n=evs.findIndex(e=>e.l==='body');if(n>-1)shown[n].unshift(o('🛡️','用學過的方法：'+G.c.teach[1].slice(1),0,0,5,'有學過，做得很好'))}
- const cost=p=>[p.m&&`存款${p.m>0?'+':'−'}${Math.abs(p.m)}萬`,p.s<0&&'耗體力',p.s>0&&'回體力'].filter(Boolean).join('・')||'不花錢';
- screen(`${hud()}${care()}${lanes(k)}<h2>${WHEN[k]}：一起來了 ${evs.length} 件事</h2><p class="note">可以多選。做越多越累</p>
- ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s"><em>${LANES.find(l=>l[0]===ev.l)[2]}線${G.carry.includes(ev)?'・上次沒處理':ev.why?'・因為'+ev.why:''}</em>${art(ev.t)}<h3><span>${ev.e}</span>${ev.t}</h3>
+ const price=m=>Math.round((m<0?m*(mod?.x||1):m)*100)/100;
+ const cost=p=>[p.m&&`存款${p.m>0?'+':'−'}${Math.abs(price(p.m))}萬`,p.s<0&&'耗體力',p.s>0&&'回體力'].filter(Boolean).join('・')||'不花錢';
+ screen(`${hud()}${care()}${lanes(k)}<h2>${WHEN[k]}：一起來了 ${evs.length} 件事</h2><p class="note">可以多選。做越多越累。點角色會說話</p>
+ ${mod?`<div class="mod">${mod.i} ${mod.n}<small>${mod.d}</small></div>`:''}
+ ${pair?`<div class="combo">⚡ 撞在一起：${pair.n}<small>「${evs[pair.a].t}」＋「${evs[pair.b].t}」<br>兩件都處理好：🧠 +8。兩件都沒處理好：💪 −10、🧠 −10</small></div>`:''}
+ ${evs.map((ev,n)=>`<div class="sit" style="animation-delay:${n*.2}s"><em>${LANES.find(l=>l[0]===ev.l)[2]}線${G.carry.includes(ev)?'・上次沒處理':ev.why?'・因為'+ev.why:''}</em>${stage(ev.t)}<h3><span>${ev.e}</span>${ev.t}</h3>
  <div class="chips">${shown[n].map((p,j)=>`<button data-e="${n}" data-o="${j}" aria-pressed="false">${p.i} ${p.b}<small>${cost(p)}</small></button>`).join('')}</div></div>`).join('')}
  <input class="own" id="own" maxlength="30" placeholder="✏️ 我家還要…（可以不寫）"><div id="tip" aria-live="polite"></div>`,
  `<div><button class="go" id="run">就這樣做</button></div>`);
@@ -266,27 +343,34 @@ function node(k){
   b.setAttribute('aria-pressed',set.has(j));
  });
  $('#own').oninput=e=>$('#tip').innerHTML=tipBox(e.target.value.trim());
- $('#run').onclick=()=>result(k,evs,picks.map((set,n)=>[...set].map(j=>shown[n][j])),$('#own').value.trim());
+ $('#run').onclick=()=>result(k,evs,picks.map((set,n)=>[...set].map(j=>shown[n][j])),$('#own').value.trim(),mod,pair);
 }
-function result(k,evs,picks,own){
+function result(k,evs,picks,own,mod,pair){
  const before=[G.m,G.s,G.h],lane={},rows=[],next=[];
  if(own)G.own.push(own);
  evs.forEach((ev,n)=>{
-  picks[n].forEach(p=>apply(p.m,p.s-3,p.h)); // 每多做一件事都要花時間
+  picks[n].forEach(p=>apply(p.m<0?p.m*(mod?.x||1):p.m,p.s-3-(mod?.s||0),p.h)); // 每多做一件事都要花時間
   const ok=picks[n].some(p=>!p.bad);
-  if(!ok){apply(-.5,-10,-10);if(!G.carry.includes(ev))next.push(ev)}
+  if(!ok){apply(-.5,-10,-10-(ev.l==='body'&&mod?.cold||0));if(!G.carry.includes(ev))next.push(ev)}
   lane[ev.l]=ok&&lane[ev.l]!==0?1:0;
   const text=picks[n].length?picks[n].map(p=>p.r).join('；')+(ok?'':'；'+ev.miss):ev.miss;
   rows.push({ok,e:ev.e,t:ev.t,text,did:picks[n].map(p=>p.b).join('、')||'沒處理'});
  });
  G.carry=next.slice(0,1);
+ let chain='';
+ if(pair){
+  const a=rows[pair.a].ok,b=rows[pair.b].ok;
+  if(a&&b){apply(0,0,8);chain='⚡ 兩件都接住了：🧠 +8'}
+  else if(!a&&!b){apply(0,-10,-10);chain='⚡ 兩件一起漏掉：💪 −10、🧠 −10'}
+ }
  const good=luck();if(good)G.good.push(good);
  G.log[k]={lane,rows};
  const diff=[G.m-before[0],G.s-before[1],G.h-before[2]].map((v,i)=>Math.round(v*10)&&`${['💰','💪','🧠'][i]} ${v>0?'+':'−'}${i?Math.abs(Math.round(v)):wan(Math.abs(v))}`).filter(Boolean).join('　');
  if(dead().length){G.over=dead();return end()}
  const last=k===WHEN.length-1;
  screen(`${hud()}${care()}${lanes(k)}
- ${rows.map((r,n)=>`<div class="event ${r.ok?'ok':'no'}" style="animation-delay:${n*.15}s"><h2>${r.ok?'👍':'💥'} ${r.t}</h2>${r.text}</div>`).join('')}
+ ${rows.map((r,n)=>`<div class="event ${r.ok?'ok':'no'}" style="animation-delay:${n*.15}s"><div class="result">${art(r.t)}<img class="react actor-img" src="assets/chars/${r.ok?'page_jump':'son_panic'}.png" alt=""></div><h2>${r.ok?'👍':'💥'} ${r.t}</h2>${r.text}</div>`).join('')}
+ ${chain?`<div class="combo">${chain}</div>`:''}
  ${good?`<div class="event ok gift" style="animation-delay:.4s"><div class="big">${good[0]}</div><h2>好消息：${good[1]}</h2><b>${[good[2]&&`💰 +${wan(good[2])}`,good[3]&&`💪 +${good[3]}`,good[4]&&`🧠 +${good[4]}`].filter(Boolean).join('　')}</b></div>`:''}
  ${own?`<h2>你寫的事</h2>${tipBox(own)}`:''}
  <p class="loss" style="text-align:center">${diff?'這一站加起來：'+diff:''}</p>
