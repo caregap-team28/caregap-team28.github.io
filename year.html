@@ -81,6 +81,8 @@ details.more{margin:-4px 0 14px;border:2px dashed #7c8a99;border-radius:10px;pad
 details.more summary{cursor:pointer;font-weight:700;min-height:32px}
 details.more ul{margin:6px 0;padding-left:20px}
 .letter{background:#fff4d9;border:3px solid #23202b;border-radius:14px;padding:14px 18px;margin:10px 0}
+@media print{@page{size:A4;margin:10mm}.sum{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;font-size:11.5px;line-height:1.4}.sum h2{font-size:17px}.sum table{font-size:11px}.sum td,.sum th{padding:3px 5px}.sum small{font-size:10px}.sum .note{font-size:10px}.sum p,.sum ol{margin:4px 0}body:has(.sum) footer,body:has(.sum) body>p,body:has(.sum) .noprint{display:none!important}main{padding:0}}
+.sum{overflow-x:auto}.sum table{font-size:14px}
 </style>
 <link rel="stylesheet" href="assets/motion.css">
 </head>
@@ -238,7 +240,7 @@ let G;
 const HINT=()=>({
  '住院中就向出院準備小組申請長照':'不花錢・返家即可用服務','出院後再打 1966':'不花錢・服務晚 1 個月','先自費請人，以後再說':'服務晚 3 個月，期間自費',
  '請自費全日看護（每天 2,800 × 21 天）':'存款 −58,800','問醫院有沒有一對多或住院整合照護（假設每天 1,200）':'存款 −25,200','家人輪流陪':'收入 −15,000・體力 −30',
- '先問照管專員，再用輔具／無障礙補助':'有申請長照 −9,000，否則 −30,000','自己先找人全部做好':'存款 −30,000','先鋪止滑墊':'存款 −1,500・可能跌倒，再付 40,000',
+ '先問照管專員，再用輔具／無障礙補助':'有申請長照 −9,000，否則 −30,000','自己先找人全部做好':'存款 −30,000','先鋪止滑墊':'存款 −1,500・假設 3 成機率跌倒，再付 40,000',
  '家人排班，搭配照顧服務':'體力 −25','請一個月自費全日看護':'存款 −60,000','自己請假照顧':'收入 −15,000・體力 −30','自己一個人照顧':'體力 −45',
  '使用喘息服務':'存款 −3,000（無長照資格 −15,000）・體力 +30','硬撐':'不花錢・體力 −35','減班照顧':'收入每月 −8,000・體力 +20','每週請幾天照顧服務員':'每月多付 8,000・體力 +20',
  '先查保單申請理賠，差額自己付':'存款 −20,000（假設理賠 30,000）','分期 12 期，每月 4,600':'每月缺口 +4,600・債務 55,200','直接用存款付':'存款 −50,000',
@@ -299,10 +301,12 @@ function draw(){return STAGES.map((st,i)=>{
 })}
 // 第 1 個月是 PAC 住院期間，不計居家照顧缺口
 const gapNow=month=>month<2?0:(month>=G.ltcFrom?copay():P.use)+OTHER-FAMILY+G.extra;
-const freshState=(stages,luck)=>({sum:{inc:0,gap:0,life:0},seen:new Set(),stages,luck,i:0,month:0,s:START,st:100,extra:0,debt:0,loan:0,ltcFrom:5,risk:false,picks:[],hist:[[0,START]],log:[],failed:0});
+// 只鋪止滑墊後跌倒的機率與費用，都是遊戲假設，不是研究數據
+const FALL_RATE=0.3;
+const freshState=(stages,luck)=>({sum:{inc:0,gap:0,life:0},seen:new Set(),stages,luck,i:0,month:0,s:START,st:100,extra:0,debt:0,loan:0,ltcFrom:5,risk:false,fell:false,collapsed:0,picks:[],hist:[[0,START]],log:[],failed:0});
 function startGame(){
  G=freshState(draw(),null);
- G.luck={q:G.stages.map(()=>between(.85,1.2)),m:Array.from({length:13},()=>({inc:between(.85,1.15),gap:between(-.25,.35),e:lifeEvent()}))};
+ G.luck={fall:Math.random()<FALL_RATE,q:G.stages.map(()=>between(.85,1.2)),m:Array.from({length:13},()=>({inc:between(.85,1.15),gap:between(-.25,.35),e:lifeEvent()}))};
  turn();
 }
 // 每月生活收支與隨機事件（全部是假設值）
@@ -428,12 +432,14 @@ const SEEN={
 };
 function ending(){
  const did=G.picks.map((p,i)=>SEEN[G.stages[i].options[p].t]).filter(Boolean).slice(0,3);
- const [tag,color,title,msg]=G.failed?['辛苦了','#a8330f','錢用完了，不代表你不夠努力',`到第 ${G.failed} 個月，這個家的現金撐不住了。很多支出本來就不是一個家庭能單獨扛的，早點開口求助不是失敗。`]
+ const [tag,color,title,msg]=G.collapsed&&!G.failed?['辛苦了','#a8330f','照顧的人先撐不住了',`到第 ${G.collapsed} 個月，照顧者累倒了。錢還有，不代表撐得住。替手和喘息要在出院前就排。`]
+  :G.failed?['辛苦了','#a8330f','錢用完了，不代表你不夠努力',`到第 ${G.failed} 個月，這個家的現金撐不住了。很多支出本來就不是一個家庭能單獨扛的，早點開口求助不是失敗。`]
   :G.s<START*.25?['走過來了','#9a5b00','很不容易，你撐到了這裡','手上剩的不多，心裡大概也很緊。這一年你做的每個決定，都是在沒有標準答案時盡力選的。下一步，別再一個人算。']
   :['你做到了','#1c6b35','這一年，你接住了一個家','長輩能在熟悉的地方過日子，是因為有人一次次做決定、跑流程、半夜起身。那個人是你。'];
- const word=G.failed?'對不起讓你這麼累。我們一起找人幫忙，好不好？':G.st<50?'我好多了。現在換你去睡一覺。':'這一年辛苦你了。有你在，我比較不怕。';
+ const word=G.failed||G.collapsed?'對不起讓你這麼累。我們一起找人幫忙，好不好？':G.st<50?'我好多了。現在換你去睡一覺。':'這一年辛苦你了。有你在，我比較不怕。';
  return `<div class="card" style="text-align:center"><span class="stamp" style="color:${color}">${tag}</span><h2>${title}</h2><p>${msg}</p></div>
  ${talk('長輩',word)}
+ ${G.risk&&!G.fell?'<div class="card warn">這一局沒有跌倒，但只鋪止滑墊的風險還在（假設 3 成）。</div>':''}
  <div class="letter"><h2>這一年，我們看見你</h2><ul>${(did.length?did:['你一步一步面對了每件事，沒有逃開。']).map(t=>`<li>${t}</li>`).join('')}</ul>
  ${G.st<50?'<p><b>你的體力已經很低了。</b>請先照顧自己。</p>':''}
  <p>撐住，不等於一個人撐。想找人說說，可撥家庭照顧者關懷專線 <b>0800-507-272</b>（平日 9:00–18:00）。</p></div>`;
@@ -524,9 +530,9 @@ function chart(){
 }
 function turn(){
  const s=G.stages[G.i];
- app.innerHTML=bar()+scene(kindOf(s.title),G.st,G.s)+`<div class="card"><span class="tag">${s.when}・第 ${G.i+1} 件事</span><h2>${s.title}</h2>${(l=>l?talk('長輩',l[0])+talk('你',l[1],true):'')(LINES[s.title])}${G.i===0?'<p class="note">教學關：早申請通常比較有利。</p>':''}${G.i===6?'<p class="warn">缺錢時常遇到「保證高報酬」邀約，先撥 165 查證。</p>':''}
+ app.innerHTML=bar()+scene(kindOf(s.title),G.st,G.s)+`<div class="card"><span class="tag">${s.when}・第 ${G.i+1} 件事</span><h2>${s.title}</h2>${(l=>l?talk('長輩',l[0])+talk('你',l[1],true):'')(LINES[s.title])}${G.i===0?'<p class="note">教學關：早申請通常比較有利。</p>':''}${G.st<50?'<p class="warn">照顧者體力偏低。低於 30 就算撐不住，這一局會結束。</p>':''}${G.i===6?'<p class="warn">缺錢時常遇到「保證高報酬」邀約，先撥 165 查證。</p>':''}
  ${s.options.map((o,i)=>`<button class="choice pick" data-i="${i}"><span class="k">${'ABC'[i]}</span><span>${o.t}<span class="chips">${chips(hint(s,o.t).replace(/存款 −/g,'存款約 −').replace(/收入 −/g,'收入約 −'))}</span></span></button>${moreInfo(o.t)}`).join('')}</div>
- <details class="card"><summary>存款走勢與本局假設</summary>${chart()}<p class="note">起始存款 ${f(START)}；長照第 ${P.level} 級、${P.who}；每月想用服務 ${f(P.use)}、其他照顧支出 ${f(OTHER)}、家人投入 ${f(FAMILY)}。每月生活結餘 ${f(living())}，另有隨機生活事件。金額每局會浮動。除長照額度與自付比率外皆為虛構。</p></details>`;
+ <details class="card"><summary>存款走勢與本局假設</summary>${chart()}<p class="note">起始存款 ${f(START)}；長照第 ${P.level} 級、${P.who}；每月想用服務 ${f(P.use)}、其他照顧支出 ${f(OTHER)}、家人投入 ${f(FAMILY)}。每月生活結餘 ${f(living())}，另有隨機生活事件。金額每局會浮動。除長照額度與自付比率外皆為虛構。存款用完，或照顧者體力低於 30，都算沒撐住。只鋪止滑墊後是否跌倒為隨機（假設 30%）。</p></details>`;
  document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>choose(+b.dataset.i));scrollTo(0,0);
 }
 function applyChoice(i){
@@ -535,7 +541,7 @@ function applyChoice(i){
  // 一次性支出依當下行情浮動（借款、分期等合約金額不動）
  if(G.s<before){const usual=before-G.s,real=round100(usual*G.luck.q[G.i]);G.s=before-real;G.quote={usual,real}}else G.quote=null;
  if(G.s!==before)lines.push(['這次選擇',G.s-before]);
- if(G.i===5&&G.risk){G.s-=40000;lines.push(['浴室跌倒（先前沒處理）',-40000])}
+ if(G.i===5&&G.risk&&G.luck.fall){G.fell=true;G.s-=40000;lines.push(['浴室跌倒（先前沒處理）',-40000])}
  const ledger=[];
  for(let m=1;m<=s.m;m++){
   const month=G.month+m,luck=G.luck.m[month],inc=round100(living()*luck.inc),base=gapNow(month),gap=base?Math.max(0,base+round100(luck.gap*OTHER)):0,e=luck.e,x=e?e[1]:0;
@@ -544,16 +550,17 @@ function applyChoice(i){
   if(G.s<0&&!G.failed)G.failed=month;
  }
  G.st=Math.min(100,G.st-(s.m?5:0));
- if(G.st<30){G.s-=15000;G.st=50;lines.push(['照顧者累倒，臨時外包',-15000])}
+ const tired=G.st<30&&!G.collapsed;
+ if(tired){G.s-=15000;lines.push(['照顧者累倒，臨時外包',-15000])}
  if(G.i>=5&&G.debt>0)G.debt=Math.max(0,G.debt-4600*s.m);
- G.month+=s.m;G.i++;if(!s.m)G.hist[G.hist.length-1]=[G.month,G.s];
+ G.month+=s.m;G.i++;if(tired)G.collapsed=Math.max(1,G.month);if(!s.m)G.hist[G.hist.length-1]=[G.month,G.s];
  if(G.s<0&&!G.failed)G.failed=Math.max(1,G.month);
  return {s,o,before,lines,ledger};
 }
 function choose(i){
  const {s,o,before,lines,ledger}=applyChoice(i);
  const book=ledger.length?`<div class="card"><h2>📒 這段時間的存摺</h2><table><tr><th>月</th><th>生活結餘</th><th>照顧支出</th><th>生活事件</th><th>存款</th></tr>${ledger.map(r=>`<tr><td>${r.month}</td><td style="color:#1c6b35">+${f(r.inc)}</td><td style="color:#a8330f">${r.gap?'−'+f(r.gap):'0'}</td><td>${r.e?r.e[0]+'<br><b style="color:'+(r.e[1]<0?'#a8330f':'#1c6b35')+'">'+(r.e[1]>0?'+':'')+f(r.e[1])+'</b>':'平安無事'}</td><td><b>${f(r.s)}</b></td></tr>`).join('')}</table></div>`:'';
- const end=G.failed||G.i===G.stages.length;
+ const end=G.failed||G.collapsed||G.i===G.stages.length;
  app.innerHTML=bar()+scene(kindOf(s.title),G.st,G.s,{before:Math.max(0,Math.min(8,Math.ceil(before/START*8))),shake:G.s-before<=-40000||G.st<40,family:/家庭會議|請其他家人/.test(o.t)})+`<div class="card" role="status"><span class="tag">你選了</span><h2>${o.t}</h2><p>${o.say}</p>${G.quote&&G.quote.real!==G.quote.usual?`<p class="warn">這次實際花了 <b>${f(G.quote.real)}</b> 元，比一般估價${G.quote.real>G.quote.usual?'多':'少'} ${f(Math.abs(G.quote.real-G.quote.usual))} 元。</p>`:''}${react(G.s-before,G.st)}
  ${lines.map((l,i)=>`<div class="delta" style="animation-delay:${i*.15}s"><span>${l[0]}</span><b class="${l[1]<0?'neg':'pos'}">${l[1]>0?'+':''}${f(l[1])}</b></div>`).join('')}
  <p><button class="primary" id="next" style="width:100%">${end?'看這一年的結局':'下一件事 →'}</button></p></div>${book}${aidCard(kindOf(s.title))}<div class="card">${chart()}</div><p><button class="primary" id="next2" style="width:100%">${end?'看這一年的結局':'下一件事 →'}</button></p>`;
@@ -563,7 +570,7 @@ function choose(i){
 function replay(picks){
  const keep=G;G=freshState(keep.stages,keep.luck);
  picks.forEach(applyChoice);
- const r={s:G.s,st:Math.max(0,G.st),owe:G.debt+G.loan,net:G.s-G.debt-G.loan,failed:G.failed,hist:G.hist};
+ const r={s:G.s,st:Math.max(0,G.st),owe:G.debt+G.loan,net:G.s-G.debt-G.loan,failed:G.failed,collapsed:G.collapsed,hist:G.hist};
  G=keep;return r;
 }
 const swap=(j,a)=>G.picks.map((p,k)=>k===j?a:p);
@@ -574,7 +581,11 @@ function worstStep(now){
  G.picks.forEach((p,j)=>G.stages[j].options.forEach((o,a)=>{
   if(a===p||NOSUGGEST.includes(o.t))return;
   const r=replay(swap(j,a)),gain=r.net-now.net;
-  if(r.st>=now.st-15&&gain>(best?best.gain:3000))best={j,a,r,gain};
+  if(r.collapsed&&!now.collapsed)return;
+  // 原本累倒時，能避免累倒的做法優先，不只比錢
+  const saves=!!now.collapsed&&!r.collapsed;
+  const ok=saves?(!best||!best.saves||gain>best.gain):(!best||!best.saves)&&r.st>=now.st-15&&gain>(best?best.gain:3000);
+  if(ok)best={j,a,r,gain,saves};
  }));
  return best;
 }
@@ -583,9 +594,10 @@ function twoCharts(a,b){
  const x=m=>50+m*44,y=v=>14+(hi-v)/(hi-lo)*130,line=(h,c,d)=>`<polyline fill="none" stroke="${c}" stroke-width="4" ${d?'stroke-dasharray="9 6"':''} points="${h.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>`;
  return `<svg viewBox="0 0 600 175" role="img" aria-label="原本和改選後的存款曲線，數字見下方表格"><line x1="50" x2="578" y1="${y(0)}" y2="${y(0)}" stroke="#a8430f" stroke-dasharray="3 4"/><text x="8" y="${y(0)+5}" font-size="14">0</text>${line(a,'#163e63')}${line(b,'#d9651c',true)}${[0,3,6,9,12].map(m=>`<text x="${x(m)}" y="170" font-size="14" text-anchor="middle">${m}月</text>`).join('')}</svg><p class="note">藍色實線：原本的選擇。橘色虛線：改選之後。</p>`;
 }
+const tiredText=m=>m?`第 ${m} 個月累倒`:'沒有';
 const shortText=m=>m?`第 ${m} 個月不夠`:'沒有不夠';
 function cmpTable(now,alt){
- return `${twoCharts(now.hist,alt.hist)}<table><tr><th></th><th>原本</th><th>改選後</th></tr><tr><td>走到第 ${G.month} 個月的存款</td><td>${f(now.s)}</td><td><b>${f(alt.s)}</b></td></tr><tr><td>存款不夠</td><td>${shortText(now.failed)}</td><td>${shortText(alt.failed)}</td></tr><tr><td>未償債務</td><td>${f(now.owe)}</td><td>${f(alt.owe)}</td></tr><tr><td>照顧者體力</td><td>${now.st}</td><td>${alt.st}</td></tr></table>`;
+ return `${twoCharts(now.hist,alt.hist)}<table><tr><th></th><th>原本</th><th>改選後</th></tr><tr><td>走到第 ${G.month} 個月的存款</td><td>${f(now.s)}</td><td><b>${f(alt.s)}</b></td></tr><tr><td>存款不夠</td><td>${shortText(now.failed)}</td><td>${shortText(alt.failed)}</td></tr><tr><td>未償債務</td><td>${f(now.owe)}</td><td>${f(alt.owe)}</td></tr><tr><td>照顧者體力</td><td>${now.st}</td><td>${alt.st}</td></tr><tr><td>照顧者累倒</td><td>${tiredText(now.collapsed)}</td><td>${tiredText(alt.collapsed)}</td></tr></table>`;
 }
 const ASK={
  hosp:['住院期間看護有哪些選擇？有沒有住院整合照護？每天自費多少？','出院準備小組什麼時候可以幫我們評估長照？'],
@@ -603,7 +615,7 @@ const ASK={
 function actionList(w){
  const kind=kindOf(G.stages[w?w.j:G.picks.length-1].title);
  return {kind,lines:[
-  G.failed?`本局（虛構家庭）在第 ${G.failed} 個月存款不夠。`:`本局（虛構家庭）走完 12 個月沒有不夠，剩 ${f(G.s)} 元。`,
+  G.failed?`本局（虛構家庭）在第 ${G.failed} 個月存款不夠。`:G.collapsed?`本局（虛構家庭）在第 ${G.collapsed} 個月照顧者累倒。`:`本局（虛構家庭）走完 12 個月沒有不夠，剩 ${f(G.s)} 元。`,
   w?`可以提早處理的一步：${G.stages[w.j].title}。可考慮的做法：「${G.stages[w.j].options[w.a].t}」，出院前先確認可不可行。`:'本局沒有單一選擇能明顯改善，缺口主要來自每月固定支出和突發事件。',
   '出院前要問個管師／出院準備小組：',
   '1. 我們長照是幾級？出院後哪一天可以開始用服務？',
@@ -613,7 +625,7 @@ function actionList(w){
 }
 function reviewCards(){
  const now=replay(G.picks),w=worstStep(now),list=actionList(w);
- const worst=w?`<div class="card"><h2>🔍 影響最大、可以提早準備的一步</h2><p>第 ${w.j+1} 件事「<b>${G.stages[w.j].title}</b>」<br>你選了：${G.stages[w.j].options[G.picks[w.j]].t}<br>改選：<b>${G.stages[w.j].options[w.a].t}</b></p><p>同樣的事件和運氣下，可多留下約 <b>${f(w.gain)}</b> 元（已扣債務）。</p>${cmpTable(now,w.r)}<p class="note">當時資訊不足很正常，這不是你的錯。只比較錢和體力；不會建議停復健、硬撐、借款或解約。</p></div>`
+ const worst=w?`<div class="card"><h2>🔍 影響最大、可以提早準備的一步</h2><p>第 ${w.j+1} 件事「<b>${G.stages[w.j].title}</b>」<br>你選了：${G.stages[w.j].options[G.picks[w.j]].t}<br>改選：<b>${G.stages[w.j].options[w.a].t}</b></p><p>${w.saves?`同樣的事件和運氣下，走到同一個月份，照顧者<b>不會累倒</b>${w.gain>0?`，還多留下約 ${f(w.gain)} 元`:`，代價是少留約 ${f(-w.gain)} 元`}（已扣債務）。`:`同樣的事件和運氣下，可多留下約 <b>${f(w.gain)}</b> 元（已扣債務）。`}</p>${cmpTable(now,w.r)}<p class="note">當時資訊不足很正常，這不是你的錯。只比較錢和體力；不會建議停復健、硬撐、借款或解約。</p></div>`
   :`<div class="card"><h2>🔍 影響最大的一步</h2><p>這一局沒有哪個單一選擇能在顧到體力的前提下明顯多省錢。缺口主要來自每月固定支出和突發事件，適合直接和個管師討論服務安排。</p></div>`;
  return worst+`<div class="card noprint"><h2>🔁 換一步比比看</h2><label>哪一件事<select id="cj">${G.picks.map((p,j)=>`<option value="${j}">${j+1}. ${G.stages[j].title}</option>`).join('')}</select></label><label>改選<select id="ca"></select></label><div id="cmpOut" aria-live="polite"></div></div>
  <div class="card"><h2>📋 帶走行動清單</h2><pre id="todo" style="white-space:pre-wrap;font:inherit;margin:0">${list.lines.join('\n')}</pre><p class="noprint"><button id="copyList">複製清單（不會自動傳送）</button> <button id="printList">列印</button> <a href="ask.html">查答案與出處</a> <span id="copied" role="status"></span></p></div>`+aidCard(list.kind);
@@ -626,16 +638,35 @@ function wireReview(){
  $('#copyList').onclick=()=>{const ok=()=>$('#copied').textContent='已複製';navigator.clipboard?navigator.clipboard.writeText($('#todo').textContent).then(ok,()=>$('#copied').textContent='無法自動複製，請長按選取'):$('#copied').textContent='無法自動複製，請長按選取'};
  $('#printList').onclick=()=>print();
 }
+// 一頁摘要：每件事的其他選項各差多少，帶回去和家人、個管師討論
+function summary(){
+ const now=replay(G.picks),w=worstStep(now),list=actionList(w);
+ const end=G.failed?`第 ${G.failed} 個月存款不夠`:G.collapsed?`第 ${G.collapsed} 個月照顧者累倒`:`走完 12 個月，剩 ${f(G.s)} 元`;
+ const diff=(j,a)=>{const r=replay(swap(j,a)),d=r.net-now.net;
+  const tag=[r.collapsed&&!now.collapsed?'會累倒':!r.collapsed&&now.collapsed?'不會累倒':r.st<now.st-15?'體力更吃緊':'',G.stages[j].options[a].t==='先鋪止滑墊'?'有跌倒風險':''].filter(Boolean).join('，');
+  return [Math.abs(d)<500?'錢差不多':(d>0?'多留 ':'少留 ')+f(Math.abs(d)),tag].filter(Boolean).join('，')};
+ const rows=G.picks.map((p,j)=>`<tr><td>${j+1}. ${G.stages[j].title}</td><td>${G.stages[j].options[p].t}</td><td>${G.stages[j].options.map((o,a)=>a===p?'':`・${o.t}<br><small>${diff(j,a)}</small>`).filter(Boolean).join('<br>')}</td></tr>`).join('');
+ app.innerHTML=`<div class="card sum"><h2>一頁摘要｜撐住這一年</h2>
+ <p><b>虛構情境：</b>髖部骨折・長照第 ${P.level} 級・${P.who}・${P.work?'照顧者上班中':'照顧者未受僱'}・${P.home==='stairs'?'沒電梯公寓':'有電梯或一樓'}・起始存款 ${f(START)}</p>
+ <p><b>這一局結果：</b>${end}；未償債務 ${f(G.debt+G.loan)}；照顧者體力 ${Math.max(0,G.st)}</p>
+ <table><tr><th>遇到的事</th><th>我選的</th><th>其他選項（和我選的相比）</th></tr>${rows}</table>
+ <p><b>要問個管師：</b></p><ol>${list.lines.filter(l=>/^\d+\. /.test(l)).map(l=>`<li>${l.replace(/^\d+\. /,'')}</li>`).join('')}</ol>
+ <p><b>我們家決定：</b>＿＿＿＿＿＿＿＿　<b>誰負責：</b>＿＿＿＿＿＿　<b>下次討論：</b>＿＿＿＿</p>
+ <p class="note">長照 1966｜照顧者 0800-507-272｜福利 1957｜緊急 119。金額與機率多為遊戲假設，不是你家的估價，也不判定資格。比較基準是同一組事件走到第 ${G.month} 個月。查看日期 ${CHECKED}。</p></div>
+ <p class="noprint"><button class="primary" id="printSum">列印／存 PDF</button> <button id="backResult">回到結局</button></p>`;
+ $('#printSum').onclick=()=>print();$('#backResult').onclick=result;scrollTo(0,0);
+}
 function result(){
  app.innerHTML=scene('home',G.st,G.s)+ending()+`
  ${reviewCards()}
  <div class="card"><h2>這一年的收支</h2><table><tr><td>生活結餘收入</td><td>+${f(G.sum.inc)}</td></tr><tr><td>照顧支出缺口</td><td>−${f(G.sum.gap)}</td></tr><tr><td>隨機生活事件</td><td>${G.sum.life>0?'+':''}${f(G.sum.life)}</td></tr></table><p class="note">每次照顧選擇的一次性費用另外計算。</p></div>
  <div class="card"><p>剩餘存款 <b>${f(G.s)}</b>｜未償債務 <b>${f(G.debt+G.loan)}</b>｜每月缺口 <b>${f(gapNow(G.month+1))}</b></p>${chart()}
  <table><tr><th>時間</th><th>遇到的事</th><th>我的選擇</th></tr>${G.picks.map((p,i)=>`<tr><td>${G.stages[i].when}</td><td>${G.stages[i].title}</td><td>${G.stages[i].options[p].t}</td></tr>`).join('')}</table></div>
- <button class="primary" id="mine" style="width:100%">填我家的事件</button>
+ <button class="primary" id="sumBtn" style="width:100%">看一頁摘要（帶去和家人、個管師討論）</button>
+ <button id="mine" style="width:100%">填我家的事件</button>
  <button id="list" style="width:100%">看我家現在能用的資源</button>
  <button id="again">換一組事件</button> <button id="back">回首頁</button>`;
- wireReview();
+ wireReview();$('#sumBtn').onclick=summary;
  $('#list').onclick=setup;$('#mine').onclick=calc;$('#again').onclick=startGame;$('#back').onclick=home;scrollTo(0,0);
 }
 
